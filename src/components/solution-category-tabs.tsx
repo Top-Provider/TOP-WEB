@@ -61,8 +61,8 @@ export function SolutionCategoryTabs({ activeId }: { activeId: SolutionTabId }) 
 
   return (
     <div className="w-full pt-4 pb-2">
-      <div className="w-[94%] max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6">
-        <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar py-1">
+      <div className="w-[94%] max-w-[1200px] mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="flex items-center justify-start gap-3 overflow-x-auto py-1 no-scrollbar sm:justify-center sm:gap-4">
           {tabs.map((tab) => {
             const isActive = isTabActive(tab.id, activeId);
             return (
@@ -70,7 +70,7 @@ export function SolutionCategoryTabs({ activeId }: { activeId: SolutionTabId }) 
                 key={tab.id}
                 href={tab.href}
                 prefetch={true}
-                className={`shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-medium transition-all ${
+                className={`shrink-0 rounded-full px-5 py-2 text-xs font-medium transition-all sm:px-7 sm:py-2.5 ${
                   isActive
                     ? "bg-[#0062FF] text-white shadow-sm shadow-blue-600/30 font-semibold border border-[#0062FF]"
                     : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 shadow-2xs hover:border-blue-200 hover:text-blue-600"

@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { query } from "@/lib/db";
 import { hashToken } from "@/lib/password";
 import { HttpError } from "@/lib/api-error";
+import { resolveRequestOrigin } from "@/lib/request-origin";
 
 export const SESSION_COOKIE = "top_admin_session";
 export const SESSION_SECONDS = 60 * 60 * 8;
@@ -9,7 +10,7 @@ export type AccountRole = "admin" | "viewer";
 
 export function checkOrigin(req: Request) {
   const origin = req.headers.get("origin");
-  const expected = process.env.APP_ORIGIN || new URL(req.url).origin;
+  const expected = process.env.APP_ORIGIN || resolveRequestOrigin(req.url, req.headers);
   if (!origin || origin !== expected) throw new HttpError(403, "คำขอนี้ไม่ได้มาจากเว็บไซต์ที่อนุญาต");
 }
 

@@ -10,7 +10,24 @@ export function getDbPool(): Pool {
   }
   return globalDb.topDbPool;
 }
-export async function query(text: string, params?: unknown[]) { return getDbPool().query(text, params); }
+export async function query(text: string, params?: unknown[]) {
+  try {
+    return await getDbPool().query(text, params);
+  } catch (err) {
+    if (err instanceof AggregateError) {
+      const first = Array.isArray(err.errors) ? err.errors[0] : undefined;
+      const normalized = new Error(
+        first instanceof Error ? first.message : err.message || "Database connection failed"
+      ) as Error & { code?: string };
+      const code =
+        (err as { code?: string }).code ||
+        (first && typeof first === "object" && "code" in first ? String((first as { code?: unknown }).code) : undefined);
+      if (code) normalized.code = code;
+      throw normalized;
+    }
+    throw err;
+  }
+}
 export async function pgSelect(options: {
   table: string; select?: string; id?: string | number; idColumn?: string;
   orderBy?: string; orderDir?: "asc" | "desc"; limit?: number; offset?: number; where?: Record<string, unknown>;

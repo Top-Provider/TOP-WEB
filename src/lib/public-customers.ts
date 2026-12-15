@@ -11,7 +11,9 @@ let logoColumnReady: Promise<void> | null = null;
 export async function ensureHospitalLogoColumn(): Promise<void> {
   if (!logoColumnReady) {
     logoColumnReady = query(
-      `ALTER TABLE public."TBM_HD_HOSPITALS" ADD COLUMN IF NOT EXISTS logo_url TEXT`
+      `ALTER TABLE public."TBM_HD_HOSPITALS"
+         ADD COLUMN IF NOT EXISTS logo_url TEXT,
+         ADD COLUMN IF NOT EXISTS software_used TEXT`
     )
       .then(() => undefined)
       .catch((err) => {

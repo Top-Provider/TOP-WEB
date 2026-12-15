@@ -106,6 +106,12 @@ export async function fetchRecords<T = unknown>(params: {
 
 /** Public website reads only published records from a separate endpoint. */
 export async function fetchPublicRecords<T = unknown>(params: { table: string; orderBy?: string; orderDir?: "asc" | "desc"; limit?: number }): Promise<T[]> {
+  if (params.table === "TB_PRODUCT_SOFTWARE") {
+    const response = await fetch(`/api/software?limit=${params.limit || 100}`);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "ไม่สามารถโหลดข้อมูล Software ได้");
+    return result.data as T[];
+  }
   const query = new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)]));
   const response = await fetch(`/api/catalog?${query}`);
   const result = await response.json();

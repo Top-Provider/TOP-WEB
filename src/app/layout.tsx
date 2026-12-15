@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Noto_Sans_Thai, Geist_Mono } from "next/font/google";
 import { LocatorProvider } from "@/components/locator-provider";
 import { ConnectionStatusBanner } from "@/components/ui/connection-status-banner";
+import { ContentProtection } from "@/components/content-protection";
 import "./globals.css";
 
 const inter = Inter({
@@ -75,6 +76,7 @@ export default function RootLayout({
       >
         <LocatorProvider />
         <ConnectionStatusBanner />
+        <ContentProtection />
         {children}
       </body>
     </html>

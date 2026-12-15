@@ -16,7 +16,7 @@ export async function GET(
       where: { is_active: true },
     });
     if (!row) throw new HttpError(404, "ไม่พบภาพ");
-    return imageResponse(row.cover_image_url, req.url, "/images/printer-product.png");
+    return imageResponse(row.cover_image_url, req.url, "/images/printer-product.png", req.headers);
   } catch (error) {
     return apiError(error);
   }

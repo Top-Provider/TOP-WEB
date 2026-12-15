@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { query } from "@/lib/db";
+import { HOSPITAL_VIDEO_CATEGORY } from "@/lib/hospital-videos";
 import { isDbConnectionError } from "@/lib/api-error";
 import {
   Package,
@@ -47,11 +48,11 @@ async function getDashboardCounts(): Promise<DashboardCounts> {
         (SELECT count(*)::int FROM public."TBM_HD_HOSPITALS") AS hospitals,
         (SELECT count(*)::int FROM public."TB_PRODUCTS") AS products,
         (SELECT count(*)::int FROM public."TB_PRODUCT_SOFTWARE") AS programs,
-        (SELECT count(*)::int FROM public."TB_SOLUTION_TOPICS") AS solution_topics,
+        (SELECT count(*)::int FROM public."TB_SOLUTION_TOPICS" WHERE tab_category <> $1) AS solution_topics,
         (SELECT count(*)::int FROM public."TB_USERS") AS users,
         (SELECT count(*)::int FROM public."TB_ACTIVITIES") AS activities,
         (SELECT count(*)::int FROM public."TBM_PRODUCT_CATEGORIES") AS categories
-    `),
+    `, [HOSPITAL_VIDEO_CATEGORY]),
     query(
       `SELECT id, name, sku, category_id, is_active
        FROM public."TB_PRODUCTS"

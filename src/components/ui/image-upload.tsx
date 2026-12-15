@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { UploadCloud, X, RefreshCw, Link as LinkIcon, Image as ImageIcon } from "lucide-react";
+import { UploadCloud, X, RefreshCw, Link as LinkIcon, Image as ImageIcon, Download } from "lucide-react";
 import { cn } from "cn";
 
 interface ImageUploadProps {
@@ -9,6 +9,7 @@ interface ImageUploadProps {
   onChange: (value: string) => void;
   label?: string;
   description?: string;
+  allowUrl?: boolean;
 }
 
 export function ImageUpload({
@@ -16,8 +17,9 @@ export function ImageUpload({
   onChange,
   label = "รูปภาพ (Image)",
   description = "รองรับไฟล์ PNG, JPG, WebP หรือ SVG",
+  allowUrl = true,
 }: ImageUploadProps) {
-  const [tab, setTab] = useState<"file" | "url">(value?.startsWith("http") ? "url" : "file");
+  const [tab, setTab] = useState<"file" | "url">(allowUrl && value?.startsWith("http") ? "url" : "file");
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -120,6 +122,43 @@ export function ImageUpload({
     }
   };
 
+  const handleExportImage = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!value) return;
+    try {
+      const response = await fetch(value);
+      if (!response.ok) {
+        alert("ไม่พบไฟล์รูปภาพต้นทาง (404) จึงไม่สามารถ Export ได้");
+        return;
+      }
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/")) {
+        alert("ไฟล์ปลายทางไม่ใช่รูปภาพ จึงไม่สามารถ Export ได้");
+        return;
+      }
+      const mime = blob.type || "image/png";
+      const ext = mime.includes("webp")
+        ? "webp"
+        : mime.includes("jpeg") || mime.includes("jpg")
+          ? "jpg"
+          : mime.includes("svg")
+            ? "svg"
+            : mime.includes("gif")
+              ? "gif"
+              : "png";
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `image-export.${ext}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      window.open(value, "_blank", "noopener,noreferrer");
+    }
+  };
+
   return (
     <div className="space-y-2">
       {/* Hidden File Input - วางไว้ตลอดเวลาเพื่อไม่ให้ ref หาย */}
@@ -135,35 +174,37 @@ export function ImageUpload({
         <label className="block text-xs font-semibold text-slate-700">
           {label}
         </label>
-        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-medium">
-          <button
-            type="button"
-            onClick={() => setTab("file")}
-            className={cn(
-              "px-2.5 py-1 rounded-md transition-all cursor-pointer",
-              tab === "file"
-                ? "bg-white text-blue-600 shadow-2xs font-semibold"
-                : "text-slate-500 hover:text-slate-700"
-            )}
-          >
-            เลือกไฟล์จากเครื่อง
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("url")}
-            className={cn(
-              "px-2.5 py-1 rounded-md transition-all cursor-pointer",
-              tab === "url"
-                ? "bg-white text-blue-600 shadow-2xs font-semibold"
-                : "text-slate-500 hover:text-slate-700"
-            )}
-          >
-            ใส่ URL ลิงก์
-          </button>
-        </div>
+        {allowUrl && (
+          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-medium">
+            <button
+              type="button"
+              onClick={() => setTab("file")}
+              className={cn(
+                "px-2.5 py-1 rounded-md transition-all cursor-pointer",
+                tab === "file"
+                  ? "bg-white text-blue-600 shadow-2xs font-semibold"
+                  : "text-slate-500 hover:text-slate-700"
+              )}
+            >
+              เลือกไฟล์จากเครื่อง
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("url")}
+              className={cn(
+                "px-2.5 py-1 rounded-md transition-all cursor-pointer",
+                tab === "url"
+                  ? "bg-white text-blue-600 shadow-2xs font-semibold"
+                  : "text-slate-500 hover:text-slate-700"
+              )}
+            >
+              ใส่ URL ลิงก์
+            </button>
+          </div>
+        )}
       </div>
 
-      {tab === "url" ? (
+      {allowUrl && tab === "url" ? (
         // กล่องใส่ URL รูปภาพ
         <div className="space-y-3">
           <div className="relative">
@@ -200,14 +241,25 @@ export function ImageUpload({
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleRemove}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                title="ลบ URL นี้"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleExportImage}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+                  title="Export รูปภาพ"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRemove}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  title="ลบ URL นี้"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -233,15 +285,19 @@ export function ImageUpload({
                       เลือกรูปภาพแล้ว
                     </span>
                   </div>
-                  <span className="text-[10px] text-slate-400 block truncate max-w-xs mt-0.5 font-mono">
-                    {value.startsWith("data:")
-                      ? "ไฟล์รูปภาพพร้อมบันทึก (Data URL)"
-                      : value}
-                  </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleExportImage}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+                  title="Export รูปภาพ"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export</span>
+                </button>
                 <button
                   type="button"
                   onClick={triggerFileInput}

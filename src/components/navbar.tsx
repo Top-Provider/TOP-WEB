@@ -92,6 +92,7 @@ export function Navbar() {
     if (href.startsWith("/solutions")) return pathname.startsWith("/solutions") || pathname.startsWith("/products");
     if (href === "/service-solution") return pathname.startsWith("/service-solution");
     if (href === "/activities") return pathname.startsWith("/activities");
+    if (href === "/jobs") return pathname.startsWith("/jobs");
     return false;
   };
 
@@ -137,19 +138,19 @@ export function Navbar() {
         : "-translate-y-full opacity-0 pointer-events-none"
         }`}
     >
-      <div className="w-[94%] max-w-[2200px] mx-auto bg-white/95 backdrop-blur-md rounded-full shadow-lg shadow-slate-200/50 border border-slate-100/90 px-6 sm:px-10 py-3 sm:py-3.5 flex items-center justify-between transition-all">
+          <div className="w-[94%] max-w-[1300px] mx-auto bg-white/95 backdrop-blur-md rounded-full shadow-lg shadow-slate-200/50 border border-slate-100/90 px-6 sm:px-10 py-3 sm:py-3.5 flex items-center justify-between transition-all">
         {/* Brand Logo matching the user's uploaded image */}
         <Link
           href="/"
           onClick={(e) => handleNavClick(e, "/")}
           className="flex items-center gap-2.5 shrink-0 group"
         >
-          <div className="relative h-9 sm:h-10 w-24 sm:w-28">
+          <div className="relative h-9 sm:h-10 w-40 sm:w-52">
             <Image
-              src="/images/logo.png"
+              src="/images/topbar-logo.png"
               alt="TOP PROVIDER SYSTEM GROUP CO., LTD."
               fill
-              sizes="(max-width: 640px) 96px, 112px"
+              sizes="(max-width: 640px) 160px, 208px"
               className="object-contain object-left group-hover:scale-105 transition-transform"
               priority
             />

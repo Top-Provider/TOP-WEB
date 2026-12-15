@@ -13,7 +13,7 @@ export function Footer() {
 
   return (
     <footer id="contact" className="bg-white border-t border-slate-200/80 pt-14 pb-10 overflow-hidden relative">
-      <div className="w-[94%] max-w-[2200px] mx-auto px-2 sm:px-4 lg:px-6 relative z-10">
+      <div className="w-[94%] max-w-[1500px] mx-auto px-2 sm:px-4 lg:px-6 relative z-10">
         {/* Top 4-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-100">
           {/* Brand Info (2 cols) */}
@@ -87,19 +87,20 @@ export function Footer() {
             <ul className="space-y-2.5 text-xs text-slate-600 font-medium">
               <li className="flex items-center gap-2">
                 <span className="w-1 h-1 rounded-full bg-[#0066FF]" />
-                <span>ISO 27001 Certified</span>
+                <span>ISO 27001</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1 h-1 rounded-full bg-[#0066FF]" />
-                <span>Enterprise Cloud SLA 99.9%</span>
+                <span>Enterprise Cloud</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1 h-1 rounded-full bg-[#0066FF]" />
-                <span>Fast-Track Deployment</span>
+                <span>
+                  IT Solutions</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1 h-1 rounded-full bg-[#0066FF]" />
-                <span>24/7 Dedicated Support</span>
+                <span>Technology Support</span>
               </li>
             </ul>
           </div>

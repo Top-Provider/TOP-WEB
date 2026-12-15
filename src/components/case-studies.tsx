@@ -4,11 +4,13 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, CheckCircle2, Play, Pause, Package, Loader2 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import type { Project } from '../types';
 import { ProjectModal } from './project-modal';
 import { fetchPublicRecords } from '@/lib/crud';
 import { MedicalCrossLoader } from './ui/medical-cross-loader';
+import { RevealText } from './reveal-text';
+import { WatermarkOverlay } from './ui/watermark-overlay';
 
 interface StickyProjectSectionProps {
   onSelectProject?: (project: Project) => void;
@@ -563,6 +565,19 @@ export interface SoftwareRecord {
   feature_2_image?: string;
 }
 
+function resolveLocalSoftwareImage(name: string): string | null {
+  const lower = name.toLowerCase();
+  if (lower.includes('vitanix') || lower.includes('claim')) return '/images/software-solution/Claim/vitanix-dashboard-daily.jpg';
+  if (/\bhis\b/.test(lower) || lower.includes('panacea plus')) return '/images/software-solution/His/panacea-his-screen.jpg';
+  if (lower.includes('smart document') || lower.includes('scan')) return '/images/software-solution/EMR Smart Document/emr-scan-1.png';
+  if (lower.includes('round') || lower.includes('ipd')) return '/images/software-solution/IPD Round Ward/ipd-roundward-1.png';
+  if (lower.includes('erp') || lower.includes('back office') || lower.includes('sap')) return '/images/software-solution/ERP/erp-1.jpg';
+  if (lower.includes('cms')) return '/images/software-solution/CMS/cms-1.jpg';
+  if (lower.includes('e-learning') || lower.includes('elearning')) return '/images/software-solution/E-learning/E-learning-1.png';
+  if (lower.includes('appointment') || lower.includes('queue')) return '/images/software-solution/Queue/queue-1.png';
+  return null;
+}
+
 export function mapSoftwareRecordToCardItem(
   r: SoftwareRecord,
   index: number,
@@ -593,9 +608,12 @@ export function mapSoftwareRecordToCardItem(
   }
 
   const rawCover = r.cover_image_url || '';
-  const coverImage = rawCover.startsWith('data:')
-    ? `/api/software-image/${r.id}`
-    : rawCover || (String(r.category_id).toLowerCase() === 'network' ? 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80' : '/images/vitanix-dashboard-hd.png');
+  const localSoftwareImage = resolveLocalSoftwareImage(r.name || '');
+  const coverImage = localSoftwareImage
+    ? localSoftwareImage
+    : rawCover.startsWith('data:')
+      ? `/api/software-image/${r.id}`
+      : rawCover || (String(r.category_id).toLowerCase() === 'network' ? 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80' : '/images/showcase-laptop.png');
 
   const rawCat = (r.category_id || '').toLowerCase();
   const tabCategory: SolutionCardItem['tabCategory'] =
@@ -833,6 +851,8 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
   initialProducts,
   initialSolutionTopics,
 }) => {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const isHeaderInView = useInView(headerRef, { once: false, amount: 0.35 });
   const router = useRouter();
 
   useEffect(() => {
@@ -1068,13 +1088,26 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
   };
 
   return (
-    <section id="showcase" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] text-slate-900 relative z-20 border-b border-slate-200/80 select-none">
-      <div id="case-studies" className="w-[94%] max-w-[2200px] mx-auto px-2 sm:px-4 lg:px-6">
+    <section id="showcase" className="pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24 bg-[#F8FAFC] text-slate-900 relative z-20 border-b border-slate-200/80 select-none">
+      <div id="case-studies" className="w-[94%] max-w-[1500px] mx-auto px-2 sm:px-4 lg:px-6">
         {/* Section Header */}
-        <div className="mb-6 sm:mb-8">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0F172A] leading-[1.2]">
-            IT Solution & Product
-          </h2>
+        <div ref={headerRef} className="mb-6 sm:mb-8">
+          <motion.div
+            key={isHeaderInView ? 'visible' : 'hidden'}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: isHeaderInView ? 1 : 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            <RevealText
+              as="h2"
+              text="IT Solution & Product"
+              finalColor="#0F172A"
+              isActive={isHeaderInView}
+              colorize
+              maxSweep={1.05}
+              className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0F172A] leading-[1.2]"
+            />
+          </motion.div>
           <p className="text-xs sm:text-sm text-slate-500 mt-2 font-normal">
             เลือกดูภาพรวมโซลูชันและผลิตภัณฑ์ตามหมวดหมู่การใช้งานที่ครอบคลุมทุกระบบโรงพยาบาลและองค์กร
           </p>
@@ -1127,13 +1160,13 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
               return (
                 <motion.div
                   key={cardItem.id}
-                  initial={{ opacity: 0, y: 35 }}
+                  initial={false}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                   style={{ top: `${topOffset}px` }}
                   suppressHydrationWarning
-                  className="relative lg:sticky rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] bg-[#FFFFFF] border border-blue-100/90 shadow-[0_20px_50px_rgba(0,102,255,0.06)] overflow-hidden transition-all duration-300"
+                  className="sticky rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] bg-[#FFFFFF] border border-blue-100/90 shadow-[0_20px_50px_rgba(0,102,255,0.06)] overflow-hidden transition-all duration-300"
                 >
                   {/* Top Browser Window Bar */}
                   <div className="px-6 sm:px-8 py-3.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-4">
@@ -1342,6 +1375,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                             className="w-full h-auto object-contain md:h-full md:min-h-[420px] lg:min-h-[500px] md:object-cover object-center transition-transform duration-500 ease-out group-hover/photo:scale-[1.03]"
                             loading="lazy"
                           />
+                          <WatermarkOverlay />
                         </div>
                       ) : (
                         <div className="relative w-full max-w-[760px] my-auto transition-transform duration-500 ease-out group-hover:scale-[1.015] flex flex-col items-center justify-center">
@@ -1352,6 +1386,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                               className="w-full h-full object-cover object-top"
                               loading="lazy"
                             />
+                            <WatermarkOverlay />
 
                             {project.videoUrl && (
                               <button
@@ -1360,7 +1395,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                   e.stopPropagation();
                                   handleSelectProject(project);
                                 }}
-                                className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md text-white text-[11px] font-medium flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95 shadow-lg border border-white/20 cursor-pointer"
+                                className="absolute bottom-3 right-3 z-30 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md text-white text-[11px] font-medium flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95 shadow-lg border border-white/20 cursor-pointer"
                               >
                                 <Play className="w-3.5 h-3.5 fill-white" />
                                 <span>ดูคลิปสาธิต</span>

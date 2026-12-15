@@ -24,6 +24,8 @@ import {
   Users,
   Calendar,
   Building2,
+  Handshake,
+  Briefcase,
 } from "lucide-react";
 
 const inter = Inter({
@@ -46,11 +48,13 @@ const adminFontStyle = {
 const navigation = [
   { name: "แดชบอร์ด", href: "/admin", icon: LayoutDashboard },
   { name: "Master ลูกค้า", href: "/admin/customers", icon: Building2 },
+  { name: "โลโก้ Partner", href: "/admin/partners", icon: Handshake },
   { name: "จัดการสินค้า (Master)", href: "/admin/products", icon: Package },
   { name: "จัดการโปรแกรม (Programs)", href: "/admin/programs", icon: Layers },
   { name: "การ์ดภาพรวมโซลูชัน", href: "/admin/solution-topics", icon: LayoutGrid },
   { name: "จัดการบุคลากร (Users)", href: "/admin/users", icon: Users },
   { name: "กิจกรรมบริษัท (Activities)", href: "/admin/activities", icon: Calendar },
+  { name: "รับสมัครงาน (Jobs)", href: "/admin/jobs", icon: Briefcase },
   { name: "ข้อมูลหลัก (Master Data)", href: "/admin/categories", icon: FolderTree },
 ];
 

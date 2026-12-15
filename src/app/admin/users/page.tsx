@@ -88,6 +88,18 @@ const PREFIX_EN_OPTIONS = [
   "Asst. Prof.",
 ];
 
+const PREFIX_TH_TO_EN: Record<string, string> = {
+  "นาย": "Mr.",
+  "นาง": "Mrs.",
+  "นางสาว": "Ms.",
+  "นพ.": "MD",
+  "พญ.": "MD",
+  "ดร.": "Dr.",
+  "ศ.ดร.": "Prof.",
+  "รศ.ดร.": "Assoc. Prof.",
+  "ผศ.ดร.": "Asst. Prof.",
+};
+
 const DEFAULT_JOB_OPTIONS: JobOption[] = [
   { value: "CEO", label: "CEO - ประธานเจ้าหน้าที่บริหาร (Chief Executive Officer)" },
   { value: "MD", label: "MD - กรรมการผู้จัดการ (Managing Director)" },
@@ -891,7 +903,11 @@ export default function AdminUsersPage() {
                 <Select
                   value={formData.prefix_th}
                   onChange={(val) =>
-                    setFormData((p) => ({ ...p, prefix_th: val }))
+                    setFormData((p) => ({
+                      ...p,
+                      prefix_th: val,
+                      prefix_en: PREFIX_TH_TO_EN[val] ?? p.prefix_en,
+                    }))
                   }
                   options={prefixThOptions}
                   placeholder="เลือกคำนำหน้า..."
@@ -1017,95 +1033,17 @@ export default function AdminUsersPage() {
             </div>
           </div>
 
-          {/* ส่วนที่ 4: บทบาทและกำหนดการแสดงผลหน้าแรก (Job Role, Badge, Bio, Sort Order) */}
-          <div className="bg-purple-50/50 p-4 rounded-xl border border-purple-200/80 space-y-3">
-            <h3 className="text-xs font-bold text-purple-900 uppercase tracking-wider flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-purple-600" />
-              3. บทบาทและกำหนดการแสดงผลหน้าแรก (Job Role & Leadership)
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* Job Role Dropdown (จาก TBM_PROGRAM_OPTIONS) */}
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  บทบาทงาน (Job Role)
-                </label>
-                <Select
-                  value={formData.job_role || ""}
-                  onChange={(val) => handleJobRoleChange(val)}
-                  options={jobSelectOptions}
-                  placeholder="เลือกบทบาทงาน..."
-                />
-                <p className="text-[11px] text-slate-400 mt-1">
-                  ตัวเลือกจากข้อมูลหลัก (Master Data)
-                </p>
-              </div>
-
-              {/* Badge Text */}
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  ป้ายกำกับบทบาท (Badge)
-                </label>
-                <Input
-                  placeholder="เช่น Managing Director, Chief Architect"
-                  value={formData.badge}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, badge: e.target.value }))
-                  }
-                  className="bg-white"
-                />
-                <p className="text-[11px] text-slate-400 mt-1">
-                  แสดงที่มุมการ์ด เช่น VP Engineering
-                </p>
-              </div>
-
-              {/* Sort Order */}
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  ลำดับการแสดงผล (Sort Order)
-                </label>
-                <Input
-                  type="number"
-                  placeholder="0"
-                  value={formData.sort_order ?? 0}
-                  onChange={(e) =>
-                    setFormData((p) => ({
-                      ...p,
-                      sort_order: parseInt(e.target.value) || 0,
-                    }))
-                  }
-                  className="bg-white"
-                />
-                <p className="text-[11px] text-slate-400 mt-1">
-                  ค่าน้อยจะแสดงก่อน (เช่น 1, 2, 3...)
-                </p>
-              </div>
-            </div>
-
-            {/* Bio */}
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                คำอธิบายประวัติ / ความเชี่ยวชาญ (Bio)
-              </label>
-              <Textarea
-                rows={3}
-                placeholder="เช่น บริหารกลยุทธ์องค์กรและการส่งมอบระบบสารสนเทศโรงพยาบาลระดับ Enterprise ทั่วประเทศ"
-                value={formData.bio}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, bio: e.target.value }))
-                }
-              />
-            </div>
-
+          {/* กำหนดการแสดงผลหน้าแรก */}
+          <div className="bg-purple-50/50 p-4 rounded-xl border border-purple-200/80">
             {/* Show on Home Checkbox */}
-            <div className="flex items-center justify-between pt-2 border-t border-purple-100">
+            <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-purple-950 flex items-center gap-1.5">
                   <Star className="w-3.5 h-3.5 text-purple-600 fill-purple-600" />
                   แสดงผลในการ์ดหน้าแรก (Leadership Team)
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  หากเปิดไว้ รายชื่อจะปรากฏในส่วน &ldquo;ทีมผู้เชี่ยวชาญระดับองค์กร&rdquo; บนหน้าแรก
+                  หากเปิดไว้ รายชื่อจะปรากฏในส่วน &ldquo;คณะผู้บริหาร&rdquo; บนหน้าแรก
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">

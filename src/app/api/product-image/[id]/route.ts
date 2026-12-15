@@ -10,6 +10,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const field = allowed.includes(requested) ? requested : "cover_image_url";
     const [row] = await pgSelect({ table: "TB_PRODUCTS", select: field, id: recordId.parse((await params).id), where: { is_active: true } });
     if (!row) throw new HttpError(404, "ไม่พบภาพ");
-    return imageResponse(row[field], req.url, "/images/logo.png");
+    return imageResponse(row[field], req.url, "/images/logo.png", req.headers);
   } catch (error) { return apiError(error); }
 }

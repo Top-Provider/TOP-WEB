@@ -13,6 +13,7 @@ import { ImageUpload } from "@/components/ui/image-upload";
 import { toast } from "@/components/ui/toast";
 import { AdminLoadingState } from "@/components/admin/admin-loading-state";
 import { saveRecord, fetchRecords } from "@/lib/crud";
+import { getHospitalVideoEmbedUrl, HOSPITAL_VIDEO_CATEGORY } from "@/lib/hospital-videos";
 import {
   Plus,
   Search,
@@ -26,6 +27,7 @@ import {
   Copy,
   Check,
   Eye,
+  Video,
 } from "lucide-react";
 
 export interface SolutionTopicItem {
@@ -33,6 +35,7 @@ export interface SolutionTopicItem {
   tab_category: string;
   title: string;
   subtitle: string;
+  video_url?: string | null;
   counter_text?: string;
   short_description: string;
   full_description?: string;
@@ -77,6 +80,9 @@ export default function AdminSolutionTopicsPage() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | string | null>(null);
   const [showSqlModal, setShowSqlModal] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
+  const showVideos = selectedTabFilter === HOSPITAL_VIDEO_CATEGORY;
+  const editingVideo = formData.tab_category === HOSPITAL_VIDEO_CATEGORY;
+  const solutionCount = topics.filter((topic) => topic.tab_category !== HOSPITAL_VIDEO_CATEGORY).length;
 
   const loadData = async () => {
     setLoading(true);
@@ -102,10 +108,13 @@ export default function AdminSolutionTopicsPage() {
 
   const handleOpenAdd = () => {
     setEditingId(null);
+    const category = selectedTabFilter === "all" ? "printing" : selectedTabFilter;
     setFormData({
       ...DEFAULT_FORM,
-      tab_category: selectedTabFilter !== "all" ? selectedTabFilter : "printing",
-      sort_order: topics.length + 1,
+      tab_category: category,
+      sort_order: showVideos
+        ? Math.max(0, ...topics.filter((topic) => topic.tab_category === category).map((topic) => topic.sort_order)) + 1
+        : solutionCount + 1,
     });
     setShowModal(true);
   };
@@ -128,7 +137,13 @@ export default function AdminSolutionTopicsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim()) {
-      toast.error("กรุณาระบุชื่อหัวข้อโซลูชัน");
+      toast.error(editingVideo ? "กรุณาระบุชื่อวิดีโอ" : "กรุณาระบุชื่อหัวข้อโซลูชัน");
+      return;
+    }
+
+    const videoUrl = formData.video_url?.trim();
+    if (editingVideo && !getHospitalVideoEmbedUrl(videoUrl)) {
+      toast.error("กรุณาใส่ลิงก์วิดีโอ YouTube ที่ถูกต้อง");
       return;
     }
 
@@ -142,18 +157,21 @@ export default function AdminSolutionTopicsPage() {
               .filter(Boolean)
           : formData.key_features;
 
-      const payload = {
+      const common = {
         tab_category: formData.tab_category,
         title: formData.title.trim(),
-        subtitle: formData.subtitle.trim(),
+        sort_order: Number(formData.sort_order) || 0,
+        is_active: formData.is_active,
+      };
+      const payload = editingVideo ? { ...common, video_url: videoUrl } : {
+        ...common,
+        subtitle: formData.subtitle?.trim() || "",
         short_description: formData.short_description.trim(),
         full_description: formData.full_description?.trim() || formData.short_description.trim(),
         key_features: featuresArray,
         cover_image_url: formData.cover_image_url || "/images/printer-product.png",
         cta_text: formData.cta_text.trim() || "ดูสินค้าทั้งหมด",
         cta_link: formData.cta_link.trim() || "/solutions",
-        sort_order: Number(formData.sort_order) || 0,
-        is_active: formData.is_active,
       };
 
       if (editingId) {
@@ -163,14 +181,14 @@ export default function AdminSolutionTopicsPage() {
           id: editingId,
           data: payload,
         });
-        toast.success("อัปเดตการ์ดโซลูชันสำเร็จ");
+        toast.success(editingVideo ? "อัปเดตวิดีโอสำเร็จ" : "อัปเดตการ์ดโซลูชันสำเร็จ");
       } else {
         await saveRecord({
           table: "TB_SOLUTION_TOPICS",
           action: "insert",
           data: payload,
         });
-        toast.success("เพิ่มการ์ดโซลูชันใหม่สำเร็จ");
+        toast.success(editingVideo ? "เพิ่มวิดีโอสำเร็จ" : "เพิ่มการ์ดโซลูชันใหม่สำเร็จ");
       }
 
       setShowModal(false);
@@ -191,7 +209,7 @@ export default function AdminSolutionTopicsPage() {
         action: "delete",
         id: deleteConfirmId,
       });
-      toast.success("ลบการ์ดเรียบร้อยแล้ว");
+      toast.success(showVideos ? "ลบวิดีโอเรียบร้อยแล้ว" : "ลบการ์ดเรียบร้อยแล้ว");
       setDeleteConfirmId(null);
       loadData();
     } catch (err: unknown) {
@@ -202,7 +220,9 @@ export default function AdminSolutionTopicsPage() {
 
   const filteredTopics = topics.filter((t) => {
     const matchCategory =
-      selectedTabFilter === "all" || t.tab_category === selectedTabFilter;
+      selectedTabFilter === "all"
+        ? t.tab_category !== HOSPITAL_VIDEO_CATEGORY
+        : t.tab_category === selectedTabFilter;
     const matchSearch =
       searchTerm === "" ||
       t.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -223,6 +243,7 @@ CREATE TABLE IF NOT EXISTS public."TB_SOLUTION_TOPICS" (
     cover_image_url TEXT,
     cta_text VARCHAR(100),
     cta_link VARCHAR(255),
+    video_url TEXT,
     sort_order INT DEFAULT 0,
     is_active BOOLEAN DEFAULT true,
     created_at TIMESTAMPTZ DEFAULT now(),
@@ -307,7 +328,7 @@ VALUES
             className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white h-10 px-5 text-sm font-semibold shadow-sm shadow-blue-600/20 gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>เพิ่มการ์ดใหม่</span>
+            <span>{showVideos ? "เพิ่มวิดีโอ" : "เพิ่มการ์ดใหม่"}</span>
           </Button>
         </div>
       </div>
@@ -321,7 +342,7 @@ VALUES
             onClick={() => setSelectedTabFilter("all")}
             className="rounded-full text-xs font-medium"
           >
-            ทั้งหมด ({topics.length})
+            การ์ดทั้งหมด ({solutionCount})
           </Button>
           {TAB_OPTIONS.map((opt) => {
             const count = topics.filter((t) => t.tab_category === opt.value).length;
@@ -337,6 +358,14 @@ VALUES
               </Button>
             );
           })}
+          <Button
+            variant={showVideos ? "default" : "outline"}
+            size="sm"
+            onClick={() => setSelectedTabFilter(HOSPITAL_VIDEO_CATEGORY)}
+            className="rounded-full text-xs font-medium shrink-0"
+          >
+            วิดีโอหน้าแรก ({topics.length - solutionCount})
+          </Button>
         </div>
 
         <div className="relative w-full md:w-72">
@@ -344,7 +373,7 @@ VALUES
           <Input
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="ค้นหาชื่อการ์ด, คำบรรยาย..."
+            placeholder={showVideos ? "ค้นหาชื่อวิดีโอ..." : "ค้นหาชื่อการ์ด, คำบรรยาย..."}
             className="pl-9 h-9 text-xs"
           />
         </div>
@@ -352,13 +381,12 @@ VALUES
 
       {/* Content Grid */}
       {loading ? (
-        <AdminLoadingState label="กำลังโหลดข้อมูลการ์ดโซลูชัน..." />
+        <AdminLoadingState label={showVideos ? "กำลังโหลดวิดีโอ..." : "กำลังโหลดข้อมูลการ์ดโซลูชัน..."} />
       ) : filteredTopics.length === 0 ? (
         <Card className="py-16 text-center border-dashed border-slate-300">
           <LayoutGrid className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-sm font-semibold text-slate-700">ยังไม่มีการ์ดโซลูชัน</p>
-          <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-            กดปุ่มด้านล่างเพื่อเพิ่มการ์ดภาพรวมโซลูชันแรก
+          <p className="text-sm font-semibold text-slate-700">
+            {searchTerm ? "ไม่พบรายการที่ค้นหา" : showVideos ? "ยังไม่มีวิดีโอหน้าแรก" : "ยังไม่มีการ์ดโซลูชัน"}
           </p>
           <div className="mt-4 flex items-center justify-center gap-2">
             <Button
@@ -366,13 +394,14 @@ VALUES
               onClick={handleOpenAdd}
               className="rounded-full text-xs font-semibold bg-blue-600 hover:bg-blue-700"
             >
-              + เพิ่มการ์ดแรก
+              {showVideos ? "+ เพิ่มวิดีโอ" : "+ เพิ่มการ์ด"}
             </Button>
           </div>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredTopics.map((topic) => {
+            const previewUrl = showVideos ? getHospitalVideoEmbedUrl(topic.video_url) : null;
             const features = Array.isArray(topic.key_features)
               ? topic.key_features
               : typeof topic.key_features === "string"
@@ -386,16 +415,20 @@ VALUES
               >
                 {/* Image Cover */}
                 <div className="relative h-44 bg-slate-100 overflow-hidden group">
-                  <Image
+                  {showVideos ? (
+                    <div className="flex h-full items-center justify-center bg-slate-900 text-slate-300">
+                      <Video className="size-9" aria-hidden="true" />
+                    </div>
+                  ) : <Image
                     src={topic.cover_image_url || "/images/printer-product.png"}
                     alt={topic.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  />}
                   <div className="absolute top-2.5 left-2.5">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white/90 text-blue-600 shadow-xs backdrop-blur-xs">
-                      {topic.tab_category}
+                      {showVideos ? "วิดีโอหน้าแรก" : topic.tab_category}
                     </span>
                   </div>
                   <div className="absolute top-2.5 right-2.5">
@@ -416,7 +449,7 @@ VALUES
                   <div>
                     <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
                       <span>ลำดับที่ {topic.sort_order}</span>
-                      <span className="font-mono">{topic.subtitle}</span>
+                      {!showVideos && <span className="font-mono">{topic.subtitle}</span>}
                     </div>
 
                     <h3 className="text-base font-bold text-slate-900 line-clamp-1">
@@ -449,27 +482,34 @@ VALUES
                   {/* Actions */}
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <span className="text-[11px] text-blue-600 font-medium truncate max-w-[140px]">
-                      {topic.cta_text || "ดูสินค้า"} ↗
+                      {showVideos ? (
+                        previewUrl && (
+                          <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                            เปิดวิดีโอ ↗
+                          </a>
+                        )
+                      ) : `${topic.cta_text || "ดูสินค้า"} ↗`}
                     </span>
 
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
                         onClick={() => handleOpenEdit(topic)}
-                        className="h-8 px-2.5 text-xs text-slate-600 hover:text-blue-600"
+                        title="แก้ไข"
+                        aria-label={`แก้ไข ${topic.title}`}
+                        className="p-1.5 bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200/70 rounded-lg transition-colors cursor-pointer"
                       >
-                        <Edit className="w-3.5 h-3.5 mr-1" />
-                        แก้ไข
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => setDeleteConfirmId(topic.id || null)}
-                        className="h-8 px-2.5 text-xs text-red-500 hover:text-red-700 hover:bg-red-50"
+                        title="ลบ"
+                        aria-label={`ลบ ${topic.title}`}
+                        className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/70 rounded-lg transition-colors cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -483,7 +523,9 @@ VALUES
       <Modal
         isOpen={showModal}
         onClose={() => setShowModal(false)}
-        title={editingId ? "แก้ไขการ์ดโซลูชัน" : "เพิ่มการ์ดโซลูชันใหม่"}
+        title={editingVideo
+          ? (editingId ? "แก้ไขวิดีโอหน้าแรก" : "เพิ่มวิดีโอหน้าแรก")
+          : (editingId ? "แก้ไขการ์ดโซลูชัน" : "เพิ่มการ์ดโซลูชันใหม่")}
         maxWidth="2xl"
         footer={
           <>
@@ -510,7 +552,7 @@ VALUES
       >
         <form id="solution-topic-form" onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
+            {!editingVideo && <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1.5">
                 โซลูชัน (Tab Category) <span className="text-rose-500 font-bold">*</span>
               </label>
@@ -520,7 +562,7 @@ VALUES
                 options={TAB_OPTIONS}
                 className="h-10 text-xs sm:text-sm rounded-xl"
               />
-            </div>
+            </div>}
 
             <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1.5">
@@ -539,30 +581,48 @@ VALUES
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1.5">
-                ชื่อหัวข้อการ์ด (Title) <span className="text-rose-500 font-bold">*</span>
+                {editingVideo ? "ชื่อวิดีโอ" : "ชื่อหัวข้อการ์ด (Title)"} <span className="text-rose-500 font-bold">*</span>
               </label>
               <Input
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="เช่น Printer, Supply, Barcode & Scanner"
+                placeholder={editingVideo ? "เช่น ภาพรวมระบบบริหารจัดการโรงพยาบาล" : "เช่น Printer, Supply, Barcode & Scanner"}
                 className="h-10 text-xs sm:text-sm rounded-xl"
+                maxLength={255}
                 required
               />
             </div>
 
-            <div>
+            {!editingVideo && <div>
               <label className="text-xs font-semibold text-slate-700 block mb-1.5">
                 ข้อความกำกับ (Subtitle)
               </label>
               <Input
-                value={formData.subtitle}
+                value={formData.subtitle ?? ""}
                 onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
                 placeholder="เช่น 2026 • Printing & Supply Solution"
                 className="h-10 text-xs sm:text-sm rounded-xl"
+                maxLength={255}
               />
-            </div>
+            </div>}
           </div>
 
+          {editingVideo ? (
+            <div>
+              <label htmlFor="hospital-video-url" className="text-xs font-semibold text-slate-700 block mb-1.5">
+                ลิงก์ YouTube <span className="text-rose-500 font-bold">*</span>
+              </label>
+              <Input
+                id="hospital-video-url"
+                type="url"
+                value={formData.video_url ?? ""}
+                onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+                placeholder="https://www.youtube.com/watch?v=..."
+                className="h-10 text-xs sm:text-sm rounded-xl"
+                required
+              />
+            </div>
+          ) : <>
           <div>
             <label className="text-xs font-semibold text-slate-700 block mb-1.5">
               คำบรรยายภาพรวม (Description) <span className="text-rose-500 font-bold">*</span>
@@ -599,6 +659,7 @@ VALUES
             label="รูปภาพประจำการ์ด (Cover Image)"
             description="อัปโหลดไฟล์รูปภาพ (PNG, JPG, WebP) หรือวาง URL รูปภาพ"
           />
+          </>}
 
           <div className="flex items-center gap-2 pt-2">
             <input
@@ -609,7 +670,7 @@ VALUES
               className="rounded text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
             />
             <label htmlFor="is_active_toggle" className="text-xs font-semibold text-slate-700 cursor-pointer">
-              เปิดแสดงผลการ์ดนี้บนหน้าแรก (Is Active)
+              {editingVideo ? "แสดงวิดีโอนี้บนหน้าแรก" : "เปิดแสดงผลการ์ดนี้บนหน้าแรก (Is Active)"}
             </label>
           </div>
         </form>
@@ -620,8 +681,10 @@ VALUES
         isOpen={Boolean(deleteConfirmId)}
         onClose={() => setDeleteConfirmId(null)}
         onConfirm={handleDelete}
-        title="ยืนยันการลบการ์ดโซลูชัน"
-        description="คุณแน่ใจหรือไม่ว่าต้องการลบการ์ดนี้ออกจากระบบ? เมื่อลบแล้วการ์ดจะไม่แสดงบนหน้าแรกอีกต่อไป"
+        title={showVideos ? "ยืนยันการลบวิดีโอหน้าแรก" : "ยืนยันการลบการ์ดโซลูชัน"}
+        description={showVideos
+          ? "วิดีโอนี้จะถูกนำออกจากรายการบนหน้าแรก"
+          : "คุณแน่ใจหรือไม่ว่าต้องการลบการ์ดนี้ออกจากระบบ? เมื่อลบแล้วการ์ดจะไม่แสดงบนหน้าแรกอีกต่อไป"}
       />
     </div>
   );

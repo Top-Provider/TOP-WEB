@@ -13,6 +13,7 @@ interface Customer {
   customerId: number;
   customerName: string;
   logoUrl?: string | null;
+  softwareUsed?: string | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -21,6 +22,7 @@ interface CustomerDraft {
   key: number;
   customerName: string;
   logoUrl: string;
+  softwareUsed: string;
 }
 
 let nextDraftKey = 1;
@@ -28,6 +30,7 @@ const createEmptyDraft = (): CustomerDraft => ({
   key: nextDraftKey++,
   customerName: "",
   logoUrl: "",
+  softwareUsed: "",
 });
 
 export default function AdminCustomersPage() {
@@ -39,6 +42,7 @@ export default function AdminCustomersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
+  const [softwareUsed, setSoftwareUsed] = useState("");
   const [drafts, setDrafts] = useState<CustomerDraft[]>([createEmptyDraft()]);
 
   const loadCustomers = useCallback(async () => {
@@ -62,8 +66,10 @@ export default function AdminCustomersPage() {
   const filteredCustomers = useMemo(() => {
     const keyword = search.trim().toLocaleLowerCase("th");
     if (!keyword) return customers;
-    return customers.filter((customer) =>
-      customer.customerName.toLocaleLowerCase("th").includes(keyword)
+    return customers.filter(
+      (customer) =>
+        customer.customerName.toLocaleLowerCase("th").includes(keyword) ||
+        (customer.softwareUsed || "").toLocaleLowerCase("th").includes(keyword)
     );
   }, [customers, search]);
 
@@ -71,6 +77,7 @@ export default function AdminCustomersPage() {
     setEditing(null);
     setCustomerName("");
     setLogoUrl("");
+    setSoftwareUsed("");
     setDrafts([createEmptyDraft()]);
     setModalOpen(true);
   };
@@ -79,6 +86,7 @@ export default function AdminCustomersPage() {
     setEditing(customer);
     setCustomerName(customer.customerName);
     setLogoUrl(customer.logoUrl || "");
+    setSoftwareUsed(customer.softwareUsed || "");
     setModalOpen(true);
   };
 
@@ -104,6 +112,7 @@ export default function AdminCustomersPage() {
             customerId: editing.customerId,
             customerName: name,
             logoUrl: normalizedLogo,
+            softwareUsed: softwareUsed.trim() || null,
           }),
         });
         const result = await response.json();
@@ -129,6 +138,7 @@ export default function AdminCustomersPage() {
           items: validDrafts.map((d) => ({
             customerName: d.customerName.trim(),
             logoUrl: d.logoUrl.trim() || null,
+            softwareUsed: d.softwareUsed.trim() || null,
           })),
         }),
       });
@@ -168,6 +178,25 @@ export default function AdminCustomersPage() {
       toast.success(customer.isActive ? "ปิดใช้งานลูกค้าแล้ว" : "เปิดใช้งานลูกค้าแล้ว");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "เปลี่ยนสถานะไม่สำเร็จ");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteCustomer = async (customer: Customer) => {
+    if (saving) return;
+    if (!window.confirm(`ต้องการลบ "${customer.customerName}" ใช่หรือไม่?`)) return;
+    setSaving(true);
+    try {
+      const response = await fetch(`/api/admin/customers?id=${customer.customerId}`, {
+        method: "DELETE",
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "ลบข้อมูลลูกค้าไม่สำเร็จ");
+      setCustomers(result.data || []);
+      toast.success("ลบข้อมูลลูกค้าเรียบร้อยแล้ว");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "ลบข้อมูลลูกค้าไม่สำเร็จ");
     } finally {
       setSaving(false);
     }
@@ -218,6 +247,7 @@ export default function AdminCustomersPage() {
                 <tr>
                   <th className="px-4 py-3 text-left">Customer ID</th>
                   <th className="px-4 py-3 text-left">ชื่อโรงพยาบาล</th>
+                  <th className="px-4 py-3 text-left">ซอฟต์แวร์ที่ใช้งาน</th>
                   <th className="px-4 py-3 text-left">สถานะ</th>
                   <th className="px-4 py-3 text-right sticky right-0 z-10 bg-slate-50 border-l border-slate-200/70 whitespace-nowrap">จัดการ</th>
                 </tr>
@@ -243,16 +273,41 @@ export default function AdminCustomersPage() {
                         <span>{customer.customerName}</span>
                       </span>
                     </td>
+                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                      {customer.softwareUsed ? (
+                        <span className="inline-flex rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 font-medium text-blue-700">
+                          {customer.softwareUsed}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3.5">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${customer.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
                         {customer.isActive ? "ใช้งาน" : "ปิดใช้งาน"}
                       </span>
                     </td>
                     <td className="px-4 py-3.5 sticky right-0 z-10 bg-white border-l border-slate-100">
-                      <div className="flex justify-end gap-2">
-                        <Button type="button" variant="outline" size="sm" onClick={() => openEdit(customer)} className="gap-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-200">
-                          <Pencil className="h-3.5 w-3.5" /> แก้ไข
-                        </Button>
+                      <div className="flex justify-end items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(customer)}
+                          title="แก้ไข"
+                          aria-label={`แก้ไข ${customer.customerName}`}
+                          className="p-1.5 bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200/70 rounded-lg transition-colors cursor-pointer"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteCustomer(customer)}
+                          disabled={saving}
+                          title="ลบ"
+                          aria-label={`ลบ ${customer.customerName}`}
+                          className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/70 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                         <Button
                           type="button"
                           variant="outline"
@@ -324,6 +379,18 @@ export default function AdminCustomersPage() {
                 />
               </div>
 
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  ซอฟต์แวร์ที่ใช้งาน
+                </label>
+                <Input
+                  maxLength={500}
+                  value={softwareUsed}
+                  onChange={(event) => setSoftwareUsed(event.target.value)}
+                  placeholder="เช่น Panacea Plus HIS, Vitanix Claim, Smart Queue"
+                />
+              </div>
+
               <ImageUpload
                 value={logoUrl}
                 onChange={setLogoUrl}
@@ -374,6 +441,27 @@ export default function AdminCustomersPage() {
                         )
                       }
                       placeholder="เช่น โรงพยาบาลตัวอย่าง"
+                      className="bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      ซอฟต์แวร์ที่ใช้งาน
+                    </label>
+                    <Input
+                      maxLength={500}
+                      value={draft.softwareUsed}
+                      onChange={(event) =>
+                        setDrafts((prev) =>
+                          prev.map((item) =>
+                            item.key === draft.key
+                              ? { ...item, softwareUsed: event.target.value }
+                              : item
+                          )
+                        )
+                      }
+                      placeholder="เช่น Panacea Plus HIS, Vitanix Claim, Smart Queue"
                       className="bg-white"
                     />
                   </div>

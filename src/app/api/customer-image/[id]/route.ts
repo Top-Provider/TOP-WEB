@@ -18,7 +18,7 @@ export async function GET(
     );
     const row = result.rows[0] as { logo_url?: string | null } | undefined;
     if (!row) throw new HttpError(404, "ไม่พบภาพ");
-    return imageResponse(row.logo_url, req.url, "/images/logo.png");
+    return imageResponse(row.logo_url, req.url, "/images/logo.png", req.headers);
   } catch (error) {
     return apiError(error);
   }

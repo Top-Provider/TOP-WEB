@@ -4,47 +4,58 @@ import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Zap, Award, ShieldCheck, TrendingUp, Building2 } from "lucide-react";
 import type { PublicCustomer } from "@/lib/public-customers";
+import type { PublicPartner } from "@/lib/public-partners";
 
 const stats = [
   {
-    icon: Zap,
-    badge: "EXPERTISE",
     value: "10+ Years",
-    label: "ประสบการณ์ความเชี่ยวชาญ",
-    subtext: "วางแผน ออกแบบ และติดตั้งระบบโรงพยาบาลครบวงจร",
+    label: "Industry Experience",
+    subtext: "ความเชี่ยวชาญการวางระบบกว่าทศวรรษ",
   },
   {
-    icon: Award,
-    badge: "SOLUTIONS",
     value: "12 Systems",
-    label: "โซลูชันซอฟต์แวร์เฉพาะทาง",
-    subtext: "ครอบคลุมตั้งแต่ฐานข้อมูลคนไข้ แอดมิด คิว ไปจนถึงระบบเคลม",
+    label: "Core Software Solutions",
+    subtext: "โซลูชันแพลตฟอร์มระดับองค์กรครบวงจร",
   },
   {
-    icon: ShieldCheck,
-    badge: "ISO",
     value: "99.9%",
-    label: "เสถียรภาพและความปลอดภัย",
-    subtext: "รักษาความปลอดภัยข้อมูลคนไข้ตามมาตรฐานสากล",
+    label: "Performance & Uptime",
+    subtext: "เสถียรภาพและความปลอดภัยระดับมาตรฐาน",
   },
   {
-    icon: TrendingUp,
-    badge: "VERIFIED",
     value: "24/7",
-    label: "ทีมผู้เชี่ยวชาญดูแลครบวงจร",
-    subtext: "ให้คำแนะนำ แก้ปัญหา และดูแลระบบ",
+    label: "Dedicated Support",
+    subtext: "ทีมงานมืออาชีพดูแลและแก้ไขปัญหาตลอดเวลา",
   },
 ];
 
 interface StatsTickerProps {
   initialCustomers?: PublicCustomer[];
+  initialPartners?: PublicPartner[];
 }
 
-export function StatsTicker({ initialCustomers = [] }: StatsTickerProps) {
+interface MarqueeLogoItem {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+}
+
+export function StatsTicker({ initialCustomers = [], initialPartners = [] }: StatsTickerProps) {
   const [customers, setCustomers] = useState<PublicCustomer[]>(initialCustomers);
+  const [partners, setPartners] = useState<PublicPartner[]>(initialPartners);
 
   useEffect(() => {
     const controller = new AbortController();
+    fetch("/api/partners", { cache: "no-store", signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.success && Array.isArray(json.data)) {
+          setPartners(json.data);
+        }
+      })
+      .catch(() => {
+        // Ignore abort/network errors when initialPartners is already rendered
+      });
     fetch("/api/customers", { cache: "no-store", signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
@@ -58,102 +69,102 @@ export function StatsTicker({ initialCustomers = [] }: StatsTickerProps) {
     return () => controller.abort();
   }, []);
 
-  // Repeat enough items so the seamless -50% marquee loop fills wide screens smoothly
-  const marqueeItems = useMemo(() => {
-    if (customers.length === 0) return [];
-    const minItemsPerHalf = Math.max(customers.length, 8);
-    const half: PublicCustomer[] = [];
+  // Prefer Partner logos when configured in Admin; fall back to customers otherwise
+  const { halfItems, durationSeconds } = useMemo(() => {
+    const source: MarqueeLogoItem[] =
+      partners.length > 0
+        ? partners.map((p) => ({
+            id: `partner-${p.partnerId}`,
+            name: p.partnerName,
+            logoUrl: p.logoUrl,
+          }))
+        : customers.map((c) => ({
+            id: `customer-${c.customerId}`,
+            name: c.customerName,
+            logoUrl: c.logoUrl,
+          }));
+    if (source.length === 0) return { halfItems: [] as MarqueeLogoItem[], durationSeconds: 35 };
+    const minItemsPerHalf = Math.max(source.length, 8);
+    const half: MarqueeLogoItem[] = [];
     while (half.length < minItemsPerHalf) {
-      half.push(...customers);
+      half.push(...source);
     }
-    return [...half, ...half];
-  }, [customers]);
+    return {
+      halfItems: half,
+      durationSeconds: Math.max(22, Math.round(half.length * 2.5)),
+    };
+  }, [partners, customers]);
 
   return (
-    <section id="stats" className="bg-[#F8FAFC]">
-      {/* Top Partner & Hospital Customers Infinite Marquee */}
-      <div className="bg-white border-y border-slate-200/80 py-6">
-        <div className="w-[94%] max-w-[2200px] mx-auto px-2 sm:px-4 lg:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#0066FF]">
-              <span className="w-2 h-2 rounded-full bg-[#0066FF]" />
-              <span>ได้รับความไว้วางใจจากโรงพยาบาลและสถานพยาบาลชั้นนำทั่วประเทศ</span>
-            </div>
-            <span className="text-[11px] text-slate-400">
-              รองรับมาตรฐาน HL7 / FHIR / PDPA และระบบคลาวด์ระดับสากล
-            </span>
-          </div>
-
-          {marqueeItems.length > 0 && (
-            <div className="relative overflow-hidden py-1">
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white to-transparent z-10" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent z-10" />
-              <div
-                className="animate-marquee-loop flex items-center gap-7 sm:gap-10"
-                style={{ animation: "marquee-loop 35s linear infinite", width: "max-content" }}
-              >
-                {marqueeItems.map((customer, index) => (
-                  <div
-                    key={`${customer.customerId}-${index}`}
-                    title={customer.customerName}
-                    className="shrink-0 w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center transition-transform hover:scale-105"
-                  >
-                    {customer.logoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={customer.logoUrl}
-                        alt={customer.customerName}
-                        className="w-full h-full object-contain"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <Building2 className="w-12 h-12 sm:w-14 sm:h-14 text-[#0066FF]" />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+    <section id="stats" className="bg-[#F8FAFC] px-4 py-14 sm:px-6 sm:py-18">
+      <div className="mx-auto w-[94%] max-w-[1200px] overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.06)]">
+        <div className="px-6 pb-5 pt-8 text-center sm:px-10 sm:pt-10">
+          <p className="text-xs font-medium tracking-wide text-slate-500 sm:text-sm">
+            Trusted by 500+ engineering organizations. Startups to Fortune 100
+          </p>
         </div>
-      </div>
 
-      {/* Bottom 4-Column Stats Grid */}
-      <div className="bg-white py-14 sm:py-18 border-b border-slate-200/80">
-        <div className="w-[94%] max-w-[2200px] mx-auto px-2 sm:px-4 lg:px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {stats.map((stat, idx) => {
-              const Icon = stat.icon;
-              return (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  suppressHydrationWarning
-                  className="bg-[#F8FAFC] rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-2xs hover:border-blue-200 hover:shadow-md transition-all duration-300"
-                >
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center text-[#0066FF]">
-                      <Icon className="w-4 h-4" />
+        {halfItems.length > 0 && (
+          <div className="relative overflow-hidden border-b border-slate-200 px-4 py-4 sm:px-8">
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent" />
+            <div
+              className="animate-marquee-loop flex w-max items-center"
+              style={{ animation: `marquee-loop ${durationSeconds}s linear infinite`, width: "max-content" }}
+            >
+              {[0, 1].map((copyIdx) => (
+                <div key={copyIdx} className="flex shrink-0 items-center gap-6 pr-6 sm:gap-8 sm:pr-8">
+                  {halfItems.map((item, index) => (
+                    <div
+                      key={`${copyIdx}-${item.id}-${index}`}
+                      title={item.name}
+                      className="flex h-16 w-40 shrink-0 items-center justify-center transition-transform hover:scale-105 sm:w-44"
+                    >
+                      {item.logoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.logoUrl}
+                          alt={item.name}
+                          className="max-h-14 w-full object-contain"
+                          loading="eager"
+                          decoding="async"
+                        />
+                      ) : (
+                        <Building2 className="h-8 w-8 text-slate-400" />
+                      )}
                     </div>
-                    <span className="text-[10px] font-bold tracking-wider uppercase text-[#0066FF] bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
-                      {stat.badge}
-                    </span>
-                  </div>
-                  <div className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm font-bold text-slate-800 mt-1.5">
-                    {stat.label}
-                  </div>
-                  <div className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    {stat.subtext}
-                  </div>
-                </motion.div>
-              );
-            })}
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
+        )}
+
+        <div className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+          {stats.map((stat, idx) => {
+            return (
+              <motion.div
+                key={stat.label}
+                initial={false}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                suppressHydrationWarning
+                className="px-5 py-5 text-center sm:px-4 lg:px-6"
+              >
+                <div className="mt-2 text-2xl font-bold text-[#1264F5] sm:text-4xl">
+                  {stat.value}
+                </div>
+                <div className="mt-0 text-sm font-bold text-slate-900">
+                  {stat.label}
+                </div>
+                <div className="mt-0 text-xs leading-relaxed text-slate-500">
+                  {stat.subtext}
+                </div>
+
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

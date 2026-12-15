@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import type { TeamMember } from "@/lib/team";
+import { RevealText } from "./reveal-text";
 
 export type { TeamMember };
 
@@ -13,6 +14,8 @@ interface TeamSectionProps {
 
 export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
   const [members, setMembers] = useState<TeamMember[]>(initialMembers);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const isHeaderInView = useInView(headerRef, { once: true, amount: "some" });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -32,19 +35,31 @@ export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
   if (members.length === 0) return null;
   return (
     <section id="team" className="py-16 sm:py-24 bg-[#F8FAFC] border-t border-slate-200/80">
-      <div className="w-[94%] max-w-[2200px] mx-auto px-2 sm:px-4 lg:px-6">
+      <div className="w-[94%] max-w-[1500px] mx-auto px-2 sm:px-4 lg:px-6">
         {/* Header: Left Title & Right Subtitle matching reference image */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
-          <div>
-            <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#0066FF] mb-2">
-              OUR SPECIALIST TEAM • LEADERSHIP
+          <div ref={headerRef}>
+            <p className="text-[15px] sm:text-[14px] font-bold tracking-[0.2em] uppercase text-[#0066FF] mb-2">
+              EXECUTIVE LEADERSHIP • MANAGEMENT TEAM
             </p>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#0F172A] tracking-tight">
-              ทีมผู้เชี่ยวชาญระดับองค์กร
-            </h2>
+            <motion.div
+              initial={false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <RevealText
+                as="h2"
+                text="คณะผู้บริหาร"
+                finalColor="#0F172A"
+                isActive={isHeaderInView}
+                colorize
+                maxSweep={0.9}
+                className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#0F172A] tracking-tight"
+              />
+            </motion.div>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 font-normal">
-            ทีมวิศวกรและผู้เชี่ยวชาญด้านระบบสารสนเทศโรงพยาบาลครบวงจร
+            คณะผู้บริหารและผู้นำองค์กรที่ขับเคลื่อนนวัตกรรมระบบสารสนเทศโรงพยาบาลครบวงจร
           </p>
         </div>
 
@@ -53,7 +68,7 @@ export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
           {members.map((member, idx) => (
             <motion.div
               key={member.id ?? member.name}
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}

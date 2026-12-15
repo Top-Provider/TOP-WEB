@@ -1,6 +1,7 @@
 
 import { pgSelect } from "@/lib/db";
-import { listPublicProducts, listPublicSoftware, listPublicSolutionTopics } from "@/lib/public-catalog";
+import { listPublicHospitalVideos, listPublicProducts, listPublicSoftware, listPublicSolutionTopics } from "@/lib/public-catalog";
+import type { HospitalVideoSlide } from "@/lib/hospital-videos";
 import { Navbar } from "@/components/navbar";
 import { HeroShowcase } from "@/components/hero-showcase";
 import { HospitalDashboard } from "@/components/hospital-dashboard";
@@ -8,6 +9,7 @@ import { CaseStudies } from "@/components/case-studies";
 import { TeamSection, TeamMember } from "@/components/team-section";
 import { listTeamMembers } from "@/lib/team";
 import { listPublicCustomers, type PublicCustomer } from "@/lib/public-customers";
+import { listPublicPartners, type PublicPartner } from "@/lib/public-partners";
 import { StatsTicker } from "@/components/stats-ticker";
 import { AboutSection } from "@/components/about-section";
 import { Footer } from "@/components/footer";
@@ -21,17 +23,21 @@ export default async function Home() {
   let initialSolutionTopics: Record<string, unknown>[] = [];
   let initialTeamMembers: TeamMember[] = [];
   let initialCustomers: PublicCustomer[] = [];
+  let initialPartners: PublicPartner[] = [];
+  let hospitalVideos: HospitalVideoSlide[] = [];
 
   // 1. โหลดข้อมูลจาก Local PostgreSQL (ไม่ดึง base64 blob ลงมาใน HTML)
   {
     try {
-      const [catData, softData, prodData, topicsData, teamData, customerData] = await Promise.all([
+      const [catData, softData, prodData, topicsData, teamData, customerData, partnerData, videoData] = await Promise.all([
         pgSelect({ table: "TBM_PRODUCT_CATEGORIES", where: { is_active: true }, orderBy: "id", orderDir: "asc" }),
         listPublicSoftware(30),
         listPublicProducts({ limit: 300, orderDir: "asc" }),
         listPublicSolutionTopics(),
         listTeamMembers(),
         listPublicCustomers(),
+        listPublicPartners(),
+        listPublicHospitalVideos(),
       ]);
 
       initialCategories = (catData || []).map((c) => ({
@@ -62,6 +68,8 @@ export default async function Home() {
       initialSolutionTopics = topicsData || [];
       initialTeamMembers = teamData || [];
       initialCustomers = customerData || [];
+      initialPartners = partnerData || [];
+      hospitalVideos = videoData;
     } catch (pgErr) {
       throw pgErr;
     }
@@ -78,7 +86,7 @@ export default async function Home() {
         <HeroShowcase />
 
         {/* 2. Hospital Service Solutions Dashboard Carousel */}
-        <HospitalDashboard />
+        <HospitalDashboard slides={hospitalVideos} />
 
         {/* 3. IT Solution & Product (Sticky Stacked Cards) */}
         <CaseStudies
@@ -88,11 +96,11 @@ export default async function Home() {
           initialSolutionTopics={initialSolutionTopics}
         />
 
-        {/* 4. Core Leadership & Specialist Team */}
-        <TeamSection initialMembers={initialTeamMembers} />
+        {/* 4. Core Leadership & Specialist Team (hidden temporarily) */}
+        {/* <TeamSection initialMembers={initialTeamMembers} /> */}
 
         {/* 5. Partner Strip & Key Enterprise Metrics */}
-        <StatsTicker initialCustomers={initialCustomers} />
+        <StatsTicker initialCustomers={initialCustomers} initialPartners={initialPartners} />
 
         {/* 6. About TOP PROVIDER SYSTEM GROUP */}
         <AboutSection />

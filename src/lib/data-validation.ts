@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TABLE_COLUMNS } from "./table-columns";
 import { HttpError } from "./api-error";
+import { getHospitalVideoEmbedUrl, HOSPITAL_VIDEO_CATEGORY } from "./hospital-videos";
 export const recordId = z.union([z.number().int().positive().safe(), z.string().regex(/^[1-9]\d{0,14}$/)]);
 export function tableName(value: string) {
   const table = value.replace(/^public\./, "").toUpperCase();
@@ -22,6 +23,11 @@ export const saveSchema = z.object({
 }).strict();
 export function validateData(table: string, data: Record<string, unknown>) {
   if (!Object.keys(data).length) throw new HttpError(400, "กรุณาระบุข้อมูล");
+  if (table === "TB_SOLUTION_TOPICS" &&
+      (data.tab_category === HOSPITAL_VIDEO_CATEGORY || Object.hasOwn(data, "video_url")) &&
+      !getHospitalVideoEmbedUrl(data.video_url)) {
+    throw new HttpError(400, "กรุณาใส่ลิงก์วิดีโอ YouTube ที่ถูกต้อง");
+  }
   for (const [key, value] of Object.entries(data)) {
     columnName(table, key);
     if (["is_active", "is_featured", "show_on_home"].includes(key) && typeof value !== "boolean") throw new HttpError(400, "สถานะต้องเป็น boolean");

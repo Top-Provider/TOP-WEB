@@ -1,7 +1,34 @@
 import type { NextConfig } from "next";
+import { getSecurityHeaders } from "./src/lib/security-headers";
+
+const extraDevOrigins = (process.env.ALLOWED_DEV_ORIGINS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
+  poweredByHeader: false,
+  allowedDevOrigins: [
+    "*",
+    "*.*",
+    "*.*.*",
+    "*.*.*.*",
+    "topprovider.co.th",
+    "*.topprovider.co.th",
+    ...extraDevOrigins,
+  ],
+  images: {
+    unoptimized: true,
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: getSecurityHeaders(process.env.NODE_ENV === "production"),
+      },
+    ];
+  },
   /* config options here */
   turbopack: {
     rules: {

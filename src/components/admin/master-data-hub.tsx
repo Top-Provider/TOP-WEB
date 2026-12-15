@@ -633,32 +633,29 @@ export function MasterDataTable({
 
                     <td className="py-3.5 px-4 text-right sticky right-0 z-10 bg-white border-l border-slate-100">
                       <div className="flex items-center justify-end gap-1.5">
-                        <Button
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="xs"
                           onClick={() => onEdit(item)}
-                          className="bg-amber-50 text-amber-600 hover:bg-amber-100 hover:text-amber-700 border border-amber-200/70 rounded-lg cursor-pointer"
+                          className="p-1.5 bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200/70 rounded-lg transition-colors cursor-pointer"
                           title="แก้ไข"
+                          aria-label="แก้ไข"
                         >
-                          <Edit className="w-3.5 h-3.5" />
-                          <span className="ml-1 text-xs">แก้ไข</span>
-                        </Button>
-                        <Button
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="xs"
                           onClick={() =>
                             onDelete(
                               item.id,
                               isMain ? mainItem.name : (optItem.label || optItem.value)
                             )
                           }
-                          className="bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 border border-rose-200/70 rounded-lg cursor-pointer"
+                          className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/70 rounded-lg transition-colors cursor-pointer"
                           title="ลบ"
+                          aria-label="ลบ"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </td>
                   </tr>

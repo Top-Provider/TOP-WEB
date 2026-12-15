@@ -1,4 +1,5 @@
 import { query } from "./db";
+import { getHospitalVideoEmbedUrl, HOSPITAL_VIDEO_CATEGORY, type HospitalVideoSlide } from "./hospital-videos";
 import type { ProductItemResponse } from "@/app/api/products/route";
 
 export async function listPublicProducts(options: {
@@ -90,14 +91,41 @@ export async function listPublicSoftware(limit = 30): Promise<Record<string, unk
     video_url, key_features, metric_label, metric_value, is_active, display_order,
     feature_1_badge, feature_1_title, feature_1_desc, feature_1_bullets,
     feature_2_badge, feature_2_title, feature_2_desc, feature_2_highlights, feature_2_tags,
+    architecture_badge, architecture_title, architecture_description, architecture_image, architecture_cards,
+    module_badge, module_title, module_description, module_cards,
+    technology_badge, technology_title, technology_description, technology_cards,
+    cta_badge, cta_title, cta_description, cta_button_text, cta_link, cta_secondary_text, cta_secondary_link,
     CASE WHEN cover_image_url LIKE 'data:%' THEN '/api/software-image/' || id ELSE cover_image_url END AS cover_image_url,
     CASE WHEN feature_1_image LIKE 'data:%' THEN '/api/software-image/' || id || '?field=feature_1_image' ELSE feature_1_image END AS feature_1_image,
     CASE WHEN feature_2_image LIKE 'data:%' THEN '/api/software-image/' || id || '?field=feature_2_image' ELSE feature_2_image END AS feature_2_image
     FROM public."TB_PRODUCT_SOFTWARE"
     WHERE is_active = true
-    ORDER BY id ASC
+    ORDER BY display_order ASC, id ASC
     LIMIT $1`;
-  return (await query(sql, [safeLimit])).rows as Record<string, unknown>[];
+  try {
+    return (await query(sql, [safeLimit])).rows as Record<string, unknown>[];
+  } catch (error) {
+    // Keep the public page usable while an older PostgreSQL schema is waiting
+    // for scripts/software-page-fields.sql to be applied.
+    const code = typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code?: unknown }).code)
+      : "";
+    if (code !== "42703") throw error;
+
+    const legacySql = `SELECT
+      id, category_id, program_code, name, slug, client_subtitle, short_description, full_description,
+      video_url, key_features, metric_label, metric_value, is_active, display_order,
+      feature_1_badge, feature_1_title, feature_1_desc, feature_1_bullets,
+      feature_2_badge, feature_2_title, feature_2_desc, feature_2_highlights, feature_2_tags,
+      CASE WHEN cover_image_url LIKE 'data:%' THEN '/api/software-image/' || id ELSE cover_image_url END AS cover_image_url,
+      CASE WHEN feature_1_image LIKE 'data:%' THEN '/api/software-image/' || id || '?field=feature_1_image' ELSE feature_1_image END AS feature_1_image,
+      CASE WHEN feature_2_image LIKE 'data:%' THEN '/api/software-image/' || id || '?field=feature_2_image' ELSE feature_2_image END AS feature_2_image
+      FROM public."TB_PRODUCT_SOFTWARE"
+      WHERE is_active = true
+      ORDER BY display_order ASC, id ASC
+      LIMIT $1`;
+    return (await query(legacySql, [safeLimit])).rows as Record<string, unknown>[];
+  }
 }
 
 export async function listPublicSolutionTopics(): Promise<Record<string, unknown>[]> {
@@ -106,7 +134,28 @@ export async function listPublicSolutionTopics(): Promise<Record<string, unknown
     key_features, cta_text, cta_link, sort_order, is_active,
     CASE WHEN cover_image_url LIKE 'data:%' THEN '/api/topic-image/' || id ELSE cover_image_url END AS cover_image_url
     FROM public."TB_SOLUTION_TOPICS"
-    WHERE is_active = true
+    WHERE is_active = true AND tab_category <> $1
     ORDER BY sort_order ASC`;
-  return (await query(sql)).rows as Record<string, unknown>[];
+  return (await query(sql, [HOSPITAL_VIDEO_CATEGORY])).rows as Record<string, unknown>[];
+}
+
+export async function listPublicHospitalVideos(): Promise<HospitalVideoSlide[]> {
+  const { rows } = await query(
+    `SELECT id, title, subtitle, video_url
+     FROM public."TB_SOLUTION_TOPICS"
+     WHERE tab_category = $1 AND is_active = true
+     ORDER BY sort_order ASC, id ASC`,
+    [HOSPITAL_VIDEO_CATEGORY],
+  );
+
+  return rows.flatMap((row) => {
+    const embedUrl = getHospitalVideoEmbedUrl(row.video_url);
+    if (!embedUrl) return [];
+    return [{
+      id: String(row.id),
+      title: row.title,
+      subtitle: row.subtitle || undefined,
+      embedUrl,
+    }];
+  });
 }

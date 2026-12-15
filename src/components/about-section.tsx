@@ -1,17 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { Users, Sparkles } from "lucide-react";
+import { RevealText } from "./reveal-text";
 
 export function AboutSection() {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const isHeaderInView = useInView(headerRef, { once: false, amount: "some" });
+
   return (
     <section id="capabilities" className="py-16 sm:py-24 bg-white">
-      <div className="w-[94%] max-w-[2200px] mx-auto px-2 sm:px-4 lg:px-6">
+      <div className="w-[94%] max-w-[1500px] mx-auto px-2 sm:px-4 lg:px-6">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14">
-          <div>
+          <div ref={headerRef}>
             <div className="flex items-center gap-3 mb-3">
               <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-500">
                 ABOUT US
@@ -21,12 +25,32 @@ export function AboutSection() {
                 Company
               </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.15]">
-              <span className="block text-[#0066FF]">TOP PROVIDER</span>
-              <span className="block text-[#F59E0B]">
-                SYSTEM GROUP .
-              </span>
-            </h2>
+            <motion.div
+              key={isHeaderInView ? "visible" : "hidden"}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: isHeaderInView ? 1 : 0 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <RevealText
+                as="span"
+                text="TOP PROVIDER"
+                finalColor="#0066FF"
+                isActive={isHeaderInView}
+                colorize
+                maxSweep={0.7}
+                className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.08]"
+              />
+              <RevealText
+                as="span"
+                text="SYSTEM GROUP ."
+                finalColor="#F59E0B"
+                isActive={isHeaderInView}
+                colorize
+                delay={0.25}
+                maxSweep={0.85}
+                className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.08]"
+              />
+            </motion.div>
           </div>
         </div>
 
@@ -34,7 +58,7 @@ export function AboutSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Large Photographic Card */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
+            initial={false}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
@@ -54,7 +78,7 @@ export function AboutSection() {
           <div className="lg:col-span-6 flex flex-col gap-5">
             {/* Card 1: Vision */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={false}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
@@ -77,7 +101,7 @@ export function AboutSection() {
 
             {/* Card 2: Mission */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={false}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}

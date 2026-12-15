@@ -38,6 +38,25 @@ test("imageResponse decodes base64 data URIs and safely redirects external or re
   const protoRelRes = imageResponse("//evil.example.com/x.png", "https://example.com/api/x", "/images/fallback.png");
   assert.equal(protoRelRes.status, 307);
   assert.equal(protoRelRes.headers.get("location"), "https://example.com/images/fallback.png");
+
+  // Forwarded proxy headers must override internal localhost requestUrl
+  const forwardedRes = imageResponse(
+    "/images/ok.jpg",
+    "http://localhost:3000/api/x",
+    "/images/fallback.png",
+    new Headers({ "x-forwarded-host": "top.example.com", "x-forwarded-proto": "https" })
+  );
+  assert.equal(forwardedRes.status, 307);
+  assert.equal(forwardedRes.headers.get("location"), "https://top.example.com/images/ok.jpg");
+
+  // Self-referential path must redirect to fallback instead of looping
+  const selfLoopRes = imageResponse(
+    "/api/partner-image/1",
+    "https://example.com/api/partner-image/1",
+    "/images/logo.png"
+  );
+  assert.equal(selfLoopRes.status, 307);
+  assert.equal(selfLoopRes.headers.get("location"), "https://example.com/images/logo.png");
 });
 
 test("public-catalog queries products, software, topics and maps ProductItemResponse", async () => {

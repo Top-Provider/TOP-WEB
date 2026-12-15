@@ -3,6 +3,7 @@ export const NAV_LINKS = [
   { label: "IT Solution & Product", href: "/solutions/software" },
   { label: "Service Solution", href: "/service-solution" },
   { label: "News & Activities", href: "/activities" },
+  { label: "Jobs", href: "/jobs" },
 ] as const;
 
 export const SOCIAL_CHANNELS = [
