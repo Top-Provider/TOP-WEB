@@ -140,9 +140,6 @@ export function Footer() {
             <Link href="#overview" className="hover:text-slate-600">
               PDPA
             </Link>
-            <Link href="/admin" className="hover:text-blue-600 text-slate-400">
-              Admin Portal
-            </Link>
           </div>
         </div>
       </div>

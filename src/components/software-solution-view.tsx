@@ -7,6 +7,12 @@ import { parseArchitectureCards, parseModuleCards, parseOutcomes, parseRelatedSo
 import { SolutionCategoryTabs } from "@/components/solution-category-tabs";
 import { HisSolutionDetail } from "@/components/his-solution-detail";
 import { VitanixClaimDetail } from "@/components/vitanix-claim-detail";
+import { SapErpDetail } from "@/components/sap-erp-detail";
+import { IpdRoundWardDetail } from "@/components/ipd-roundward-detail";
+import { EmrSmartDocumentDetail } from "@/components/emr-smart-document-detail";
+import { SmartAppointmentDetail } from "@/components/smart-appointment-detail";
+import { MobileAppDetail } from "@/components/mobile-app-detail";
+import { MobileTrackingDetail } from "@/components/mobile-tracking-detail";
 import { SOFTWARE_GALLERY_CONFIGS, SoftwareGalleryDetail } from "@/components/software-gallery-detail";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
 import {
@@ -306,7 +312,7 @@ export interface SoftwareSolutionViewProps {
 const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
   {
     id: "vitanix-claim",
-    name: "Vitanix Claim (Panacea Claim)",
+    name: "Panacea Claim",
     category: "Software Solution",
     subCategory: "Hospital Claim Management",
     clientSubtitle: "Hospital Claim Management",
@@ -325,16 +331,16 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     fullDesc: "ระบบบริหารจัดการข้อมูลและกระบวนการทำงานภายในโรงพยาบาล เชื่อมโยงข้อมูลการให้บริการและสนับสนุนการทำงานของบุคลากรทางการแพทย์",
     coverImage: "/images/software-solution/His/panacea-his-screen.jpg",
   },
-  {
-    id: "emr-tablet-mobile",
-    name: "EMR Tablet & Mobile",
-    category: "Software Solution",
-    subCategory: "Mobile Clinical Records",
-    clientSubtitle: "EMR Tablet & Mobile",
-    shortDesc: "ระบบเวชระเบียนอิเล็กทรอนิกส์บนแท็บเล็ตและอุปกรณ์พกพาสำหรับแพทย์และพยาบาล",
-    fullDesc: "ยกระดับการบันทึกข้อมูลผู้ป่วยข้างเตียงและห้องตรวจด้วย EMR Tablet & Mobile เชื่อมต่อข้อมูลกับระบบ HIS แบบ Real-Time",
-    coverImage: "",
-  },
+  // {
+  //   id: "emr-tablet-mobile",
+  //   name: "EMR Tablet & Mobile",
+  //   category: "Software Solution",
+  //   subCategory: "Mobile Clinical Records",
+  //   clientSubtitle: "EMR Tablet & Mobile",
+  //   shortDesc: "ระบบเวชระเบียนอิเล็กทรอนิกส์บนแท็บเล็ตและอุปกรณ์พกพาสำหรับแพทย์และพยาบาล",
+  //   fullDesc: "ยกระดับการบันทึกข้อมูลผู้ป่วยข้างเตียงและห้องตรวจด้วย EMR Tablet & Mobile เชื่อมต่อข้อมูลกับระบบ HIS แบบ Real-Time",
+  //   coverImage: "",
+  // },
   // {
   //   id: "front-back-project-his",
   //   name: "FrontBackProject / HIS",
@@ -363,7 +369,7 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     clientSubtitle: "Back Office (SAP - ERP)",
     shortDesc: "ระบบบริหารจัดการหลังบ้านสำหรับองค์กร เชื่อมต่อระบบบัญชี การเงิน และ ERP มาตรฐานสากล",
     fullDesc: "เชื่อมต่อข้อมูลรายได้ ลูกหนี้ค่ารักษาพยาบาล และคลังเวชภัณฑ์จากระบบโรงพยาบาลเข้าสู่ SAP / ERP ได้อย่างเป็นระบบ",
-    coverImage: "/images/software-solution/ERP/erp-1.png",
+    coverImage: "/images/software-solution/ERP/erp-5.png",
   },
   {
     id: "ipd-round-ward",
@@ -384,6 +390,26 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     shortDesc: "ระบบนัดหมายแพทย์และตรวจสุขภาพออนไลน์สำหรับผู้ป่วย",
     fullDesc: "อำนวยความสะดวกให้ผู้รับบริการจองคิว เลือกแพทย์ และแจ้งเตือนวันนัดหมายผ่านช่องทางออนไลน์ เชื่อมต่อตารางตรวจ HIS โดยตรง",
     coverImage: "/images/software-solution/Queue/queue-1.png",
+  },
+  {
+    id: "smart-appointment-mobile-management",
+    name: "Program Smart Appoint Mobile Application Patients",
+    category: "Software Solution",
+    subCategory: "Mobile Application Patients",
+    clientSubtitle: "Mobile Application & Kiosk",
+    shortDesc: "แอปพลิเคชันผู้ป่วยและระบบตู้ Kiosk Self-Register / Self-Payment เชื่อมต่อระบบ HIS แบบครบวงจร",
+    fullDesc: "ยกระดับบริการผู้ป่วยด้วย Mobile Application สำหรับตรวจสอบคิว นัดหมาย ดูผลตรวจ ประวัติใช้ยา ชำระเงิน และบริการ Telemed พร้อมตู้ Kiosk ลงทะเบียนและชำระเงินอัตโนมัติ",
+    coverImage: "/images/software-solution/Program smart appoint mobile application patients/Container (1).png",
+  },
+  {
+    id: "mobile-tracking-management",
+    name: "Mobile Tracking Management",
+    category: "Software Solution",
+    subCategory: "Inventory & Asset Tracking",
+    clientSubtitle: "RFID & Patient Tracking",
+    shortDesc: "ระบบบริหารจัดการคลังพัสดุ ครุภัณฑ์ และการติดตามผู้ป่วยด้วย RFID, Mobile Beacon และ Handheld",
+    fullDesc: "บริหารจัดการสินทรัพย์ อุปกรณ์ไอที ครุภัณฑ์สำนักงาน และเครื่องมือแพทย์ออนไลน์ (MES) พร้อมตรวจนับสต็อกและติดตามตำแหน่งแบบ Real-Time",
+    coverImage: "/images/software-solution/Mobile tracking management/Image (5).png",
   },
   {
     id: "cms",
@@ -415,16 +441,16 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     fullDesc: "วางแผนตารางตรวจสุขภาพประจำปี คิวห้องตรวจ และบุคลากรอย่างเป็นระบบ ลดความแออัดหน้างาน",
     coverImage: "",
   },
-  {
-    id: "erp-back-office-sw",
-    name: "ERP (Back Office) SW",
-    category: "Software Solution",
-    subCategory: "Hospital Back Office Software",
-    clientSubtitle: "ERP (Back Office) SW",
-    shortDesc: "ซอฟต์แวร์บริหารทรัพยากรหลังบ้านสำหรับโรงพยาบาล (พัสดุ คลัง การเงิน บัญชี และ HR)",
-    fullDesc: "บริหารจัดการงานจัดซื้อจัดจ้าง คลังเวชภัณฑ์ บัญชีการเงิน และทรัพยากรบุคคลของโรงพยาบาลแบบครบวงจร",
-    coverImage: "/images/software-solution/ERP/erp-1.png",
-  },
+  // {
+  //   id: "erp-back-office-sw",
+  //   name: "ERP (Back Office) SW",
+  //   category: "Software Solution",
+  //   subCategory: "Hospital Back Office Software",
+  //   clientSubtitle: "ERP (Back Office) SW",
+  //   shortDesc: "ซอฟต์แวร์บริหารทรัพยากรหลังบ้านสำหรับโรงพยาบาล (พัสดุ คลัง การเงิน บัญชี และ HR)",
+  //   fullDesc: "บริหารจัดการงานจัดซื้อจัดจ้าง คลังเวชภัณฑ์ บัญชีการเงิน และทรัพยากรบุคคลของโรงพยาบาลแบบครบวงจร",
+  //   coverImage: "/images/software-solution/ERP/erp-1.png",
+  // },
 ];
 
 export function SoftwareSolutionView({ initialRecords, initialPrograms }: SoftwareSolutionViewProps = {}) {
@@ -454,6 +480,38 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
     (/\bhis\b/i.test(`${activeProgram.id} ${activeProgram.name} ${activeProgram.subCategory} ${activeProgram.clientSubtitle || ""}`) ||
       activeProgram.name.toLowerCase().includes("panacea plus hospital solution"))
   );
+  const isSapErpSelected = Boolean(
+    activeProgram &&
+    (activeProgram.id === "back-office-sap-erp" ||
+      /\bsap\b/i.test(`${activeProgram.id} ${activeProgram.name} ${activeProgram.clientSubtitle || ""}`))
+  );
+  const isIpdRoundWardSelected = Boolean(
+    activeProgram &&
+    (activeProgram.id === "ipd-round-ward" ||
+      /round\s*ward|\bipd\b/i.test(`${activeProgram.id} ${activeProgram.name} ${activeProgram.clientSubtitle || ""}`))
+  );
+  const isEmrSmartDocSelected = Boolean(
+    activeProgram &&
+    (activeProgram.id === "emr-smart-document" ||
+      /smart\s*document|document\s*management/i.test(`${activeProgram.id} ${activeProgram.name} ${activeProgram.clientSubtitle || ""}`))
+  );
+  const isMobileTrackingSelected = Boolean(
+    activeProgram &&
+    (activeProgram.id === "mobile-tracking-management" ||
+      /tracking|inventory\s*management/i.test(`${activeProgram.id} ${activeProgram.name} ${activeProgram.subCategory}`))
+  );
+  const isMobileAppSelected = Boolean(
+    activeProgram &&
+    !isMobileTrackingSelected &&
+    (activeProgram.id === "smart-appointment-mobile-management" ||
+      /mobile\s*(management|application)/i.test(`${activeProgram.id} ${activeProgram.name} ${activeProgram.subCategory}`))
+  );
+  const isSmartAppointmentSelected = Boolean(
+    activeProgram &&
+    !isMobileAppSelected &&
+    (activeProgram.id === "smart-appointment-online" ||
+      /smart\s*appointment/i.test(`${activeProgram.id} ${activeProgram.name} ${activeProgram.clientSubtitle || ""}`))
+  );
   const previewVideoUrl = isVitanixSelected
     ? "/images/software-solution/Claim/vitanix-demo.mp4"
     : activeProgram?.videoUrl;
@@ -461,7 +519,9 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
     ? "/images/software-solution/Claim/vitanix-dashboard-daily.jpg"
     : isHisSelected
       ? "/images/software-solution/His/panacea-his-screen.jpg"
-      : activeProgram?.coverImage || "";
+      : isSapErpSelected
+        ? "/images/software-solution/ERP/erp-5.png"
+        : activeProgram?.coverImage || "";
   const architectureCards = activeProgram?.architectureCards?.length ? activeProgram.architectureCards : parseArchitectureCards(DEFAULT_ARCHITECTURE_CARDS);
   const isVitanixProgram = activeProgram?.name.toLowerCase().includes("vitanix") ?? false;
   const moduleCards = activeProgram?.moduleCards?.length ? activeProgram.moduleCards : parseModuleCards(DEFAULT_MODULE_CARDS);
@@ -703,6 +763,18 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
         <VitanixClaimDetail />
       ) : activeProgram && isHisSelected ? (
         <HisSolutionDetail />
+      ) : activeProgram && isSapErpSelected ? (
+        <SapErpDetail />
+      ) : activeProgram && isIpdRoundWardSelected ? (
+        <IpdRoundWardDetail />
+      ) : activeProgram && isEmrSmartDocSelected ? (
+        <EmrSmartDocumentDetail />
+      ) : activeProgram && isMobileTrackingSelected ? (
+        <MobileTrackingDetail />
+      ) : activeProgram && isMobileAppSelected ? (
+        <MobileAppDetail />
+      ) : activeProgram && isSmartAppointmentSelected ? (
+        <SmartAppointmentDetail />
       ) : activeProgram && SOFTWARE_GALLERY_CONFIGS[activeProgram.id] ? (
         <SoftwareGalleryDetail config={SOFTWARE_GALLERY_CONFIGS[activeProgram.id]} />
       ) : (

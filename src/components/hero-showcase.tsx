@@ -3,7 +3,6 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
 
 export function HeroShowcase() {
   return (
@@ -25,7 +24,6 @@ export function HeroShowcase() {
             sizes="(max-width: 2200px) 100vw, 2200px"
             className="w-auto h-auto max-w-full max-h-[calc(100vh-120px)] sm:max-h-[calc(100vh-130px)] object-contain block"
           />
-          <WatermarkOverlay />
         </motion.div>
       </div>
     </section>
