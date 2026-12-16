@@ -1,0 +1,34 @@
+# TOP-WEB + Cloudflare Quick Tunnel
+#
+# ใช้ network_mode: host เพราะ claim-db เปิดพอร์ตไว้แค่ 127.0.0.1:5432 ของเครื่อง
+# แอปจึงต่อ DB ที่ 127.0.0.1:5432 ได้ตรงๆ และตัวแอปฟังแค่ 127.0.0.1:3100 (คนนอกเข้าไม่ได้)
+# ทางเข้าจากภายนอกมีทางเดียวคือผ่าน cloudflared
+#
+# ใช้งาน:
+#   cp deploy.env.example deploy.env   # แล้วใส่ค่าจริง
+#   docker compose up -d --build
+#   docker compose logs tunnel | grep trycloudflare   # ดู URL
+#   (แก้ APP_ORIGIN ใน deploy.env เป็น URL นั้น) แล้ว docker compose up -d web
+
+services:
+  web:
+    build: .
+    image: top-web:latest
+    container_name: top-web
+    restart: unless-stopped
+    network_mode: host
+    env_file: deploy.env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 127.0.0.1
+      PORT: "3100"
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: top-web-tunnel
+    # Quick Tunnel ได้ URL ใหม่ทุกครั้งที่ container เริ่มใหม่ (รวมถึงตอน reboot เครื่อง)
+    restart: unless-stopped
+    network_mode: host
+    command: tunnel --no-autoupdate --url http://127.0.0.1:3100
+    depends_on:
+      - web

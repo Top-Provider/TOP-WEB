@@ -7,6 +7,7 @@ const extraDevOrigins = (process.env.ALLOWED_DEV_ORIGINS || "")
   .filter(Boolean);
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactStrictMode: false,
   poweredByHeader: false,
   allowedDevOrigins: [

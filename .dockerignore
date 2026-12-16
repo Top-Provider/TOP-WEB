@@ -1,0 +1,23 @@
+# ไม่ส่งไฟล์เหล่านี้เข้า docker build (กันรหัสผ่าน/ข้อมูลหลุดเข้า image และให้ build เร็วขึ้น)
+.git
+.github
+.claude
+node_modules
+.next
+out
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets / env
+.env*
+*.env
+*.env.example
+*.pem
+
+# ข้อมูล export และเอกสาร/เทสต์ ไม่ต้องใช้ตอนรัน
+backups
+docs
+tests
+Dockerfile
+docker-compose.yml
