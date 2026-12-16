@@ -140,19 +140,19 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
         </div>
 
         {/* Video Carousel Wrapper */}
-        <div className="relative flex items-center justify-center">
+        <div className="relative w-full mx-auto flex items-center justify-center sm:px-14">
           {/* Left Arrow */}
           <button
             onClick={prevSlide}
             hidden={!showControls}
             aria-label="Previous video slide"
-            className="hidden sm:flex absolute -left-4 md:-left-14 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 hover:border-slate-900 shadow-md items-center justify-center text-slate-700 hover:text-slate-950 transition-all cursor-pointer"
+            className="hidden sm:flex absolute left-0 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 hover:border-slate-900 shadow-md items-center justify-center text-slate-700 hover:text-slate-950 transition-all cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
 
           {/* Main Rounded Video Player Container */}
-          <div className="w-full max-w-[900px] rounded-[24px] sm:rounded-[32px] bg-slate-950 border border-slate-200/90 shadow-[0_25px_70px_rgba(0,102,255,0.12)] overflow-hidden relative aspect-video">
+          <div className="w-full max-w-[1380px] rounded-[24px] sm:rounded-[32px] bg-slate-950 border border-slate-200/90 shadow-[0_25px_70px_rgba(0,102,255,0.12)] overflow-hidden relative aspect-video">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={currentSlide.id}
@@ -180,7 +180,7 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
             onClick={nextSlide}
             hidden={!showControls}
             aria-label="Next video slide"
-            className="hidden sm:flex absolute -right-4 md:-right-14 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 hover:border-slate-900 shadow-md items-center justify-center text-slate-700 hover:text-slate-950 transition-all cursor-pointer"
+            className="hidden sm:flex absolute right-0 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 hover:border-slate-900 shadow-md items-center justify-center text-slate-700 hover:text-slate-950 transition-all cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
