@@ -19,6 +19,7 @@ import {
   Stethoscope,
   Layers,
   Headphones,
+  Image as ImageIcon,
 } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
@@ -74,7 +75,7 @@ export const VITANIX_FALLBACK = {
     "Seamless HIS & Insurer Policy Integration",
     "Automated ICD-10 & ICD-9 Coding Check",
   ],
-  feature1Image: "/images/showcase-laptop.png",
+  feature1Image: "/images/software-solution/Claim/vitanix-dashboard-daily.jpg",
   feature2Badge: "HOSPITAL FINANCIAL BENEFITS",
   feature2Title: "Why Hospital Financial Teams Choose Vitanix Claim?",
   feature2Desc:
@@ -89,7 +90,7 @@ export const VITANIX_FALLBACK = {
     "Cash Flow Optimization",
     "Direct Billing Reconciliation",
   ],
-  feature2Image: "/images/laptop_mockup.jpg",
+  feature2Image: "/images/software-solution/Claim/vitanix-dashboard-stm.jpg",
 };
 
 // ค่าเริ่มต้นเป็น Array ว่าง ไม่ใช้ข้อมูล mock
@@ -211,7 +212,7 @@ export function mapSoftwareRecordToProgram(
   const rawCover = r.cover_image_url || "";
   const coverImage = rawCover.startsWith("data:")
     ? `/api/software-image/${r.id}`
-    : rawCover || "/images/vitanix-dashboard-hd.png";
+    : rawCover || "";
 
   const metrics: { label: string; value: string }[] = [];
   if (r.metric_value) {
@@ -332,7 +333,7 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     clientSubtitle: "EMR Tablet & Mobile",
     shortDesc: "ระบบเวชระเบียนอิเล็กทรอนิกส์บนแท็บเล็ตและอุปกรณ์พกพาสำหรับแพทย์และพยาบาล",
     fullDesc: "ยกระดับการบันทึกข้อมูลผู้ป่วยข้างเตียงและห้องตรวจด้วย EMR Tablet & Mobile เชื่อมต่อข้อมูลกับระบบ HIS แบบ Real-Time",
-    coverImage: "/images/showcase-laptop.png",
+    coverImage: "",
   },
   // {
   //   id: "front-back-project-his",
@@ -362,7 +363,7 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     clientSubtitle: "Back Office (SAP - ERP)",
     shortDesc: "ระบบบริหารจัดการหลังบ้านสำหรับองค์กร เชื่อมต่อระบบบัญชี การเงิน และ ERP มาตรฐานสากล",
     fullDesc: "เชื่อมต่อข้อมูลรายได้ ลูกหนี้ค่ารักษาพยาบาล และคลังเวชภัณฑ์จากระบบโรงพยาบาลเข้าสู่ SAP / ERP ได้อย่างเป็นระบบ",
-    coverImage: "/images/software-solution/ERP/erp-1.jpg",
+    coverImage: "/images/software-solution/ERP/erp-1.png",
   },
   {
     id: "ipd-round-ward",
@@ -392,7 +393,7 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     clientSubtitle: "Content Management System",
     shortDesc: "ระบบบริหารจัดการเนื้อหา ข่าวสาร และข้อมูลองค์กรสำหรับโรงพยาบาล",
     fullDesc: "จัดการข่าวสาร ประชาสัมพันธ์ บทความสุขภาพ และกิจกรรมของหน่วยงานได้สะดวก รวดเร็ว และปลอดภัย",
-    coverImage: "/images/software-solution/CMS/cms-1.jpg",
+    coverImage: "/images/software-solution/CMS/cms-1.png",
   },
   {
     id: "e-learning",
@@ -412,7 +413,7 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     clientSubtitle: "Health Scheduling",
     shortDesc: "ระบบจัดตารางนัดหมายตรวจสุขภาพและบริหารจัดการทรัพยากรคลินิก",
     fullDesc: "วางแผนตารางตรวจสุขภาพประจำปี คิวห้องตรวจ และบุคลากรอย่างเป็นระบบ ลดความแออัดหน้างาน",
-    coverImage: "/images/showcase-laptop.png",
+    coverImage: "",
   },
   {
     id: "erp-back-office-sw",
@@ -422,7 +423,7 @@ const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     clientSubtitle: "ERP (Back Office) SW",
     shortDesc: "ซอฟต์แวร์บริหารทรัพยากรหลังบ้านสำหรับโรงพยาบาล (พัสดุ คลัง การเงิน บัญชี และ HR)",
     fullDesc: "บริหารจัดการงานจัดซื้อจัดจ้าง คลังเวชภัณฑ์ บัญชีการเงิน และทรัพยากรบุคคลของโรงพยาบาลแบบครบวงจร",
-    coverImage: "/images/software-solution/ERP/erp-1.jpg",
+    coverImage: "/images/software-solution/ERP/erp-1.png",
   },
 ];
 
@@ -460,7 +461,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
     ? "/images/software-solution/Claim/vitanix-dashboard-daily.jpg"
     : isHisSelected
       ? "/images/software-solution/His/panacea-his-screen.jpg"
-      : activeProgram?.coverImage || "/images/vitanix-dashboard-hd.png";
+      : activeProgram?.coverImage || "";
   const architectureCards = activeProgram?.architectureCards?.length ? activeProgram.architectureCards : parseArchitectureCards(DEFAULT_ARCHITECTURE_CARDS);
   const isVitanixProgram = activeProgram?.name.toLowerCase().includes("vitanix") ?? false;
   const moduleCards = activeProgram?.moduleCards?.length ? activeProgram.moduleCards : parseModuleCards(DEFAULT_MODULE_CARDS);
@@ -549,15 +550,15 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
                         key={prog.id}
                         onClick={() => void handleProgramSelect(prog.id)}
                         className={`w-full text-left px-3 py-2.5 rounded-xl transition-all flex items-center justify-between group cursor-pointer ${isSelected
-                            ? "bg-blue-50/90 text-blue-700 font-semibold"
-                            : "bg-transparent hover:bg-slate-50 text-slate-700"
+                          ? "bg-blue-50/90 text-blue-700 font-semibold"
+                          : "bg-transparent hover:bg-slate-50 text-slate-700"
                           }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
                             className={`hidden w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${isSelected
-                                ? "bg-blue-600 text-white shadow-xs"
-                                : "bg-slate-100 text-slate-500 border border-slate-200/60 group-hover:bg-slate-200"
+                              ? "bg-blue-600 text-white shadow-xs"
+                              : "bg-slate-100 text-slate-500 border border-slate-200/60 group-hover:bg-slate-200"
                               }`}
                           >
                             {idx + 1}
@@ -577,8 +578,8 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
 
                         <ChevronRight
                           className={`w-4 h-4 shrink-0 transition-transform ${isSelected
-                              ? "text-blue-600 translate-x-0.5"
-                              : "text-slate-300 group-hover:text-slate-500"
+                            ? "text-blue-600 translate-x-0.5"
+                            : "text-slate-300 group-hover:text-slate-500"
                             }`}
                         />
                       </button>
@@ -667,13 +668,18 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
                                 className="block w-full h-auto"
                               />
                             )
-                          ) : (
+                          ) : previewCoverImage ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={previewCoverImage}
                               alt={activeProgram.name}
                               className="block w-full h-auto group-hover:scale-[1.02] transition-transform duration-500"
                             />
+                          ) : (
+                            <div className="aspect-video w-full bg-slate-100 flex flex-col items-center justify-center gap-2 text-slate-400">
+                              <ImageIcon className="w-10 h-10 opacity-60" />
+                              <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
+                            </div>
                           )}
                           <WatermarkOverlay />
                         </div>
@@ -807,14 +813,21 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
 
                     <div className="lg:col-span-6">
                       <Card className="rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 overflow-hidden bg-slate-50 p-2 group">
-                        <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-white border border-slate-200/60">
-                          <Image
-                            src={activeProgram.feature1Image || activeProgram.coverImage || "/images/showcase-laptop.png"}
-                            alt={activeProgram.feature1Title || activeProgram.name}
-                            fill
-                            className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                            unoptimized
-                          />
+                        <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/60 flex items-center justify-center">
+                          {(activeProgram.feature1Image || activeProgram.coverImage) ? (
+                            <Image
+                              src={activeProgram.feature1Image || activeProgram.coverImage}
+                              alt={activeProgram.feature1Title || activeProgram.name}
+                              fill
+                              className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                              unoptimized
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
+                              <ImageIcon className="w-10 h-10 opacity-60" />
+                              <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
+                            </div>
+                          )}
                         </div>
                       </Card>
                     </div>
@@ -826,14 +839,21 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms }: Softwa
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                     <div className="lg:col-span-6 order-2 lg:order-1">
                       <Card className="rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 overflow-hidden bg-slate-50 p-2 group">
-                        <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-white border border-slate-200/60">
-                          <Image
-                            src={activeProgram.feature2Image || activeProgram.coverImage || "/images/laptop_mockup.jpg"}
-                            alt={activeProgram.feature2Title || activeProgram.name}
-                            fill
-                            className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                            unoptimized
-                          />
+                        <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/60 flex items-center justify-center">
+                          {(activeProgram.feature2Image || activeProgram.coverImage) ? (
+                            <Image
+                              src={activeProgram.feature2Image || activeProgram.coverImage}
+                              alt={activeProgram.feature2Title || activeProgram.name}
+                              fill
+                              className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                              unoptimized
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
+                              <ImageIcon className="w-10 h-10 opacity-60" />
+                              <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
+                            </div>
+                          )}
                         </div>
                       </Card>
                     </div>

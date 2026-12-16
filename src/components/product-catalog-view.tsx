@@ -23,6 +23,7 @@ import {
   SlidersHorizontal,
   X,
   Sparkles,
+  Image as ImageIcon,
   ArrowUpRight,
   Loader2,
 } from "lucide-react";
@@ -395,20 +396,20 @@ export function ProductCatalogView({
                 {/* ฝั่งซ้าย: รูปสินค้าหลัก และเอกสารดาวน์โหลด */}
                 <div className="md:col-span-6 lg:col-span-5 xl:col-span-5 space-y-5 md:sticky md:top-0">
                   <div className="w-full aspect-square max-h-[460px] lg:max-h-[520px] rounded-3xl bg-slate-50/60 border border-slate-200/90 flex items-center justify-center p-6 sm:p-8 lg:p-10 shadow-xs">
-                    <img
-                      src={
-                        detailProduct.cover_image_url &&
-                        detailProduct.cover_image_url.trim() !== "" &&
-                        detailProduct.cover_image_url !== "/images/printer-product.png"
-                          ? detailProduct.cover_image_url
-                          : "/images/logo.png"
-                      }
-                      alt={detailProduct.name}
-                      className="max-h-full max-w-full object-contain transition-transform duration-300 hover:scale-105"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src = "/images/logo.png";
-                      }}
-                    />
+                    {detailProduct.cover_image_url &&
+                    detailProduct.cover_image_url.trim() !== "" &&
+                    detailProduct.cover_image_url !== "/images/printer-product.png" ? (
+                      <img
+                        src={detailProduct.cover_image_url}
+                        alt={detailProduct.name}
+                        className="max-h-full max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
+                        <ImageIcon className="w-12 h-12 opacity-60" />
+                        <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Gallery Thumbnails (ถ้ามี) */}
@@ -655,11 +656,11 @@ export function ProductCatalogView({
                           });
 
                           const rawImg = matchedItem?.cover_image_url;
-                          const hasValidImg =
+                          const hasValidImg = Boolean(
                             rawImg &&
                             rawImg.trim() !== "" &&
-                            rawImg !== "/images/printer-product.png";
-                          const imgUrl = hasValidImg ? rawImg : "/images/logo.png";
+                            rawImg !== "/images/printer-product.png"
+                          );
                           const displayName = matchedItem?.name || cp;
 
                           return (
@@ -676,15 +677,16 @@ export function ProductCatalogView({
                                   : "bg-blue-50/70 border-blue-100 text-blue-800"
                               }`}
                             >
-                              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white border border-slate-200/80 p-1.5 shrink-0 flex items-center justify-center overflow-hidden shadow-2xs group-hover:scale-105 transition-transform">
-                                <img
-                                  src={imgUrl}
-                                  alt={displayName}
-                                  className="w-full h-full object-contain"
-                                  onError={(e) => {
-                                    (e.currentTarget as HTMLImageElement).src = "/images/logo.png";
-                                  }}
-                                />
+                              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-50 border border-slate-200/80 p-1.5 shrink-0 flex items-center justify-center overflow-hidden shadow-2xs group-hover:scale-105 transition-transform">
+                                {hasValidImg ? (
+                                  <img
+                                    src={rawImg}
+                                    alt={displayName}
+                                    className="w-full h-full object-contain"
+                                  />
+                                ) : (
+                                  <ImageIcon className="w-6 h-6 text-slate-300" />
+                                )}
                               </div>
                               <div className="flex flex-col min-w-0">
                                 <span className="font-bold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-blue-600 transition-colors">
@@ -757,16 +759,18 @@ function ProductCardItem({
 }) {
   const images = useMemo(() => {
     const list: string[] = [];
-    if (product.cover_image_url) list.push(product.cover_image_url);
+    if (product.cover_image_url && product.cover_image_url !== "/images/printer-product.png") {
+      list.push(product.cover_image_url);
+    }
     if (product.gallery_images && Array.isArray(product.gallery_images)) {
       product.gallery_images.forEach((img) => {
-        if (img && !list.includes(img)) list.push(img);
+        if (img && img !== "/images/printer-product.png" && !list.includes(img)) list.push(img);
       });
     }
-    return list.length > 0 ? list : ["/images/printer-product.png"];
+    return list;
   }, [product]);
 
-  const [activeImage, setActiveImage] = useState(images[0]);
+  const [activeImage, setActiveImage] = useState(images[0] || "");
 
   return (
     <div className="bg-white rounded-[24px] sm:rounded-[26px] border border-slate-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_16px_36px_rgba(15,23,42,0.12)] hover:border-slate-300 transition-all duration-300 flex flex-col p-3.5 sm:p-4 group">
@@ -776,12 +780,19 @@ function ProductCardItem({
         <div className="absolute inset-0 bg-radial from-slate-700/25 to-transparent pointer-events-none" />
 
         {/* Product Image */}
-        <img
-          src={activeImage}
-          alt={product.name}
-          className="max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105 drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
-          loading="lazy"
-        />
+        {activeImage ? (
+          <img
+            src={activeImage}
+            alt={product.name}
+            className="max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105 drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
+            loading="lazy"
+          />
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-1.5 text-slate-400">
+            <ImageIcon className="w-10 h-10 opacity-60" />
+            <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
+          </div>
+        )}
       </div>
 
       {/* 2. Thumbnail row (matching reference thumbnail strip if multiple images exist) */}

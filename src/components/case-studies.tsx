@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, CheckCircle2, Play, Pause, Package, Loader2 } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Play, Pause, Package, Loader2, Image as ImageIcon } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import type { Project } from '../types';
 import { ProjectModal } from './project-modal';
@@ -571,8 +571,8 @@ function resolveLocalSoftwareImage(name: string): string | null {
   if (/\bhis\b/.test(lower) || lower.includes('panacea plus')) return '/images/software-solution/His/panacea-his-screen.jpg';
   if (lower.includes('smart document') || lower.includes('scan')) return '/images/software-solution/EMR Smart Document/emr-scan-1.png';
   if (lower.includes('round') || lower.includes('ipd')) return '/images/software-solution/IPD Round Ward/ipd-roundward-1.png';
-  if (lower.includes('erp') || lower.includes('back office') || lower.includes('sap')) return '/images/software-solution/ERP/erp-1.jpg';
-  if (lower.includes('cms')) return '/images/software-solution/CMS/cms-1.jpg';
+  if (lower.includes('erp') || lower.includes('back office') || lower.includes('sap')) return '/images/software-solution/ERP/erp-1.png';
+  if (lower.includes('cms')) return '/images/software-solution/CMS/cms-1.png';
   if (lower.includes('e-learning') || lower.includes('elearning')) return '/images/software-solution/E-learning/E-learning-1.png';
   if (lower.includes('appointment') || lower.includes('queue')) return '/images/software-solution/Queue/queue-1.png';
   return null;
@@ -588,8 +588,8 @@ export function mapSoftwareRecordToCardItem(
     r.program_code && r.program_code !== 'Software'
       ? r.program_code
       : r.category_id && r.category_id !== 'Software'
-      ? r.category_id
-      : 'Hospital Software';
+        ? r.category_id
+        : 'Hospital Software';
   const subCategory = r.client_subtitle || 'Healthcare Solution';
 
   let deliverables: string[] = [];
@@ -613,16 +613,16 @@ export function mapSoftwareRecordToCardItem(
     ? localSoftwareImage
     : rawCover.startsWith('data:')
       ? `/api/software-image/${r.id}`
-      : rawCover || (String(r.category_id).toLowerCase() === 'network' ? 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80' : '/images/showcase-laptop.png');
+      : rawCover || '';
 
   const rawCat = (r.category_id || '').toLowerCase();
   const tabCategory: SolutionCardItem['tabCategory'] =
     rawCat === 'network' ? 'network'
-    : rawCat === 'printing' ? 'printing'
-    : rawCat === 'hardware' ? 'hardware'
-    : rawCat === 'medical' ? 'medical'
-    : rawCat === 'iot' ? 'iot'
-    : 'software';
+      : rawCat === 'printing' ? 'printing'
+        : rawCat === 'hardware' ? 'hardware'
+          : rawCat === 'medical' ? 'medical'
+            : rawCat === 'iot' ? 'iot'
+              : 'software';
 
   const cardId =
     tabCategory === 'network'
@@ -686,9 +686,9 @@ export function mapProductRecordToCardItem(
   const rawCat = (p.category_id || '').toLowerCase();
   const tabCategory: SolutionCardItem['tabCategory'] =
     rawCat.includes('network') ? 'network'
-    : rawCat.includes('print') ? 'printing'
-    : rawCat.includes('hard') ? 'hardware'
-    : 'printing';
+      : rawCat.includes('print') ? 'printing'
+        : rawCat.includes('hard') ? 'hardware'
+          : 'printing';
 
   let deliverables: string[] = [];
   if (Array.isArray(p.specifications)) {
@@ -708,16 +708,9 @@ export function mapProductRecordToCardItem(
   }
 
   const rawCover = p.cover_image_url || '';
-  const fallbackImg =
-    tabCategory === 'network'
-      ? 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80'
-      : tabCategory === 'hardware'
-      ? 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1400&q=80'
-      : '/images/printer-product.png';
-
   const coverImage = rawCover.startsWith('data:')
     ? `/api/product-image/${p.id}`
-    : rawCover || fallbackImg;
+    : (rawCover && rawCover !== '/images/printer-product.png' ? rawCover : '');
 
   const subCategory = p.sub_category || p.brand || 'Product Item';
   const urlPath = `Topprovider.co.th / ${p.brand ? `${p.brand} ` : ''}${p.name}`;
@@ -798,17 +791,18 @@ function mapTopicRecordToCardItem(
   const rawCat = String(t.tab_category || 'printing').toLowerCase();
   const tabCategory: SolutionCardItem['tabCategory'] =
     rawCat === 'network' ? 'network'
-    : rawCat === 'hardware' ? 'hardware'
-    : rawCat === 'software' ? 'software'
-    : rawCat === 'medical' ? 'medical'
-    : rawCat === 'iot' ? 'iot'
-    : 'printing';
+      : rawCat === 'hardware' ? 'hardware'
+        : rawCat === 'software' ? 'software'
+          : rawCat === 'medical' ? 'medical'
+            : rawCat === 'iot' ? 'iot'
+              : 'printing';
 
   const title = String(t.title || 'Solution');
   const subtitle = String(t.subtitle || '');
   const shortDesc = String(t.short_description || t.full_description || '');
   const fullDesc = String(t.full_description || shortDesc);
-  const coverImage = String(t.cover_image_url || '/images/printer-product.png');
+  const rawTopicCover = String(t.cover_image_url || '');
+  const coverImage = rawTopicCover && rawTopicCover !== '/images/printer-product.png' ? rawTopicCover : '';
   const ctaText = String(t.cta_text || 'ดูสินค้าทั้งหมด');
   const ctaLink = String(t.cta_link || `/solutions/${tabCategory}`);
   const counterText = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
@@ -1122,11 +1116,10 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => handleTabClick(tab.id)}
-                  className={`shrink-0 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
-                    isActive
+                  className={`shrink-0 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${isActive
                       ? 'bg-[#0066FF] text-white border border-[#0066FF] shadow-sm shadow-blue-500/25 scale-[1.02]'
                       : 'bg-white text-slate-700 border border-slate-200/90 hover:border-blue-200 hover:text-[#0066FF] hover:bg-blue-50/40 shadow-2xs'
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -1316,10 +1309,10 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                               cardItem.id === 'hardware-barcode-scanner'
                                 ? '/solutions/hardware?sub=Handheld Barcode Scanner'
                                 : cardItem.id === 'hardware-computer-display'
-                                ? '/solutions/hardware?sub=Computer'
-                                : cardItem.id === 'hardware-equipment-power'
-                                ? '/solutions/hardware?sub=UPS'
-                                : '/solutions/hardware'
+                                  ? '/solutions/hardware?sub=Computer'
+                                  : cardItem.id === 'hardware-equipment-power'
+                                    ? '/solutions/hardware?sub=UPS'
+                                    : '/solutions/hardware'
                             }
                             prefetch={true}
                             className="w-full py-3.5 px-6 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,102,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,102,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
@@ -1351,11 +1344,10 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                     {/* Right Column: Preview / Media */}
                     <div
                       onClick={() => handleSelectCard(cardItem)}
-                      className={`w-full lg:w-[62%] relative overflow-hidden group cursor-pointer flex items-center justify-center ${
-                        cardItem.isProductPhoto
+                      className={`w-full lg:w-[62%] relative overflow-hidden group cursor-pointer flex items-center justify-center ${cardItem.isProductPhoto
                           ? 'p-0 bg-slate-100 min-h-0 md:min-h-[420px] lg:min-h-full'
                           : 'p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-slate-50/80 to-blue-50/20 min-h-[300px] sm:min-h-[400px] lg:min-h-full'
-                      }`}
+                        }`}
                     >
                       {isPlaying && project.videoUrl ? (
                         <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden shadow-2xl bg-black">
@@ -1368,25 +1360,43 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                           />
                         </div>
                       ) : cardItem.isProductPhoto ? (
-                        <div className="relative w-full h-auto md:h-full md:min-h-[420px] lg:min-h-[500px] overflow-hidden bg-slate-100 group/photo">
-                          <img
-                            src={project.coverImage}
-                            alt={project.name}
-                            className="w-full h-auto object-contain md:h-full md:min-h-[420px] lg:min-h-[500px] md:object-cover object-center transition-transform duration-500 ease-out group-hover/photo:scale-[1.03]"
-                            loading="lazy"
-                          />
-                          <WatermarkOverlay />
+                        <div className="relative w-full h-auto md:h-full md:min-h-[420px] lg:min-h-[500px] overflow-hidden bg-slate-100 group/photo flex items-center justify-center">
+                          {project.coverImage ? (
+                            <>
+                              <img
+                                src={project.coverImage}
+                                alt={project.name}
+                                className="w-full h-auto object-contain md:h-full md:min-h-[420px] lg:min-h-[500px] md:object-cover object-center transition-transform duration-500 ease-out group-hover/photo:scale-[1.03]"
+                                loading="lazy"
+                              />
+                              <WatermarkOverlay />
+                            </>
+                          ) : (
+                            <div className="flex flex-col items-center justify-center gap-2 py-20 text-slate-400">
+                              <ImageIcon className="w-12 h-12 opacity-60" />
+                              <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <div className="relative w-full max-w-[760px] my-auto transition-transform duration-500 ease-out group-hover:scale-[1.015] flex flex-col items-center justify-center">
                           <div className="relative w-full rounded-t-xl bg-[#0F172A] border-[6px] sm:border-[8px] border-slate-900 shadow-[0_20px_50px_rgba(0,102,255,0.12)] overflow-hidden aspect-[16/10] flex items-center justify-center">
-                            <img
-                              src={project.coverImage}
-                              alt={project.name}
-                              className="w-full h-full object-cover object-top"
-                              loading="lazy"
-                            />
-                            <WatermarkOverlay />
+                            {project.coverImage ? (
+                              <>
+                                <img
+                                  src={project.coverImage}
+                                  alt={project.name}
+                                  className="w-full h-full object-cover object-top"
+                                  loading="lazy"
+                                />
+                                <WatermarkOverlay />
+                              </>
+                            ) : (
+                              <div className="w-full h-full bg-slate-100 flex flex-col items-center justify-center gap-2 text-slate-400">
+                                <ImageIcon className="w-12 h-12 opacity-60" />
+                                <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
+                              </div>
+                            )}
 
                             {project.videoUrl && (
                               <button

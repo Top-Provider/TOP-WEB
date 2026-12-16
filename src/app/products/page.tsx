@@ -21,7 +21,7 @@ export default async function ProductsPage() {
     const records = await listPublicProducts({ limit: 60, orderDir: "desc" });
     initialProducts = records.map((item) =>
       mapProductRow(item, {
-        fallbackImage: "/images/printer-product.png",
+        fallbackImage: "",
         strictPrinterSupply: true,
       })
     );

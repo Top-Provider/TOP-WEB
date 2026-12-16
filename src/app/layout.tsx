@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     siteName: "TOP PROVIDER SYSTEM",
     images: [
       {
-        url: "/images/office_hq.jpg",
+        url: "/images/Top Office.jpg",
         width: 1200,
         height: 675,
         alt: "TOP PROVIDER Headquarter",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "TOP PROVIDER | Software Engineered for Speed and Scale",
     description: "Enterprise Software Engineering, Cloud Platforms, and Modern Digital Systems.",
-    images: ["/images/office_hq.jpg"],
+    images: ["/images/Top Office.jpg"],
   },
   icons: {
     icon: "/images/logo.png",

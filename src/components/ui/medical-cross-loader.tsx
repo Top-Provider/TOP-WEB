@@ -80,7 +80,7 @@ export function MedicalCrossLoader({
           className={`relative z-10 ${current.logoBox} px-6 sm:px-10 py-5 sm:py-8 rounded-3xl bg-white/95 backdrop-blur-md border border-blue-50/80 shadow-2xl shadow-blue-500/10 flex flex-col items-center justify-center transition-all duration-300`}
         >
           <img
-            src="/images/top-provider-logo.png"
+            src="/images/topbar-logo.png"
             alt="TOP PROVIDER SYSTEM GROUP CO., LTD."
             className="w-full h-auto object-contain drop-shadow-sm"
           />

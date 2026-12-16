@@ -108,7 +108,7 @@ export function HisSolutionDetail() {
               <div className="lg:col-span-5">
                 <div className="relative h-full min-h-[240px] sm:min-h-[280px] w-full rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs">
                   <Image
-                    src="/images/software-solution/His/panacea-his-highlight.jpg"
+                    src="/images/software-solution/His/doctor.jpg"
                     alt="Panacea Plus Hospital Solution Highlight"
                     fill
                     className="object-cover"

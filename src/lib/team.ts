@@ -30,7 +30,7 @@ export function mapUsersToTeam(users: Record<string, unknown>[]): TeamMember[] {
     const rawAvatar = typeof u.avatar_url === "string" ? u.avatar_url : "";
     const imageSrc = rawAvatar.startsWith("data:")
       ? `/api/team-image/${u.id}`
-      : rawAvatar || "/images/team_1.jpg";
+      : rawAvatar || "";
 
     return {
       id: Number(u.id),

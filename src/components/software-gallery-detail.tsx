@@ -149,17 +149,17 @@ export const SOFTWARE_GALLERY_CONFIGS: Record<string, SoftwareGalleryConfig> = {
     ],
     images: [
       {
-        src: "/images/software-solution/ERP/erp-2.jpg",
+        src: "/images/software-solution/ERP/erp-2.png",
         title: "ระบบบัญชีและการเงินองค์กร",
         caption: "เชื่อมโยงรายการบัญชี ลูกหนี้-เจ้าหนี้ และสรุปสถานะทางการเงินแบบ Real-Time",
       },
       {
-        src: "/images/software-solution/ERP/erp-3.jpg",
+        src: "/images/software-solution/ERP/erp-3.png",
         title: "ระบบจัดซื้อจัดจ้างและบริหารคลังพัสดุ",
         caption: "ควบคุมสต็อกสินค้า เวชภัณฑ์ การเบิกจ่าย และการตรวจรับอย่างแม่นยำ",
       },
       {
-        src: "/images/software-solution/ERP/erp-4.jpg",
+        src: "/images/software-solution/ERP/erp-4.png",
         title: "แดชบอร์ดวิเคราะห์ต้นทุนและรายงานผู้บริหาร",
         caption: "สรุปข้อมูลเชิงลึกสำหรับผู้บริหารเพื่อวางแผนงบประมาณและทรัพยากรองค์กร",
       },
@@ -184,17 +184,17 @@ export const SOFTWARE_GALLERY_CONFIGS: Record<string, SoftwareGalleryConfig> = {
     ],
     images: [
       {
-        src: "/images/software-solution/ERP/erp-2.jpg",
+        src: "/images/software-solution/ERP/erp-2.png",
         title: "ระบบบัญชีและการเงินโรงพยาบาล",
         caption: "บริหารรายรับ-รายจ่าย ลูกหนี้ค่ารักษาพยาบาล และงบประมาณอย่างเป็นระบบ",
       },
       {
-        src: "/images/software-solution/ERP/erp-3.jpg",
+        src: "/images/software-solution/ERP/erp-3.png",
         title: "ระบบคลังพัสดุและจัดซื้อจัดจ้าง",
         caption: "ติดตามยอดคงคลัง การสั่งซื้อ และการเบิกจ่ายระดับหน่วยงานได้ทันที",
       },
       {
-        src: "/images/software-solution/ERP/erp-4.jpg",
+        src: "/images/software-solution/ERP/erp-4.png",
         title: "รายงานวิเคราะห์และแดชบอร์ดผู้บริหาร",
         caption: "สรุปภาพรวมการดำเนินงานหลังบ้านเพื่อการตัดสินใจที่แม่นยำ",
       },
@@ -219,17 +219,17 @@ export const SOFTWARE_GALLERY_CONFIGS: Record<string, SoftwareGalleryConfig> = {
     ],
     images: [
       {
-        src: "/images/software-solution/CMS/cms-2.jpg",
+        src: "/images/software-solution/CMS/cms-2.png",
         title: "ระบบจัดการหน้าเว็บและเนื้อหาประชาสัมพันธ์",
         caption: "แก้ไขหัวข้อ บทความ และแบนเนอร์ได้อย่างรวดเร็วผ่านหน้าจัดการที่ใช้งานง่าย",
       },
       {
-        src: "/images/software-solution/CMS/cms-3.jpg",
+        src: "/images/software-solution/CMS/cms-3.png",
         title: "คลังสื่อ รูปภาพ และการจัดหมวดหมู่ข้อมูล",
         caption: "จัดระเบียบข่าวสาร กิจกรรม และสื่อประชาสัมพันธ์ของโรงพยาบาลอย่างเป็นหมวดหมู่",
       },
       {
-        src: "/images/software-solution/CMS/cms-4.jpg",
+        src: "/images/software-solution/CMS/cms-4.png",
         title: "การแสดงผลบนหน้าเว็บไซต์อย่างทันสมัย",
         caption: "เชื่อมต่อข้อมูลจากหลังบ้านสู่หน้าเว็บไซต์หลักแบบ Real-Time รองรับทั้งมือถือและคอมพิวเตอร์",
       },

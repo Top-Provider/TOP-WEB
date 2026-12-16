@@ -228,7 +228,7 @@ export function ImageUpload({
                     alt="Preview"
                     className="w-full h-full object-contain"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = "/images/printer-product.png";
+                      (e.currentTarget as HTMLImageElement).style.display = "none";
                     }}
                   />
                 </div>

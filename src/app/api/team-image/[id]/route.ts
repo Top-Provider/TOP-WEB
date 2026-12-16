@@ -16,7 +16,7 @@ export async function GET(
       where: { is_active: true },
     });
     if (!row) throw new HttpError(404, "ไม่พบภาพ");
-    return imageResponse(row.avatar_url, req.url, "/images/team_1.jpg", req.headers);
+    return imageResponse(row.avatar_url, req.url, "/images/team_collab.jpg", req.headers);
   } catch (error) {
     return apiError(error);
   }

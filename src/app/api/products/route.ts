@@ -58,9 +58,7 @@ export async function GET(req: NextRequest) {
             ? (String(item.cover_image_url).startsWith("data:")
                 ? `/api/product-image/${item.id}`
                 : String(item.cover_image_url))
-            : (String(item.category_id).toLowerCase() === "network"
-                ? "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80"
-                : "/images/printer-product.png"),
+            : "",
           gallery_images: Array.isArray(item.gallery_images) ? (item.gallery_images as string[]) : [],
           compatible_products: compat,
           datasheet_en_url: String(item.datasheet_en_url || ""),

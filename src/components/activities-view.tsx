@@ -111,7 +111,7 @@ export function ActivitiesView({
             <div className="relative aspect-[16/10] w-full rounded-3xl overflow-hidden border-4 border-white shadow-2xl shadow-blue-900/10 ring-1 ring-slate-200/80 bg-slate-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/office-hq-new.jpg"
+                src="/images/Top Office.jpg"
                 alt="อาคารสำนักงานใหญ่ บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด"
                 className="w-full h-full object-cover object-center"
               />

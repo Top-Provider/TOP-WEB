@@ -50,13 +50,13 @@ export default async function Home() {
         cover_image_url:
           typeof item.cover_image_url === "string" && item.cover_image_url
             ? item.cover_image_url
-            : "/images/showcase-laptop.png",
+            : "",
       }));
       initialProducts = (prodData || []).map((item) => {
         const isNetwork = String(item.category_id || "").toLowerCase().includes("network");
         const defaultFallback = isNetwork
           ? "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80"
-          : "/images/printer-product.png";
+          : "";
         return {
           ...item,
           cover_image_url:

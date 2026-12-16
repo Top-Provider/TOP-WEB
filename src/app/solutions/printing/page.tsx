@@ -22,7 +22,7 @@ export default async function PrintingSolutionPage() {
     initialProducts = records.map((item) =>
       mapProductRow(item, {
         defaultCategory: "Printing",
-        fallbackImage: "/images/printer-product.png",
+        fallbackImage: "",
         strictPrinterSupply: true,
       })
     );

@@ -66,7 +66,7 @@ export function AboutSection() {
             className="lg:col-span-6 relative min-h-[360px] sm:min-h-[440px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-xl shadow-slate-200/50 group bg-slate-100"
           >
             <Image
-              src="/images/office-hq-new.jpg"
+              src="/images/Top Office.jpg"
               alt="TOP PROVIDER SYSTEM GROUP CO., LTD. Headquarters"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"

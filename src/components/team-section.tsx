@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useInView } from "framer-motion";
+import { User } from "lucide-react";
 import type { TeamMember } from "@/lib/team";
 import { RevealText } from "./reveal-text";
 
@@ -77,15 +78,19 @@ export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
             >
               <div>
                 {/* Photo container */}
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden mb-4 bg-slate-100">
-                  <Image
-                    src={member.imageSrc}
-                    alt={member.name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                    unoptimized={member.imageSrc.startsWith("/api/") || member.imageSrc.startsWith("data:")}
-                  />
+                <div className="relative aspect-square w-full rounded-2xl overflow-hidden mb-4 bg-slate-100 flex items-center justify-center">
+                  {member.imageSrc ? (
+                    <Image
+                      src={member.imageSrc}
+                      alt={member.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      unoptimized={member.imageSrc.startsWith("/api/") || member.imageSrc.startsWith("data:")}
+                    />
+                  ) : (
+                    <User className="w-16 h-16 text-slate-300" />
+                  )}
                   <div className="absolute bottom-2.5 left-2.5 backdrop-blur-md bg-slate-950/75 text-white text-[10px] font-medium px-3 py-1 rounded-full border border-white/15 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#0066FF]" />
                     <span>{member.badge}</span>
