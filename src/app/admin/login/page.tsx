@@ -27,15 +27,13 @@ export default function AdminLoginPage() {
       })
       .catch(() => {});
   }, [router]);
-  const [step, setStep] = useState<"password" | "enroll" | "enroll-open" | "enroll-scan" | "codes">("password");
+  const [step, setStep] = useState<"password" | "enroll" | "enroll-scan" | "codes">("password");
   const [mfaToken, setMfaToken] = useState("");
   const [code, setCode] = useState("");
   const [setupCode, setSetupCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
   const [useRecovery, setUseRecovery] = useState(false);
   const [codeOnly, setCodeOnly] = useState(false);
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [openEnroll, setOpenEnroll] = useState(false);
   const [enroll, setEnroll] = useState<{ qr: string; secret: string } | null>(null);
   const [newCodes, setNewCodes] = useState<string[]>([]);
@@ -62,24 +60,21 @@ export default function AdminLoginPage() {
     if (data.user) { goHome(data.user.role); return; }
     // No second factor on this account yet: continue with first-time setup.
     setPassword(""); setCode(""); setRecoveryCode(""); setMfaToken(data.mfaToken); setOpenEnroll(!!data.openEnrollment);
-    setStep(data.openEnrollment ? "enroll-open" : "enroll");
+    if (data.openEnrollment) {
+      // Admin-created account inside its enrollment window: no setup code needed, go straight to the QR code.
+      const options = await post("/api/auth/mfa/enroll/options", { mfaToken: data.mfaToken });
+      setEnroll({ qr: options.qr, secret: options.secret }); setStep("enroll-scan");
+    } else setStep("enroll");
   });
   const handleSetupCode = submit(async () => {
     const data = await post("/api/auth/mfa/enroll/options", { mfaToken, setupCode });
     setEnroll({ qr: data.qr, secret: data.secret }); setStep("enroll-scan");
   });
-  const handleOpenEnroll = submit(async () => {
-    if (newPassword.length < 12) throw new Error("รหัสผ่านใหม่ต้องยาวอย่างน้อย 12 ตัวอักษร");
-    if (newPassword !== confirmPassword) throw new Error("รหัสผ่านใหม่และการยืนยันไม่ตรงกัน");
-    const data = await post("/api/auth/mfa/enroll/options", { mfaToken });
-    setEnroll({ qr: data.qr, secret: data.secret }); setStep("enroll-scan");
-  });
   const handleEnrollVerify = submit(async () => {
-    const data = await post("/api/auth/mfa/enroll/verify", { mfaToken, code: code.trim(), ...(openEnroll ? { newPassword } : {}) });
-    setNewPassword(""); setConfirmPassword("");
+    const data = await post("/api/auth/mfa/enroll/verify", { mfaToken, code: code.trim() });
     setNewCodes(data.recoveryCodes); setCode(""); setStep("codes");
   });
-  const backToPassword = () => { setStep("password"); setErrorMessage(null); setMfaToken(""); setSetupCode(""); setRecoveryCode(""); setUseRecovery(false); setCodeOnly(false); setCode(""); setEnroll(null); setNewPassword(""); setConfirmPassword(""); setOpenEnroll(false); };
+  const backToPassword = () => { setStep("password"); setErrorMessage(null); setMfaToken(""); setSetupCode(""); setRecoveryCode(""); setUseRecovery(false); setCodeOnly(false); setCode(""); setEnroll(null); setOpenEnroll(false); };
   const codeInput = (
     <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
       pattern="\d{6}" maxLength={6} autoFocus required placeholder="000000" className="h-12 text-center text-xl tracking-[0.4em] font-mono" />
@@ -231,16 +226,6 @@ export default function AdminLoginPage() {
             </form>
           )}
 
-          {step === "enroll-open" && (
-            <form onSubmit={handleOpenEnroll} className="space-y-4">
-              <p className="text-sm text-slate-700">เข้าสู่ระบบครั้งแรก: ตั้งรหัสผ่านใหม่ของคุณเอง (อย่างน้อย 12 ตัวอักษร) แล้วตั้งค่า 2FA ด้วยแอป Authenticator รหัสผ่านเริ่มต้นจะใช้ไม่ได้อีก</p>
-              <Input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="รหัสผ่านใหม่" required minLength={12} className="h-11" />
-              <Input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="ยืนยันรหัสผ่านใหม่" required minLength={12} className="h-11" />
-              <Button type="submit" size="lg" disabled={loading} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ต่อไป"}</Button>
-              <button type="button" className="text-xs text-blue-600 hover:underline" onClick={backToPassword}>← กลับ</button>
-            </form>
-          )}
-
           {step === "enroll-scan" && enroll && (
             <form onSubmit={handleEnrollVerify} className="space-y-4 text-center">
               <p className="text-sm text-slate-700">1) เปิดแอป Authenticator (Google/Microsoft Authenticator ฯลฯ) แล้วสแกน QR นี้</p>
@@ -257,7 +242,7 @@ export default function AdminLoginPage() {
                     setErrorMessage(null);
                     setCode("");
                     setEnroll(null);
-                    setStep(openEnroll ? "enroll-open" : "enroll");
+                    if (openEnroll) backToPassword(); else setStep("enroll");
                   }}
                   className="text-xs text-blue-600 hover:underline cursor-pointer"
                 >
