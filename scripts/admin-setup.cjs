@@ -7,6 +7,7 @@ const readline = require('node:readline');
 const { createInterface } = require('node:readline/promises');
 const { getDbPool } = require('../src/lib/db.ts');
 const { hashPassword } = require('../src/lib/password.ts');
+const { generateSetupCode, hashCode, SETUP_CODE_MINUTES } = require('../src/lib/mfa.ts');
 
 function secret(prompt) {
   if (!process.stdin.isTTY) throw new Error('Use an interactive terminal to enter the password securely.');
@@ -30,10 +31,66 @@ async function main() {
   try {
     if (process.argv.includes('--migrate')) {
       const sql = await fs.readFile(path.join(__dirname, '../supabase/migrations/20261113_admin_auth.sql'), 'utf8');
-      await pool.query(sql); console.log('Admin authentication tables are ready.'); return;
+      await pool.query(sql);
+      const hrSql = await fs.readFile(path.join(__dirname, '../supabase/migrations/20261217_admin_hr_role.sql'), 'utf8');
+      await pool.query(hrSql);
+      const mfaSql = await fs.readFile(path.join(__dirname, '../supabase/migrations/20261218_admin_mfa.sql'), 'utf8');
+      await pool.query(mfaSql);
+      console.log('Admin authentication tables are ready.'); return;
     }
-    const role = process.argv.includes('--viewer') ? 'viewer' : 'admin';
-    const accountLabel = role === 'viewer' ? 'Helpdesk user' : 'Admin';
+    if (process.argv.includes('--deactivate')) {
+      // Offboarding: disables the account and wipes its sessions, authenticator, recovery and setup codes.
+      // Usage: --deactivate (prompts for a username) or --deactivate --all
+      let ids;
+      if (process.argv.includes('--all')) ids = (await pool.query('SELECT id, username FROM admin_accounts WHERE is_active')).rows;
+      else {
+        const rl = createInterface({ input: process.stdin, output: process.stdout });
+        const username = (await rl.question('Account username to deactivate: ')).trim().toLowerCase(); rl.close();
+        ids = (await pool.query('SELECT id, username FROM admin_accounts WHERE username = $1', [username])).rows;
+        if (!ids.length) throw new Error('Account not found.');
+      }
+      for (const { id, username } of ids) {
+        await pool.query('UPDATE admin_accounts SET is_active = false WHERE id = $1', [id]);
+        for (const table of ['admin_sessions', 'admin_totp', 'admin_recovery_codes', 'admin_mfa_setup_codes', 'admin_mfa_challenges']) {
+          await pool.query(`DELETE FROM ${table} WHERE account_id = $1`, [id]);
+        }
+        console.log(`Deactivated: ${username}`);
+      }
+      return;
+    }
+    if (process.argv.includes('--mfa-invite')) {
+      // Issues a one-time code that lets the account enroll its FIRST authenticator. --mfa-reset also wipes
+      // the existing authenticator/recovery codes and sessions (lost-device recovery).
+      const rl = createInterface({ input: process.stdin, output: process.stdout });
+      const username = (await rl.question('Account username to issue a 2FA setup code for: ')).trim().toLowerCase(); rl.close();
+      const found = await pool.query('SELECT id, role FROM admin_accounts WHERE username = $1', [username]);
+      if (!found.rowCount) throw new Error('Account not found.');
+      if (!['admin', 'hr'].includes(found.rows[0].role)) throw new Error('Only admin/hr accounts use the back-office.');
+      const accountId = found.rows[0].id;
+      if (process.argv.includes('--mfa-reset')) {
+        await pool.query('DELETE FROM admin_totp WHERE account_id = $1', [accountId]);
+        await pool.query('DELETE FROM admin_recovery_codes WHERE account_id = $1', [accountId]);
+        await pool.query('DELETE FROM admin_sessions WHERE account_id = $1', [accountId]);
+      } else {
+        const has = await pool.query('SELECT 1 FROM admin_totp WHERE account_id = $1 LIMIT 1', [accountId]);
+        if (has.rowCount) throw new Error('Account already has 2FA. Use --mfa-reset only if the user lost their authenticator (and recovery codes).');
+      }
+      const code = generateSetupCode();
+      await pool.query('DELETE FROM admin_mfa_setup_codes WHERE account_id = $1', [accountId]);
+      await pool.query("INSERT INTO admin_mfa_setup_codes (code_hash, account_id, expires_at) VALUES ($1, $2, now() + ($3 || ' minutes')::interval)", [hashCode('setup', code), accountId, String(SETUP_CODE_MINUTES)]);
+      console.log(`Setup code (single use, valid ${SETUP_CODE_MINUTES} min — hand it over in person, never by chat/email):\n\n  ${code}\n`);
+      return;
+    }
+    const role = process.argv.includes('--hr')
+      ? 'hr'
+      : process.argv.includes('--viewer')
+        ? 'viewer'
+        : 'admin';
+    const accountLabel = role === 'hr' ? 'HR' : role === 'viewer' ? 'Helpdesk user' : 'Admin';
+    if (role === 'hr') {
+      const hrSql = await fs.readFile(path.join(__dirname, '../supabase/migrations/20261217_admin_hr_role.sql'), 'utf8');
+      await pool.query(hrSql);
+    }
     const rl = createInterface({ input: process.stdin, output: process.stdout });
     const username = (await rl.question(`${accountLabel} username or email: `)).trim().toLowerCase(); rl.close();
     if (!/^[a-z0-9][a-z0-9@._+-]{2,253}$/.test(username)) throw new Error('Use 3–254 characters: letters, numbers, @ . _ + -');

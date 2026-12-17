@@ -1,0 +1,15 @@
+import { NextRequest } from "next/server";
+import { z } from "zod";
+import { requireHrOrAdmin } from "@/lib/admin-auth";
+import { apiError } from "@/lib/api-error";
+import { jsonNoStore, reauthenticate, replaceRecoveryCodes } from "@/lib/mfa";
+
+/** Issues a fresh set of recovery codes and invalidates the old ones. */
+export async function POST(req: NextRequest) {
+  try {
+    const user = await requireHrOrAdmin(req);
+    const { password, code } = z.object({ password: z.string(), code: z.string() }).strict().parse(await req.json());
+    await reauthenticate(user, password, code);
+    return jsonNoStore({ success: true, recoveryCodes: await replaceRecoveryCodes(user.id) });
+  } catch (error) { return apiError(error); }
+}

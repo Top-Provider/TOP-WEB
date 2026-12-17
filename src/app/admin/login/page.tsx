@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Lock, User, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Lock, User, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, ShieldCheck, Smartphone } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -19,21 +19,72 @@ export default function AdminLoginPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   React.useEffect(() => {
-    fetch("/api/auth/session", { cache: "no-store" }).then(res => { if (res.ok) router.replace("/admin"); }).catch(() => {});
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json();
+        router.replace(data.user?.role === "hr" ? "/admin/jobs" : "/admin");
+      })
+      .catch(() => {});
   }, [router]);
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault(); setLoading(true); setErrorMessage(null);
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: username.trim(), password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "ไม่สามารถเข้าสู่ระบบได้");
-      router.replace("/admin"); router.refresh();
-    } catch (error) { setErrorMessage(error instanceof Error ? error.message : "ไม่สามารถเข้าสู่ระบบได้"); }
+  const [step, setStep] = useState<"password" | "mfa" | "recovery" | "enroll" | "enroll-open" | "enroll-scan" | "codes">("password");
+  const [mfaToken, setMfaToken] = useState("");
+  const [code, setCode] = useState("");
+  const [setupCode, setSetupCode] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [openEnroll, setOpenEnroll] = useState(false);
+  const [enroll, setEnroll] = useState<{ qr: string; secret: string } | null>(null);
+  const [newCodes, setNewCodes] = useState<string[]>([]);
+  const [savedCodes, setSavedCodes] = useState(false);
+  const goHome = (role?: string) => { router.replace(role === "hr" ? "/admin/jobs" : "/admin"); router.refresh(); };
+  const post = async (url: string, payload: unknown) => {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "ดำเนินการไม่สำเร็จ");
+    return data;
+  };
+  const run = async (task: () => Promise<void>) => {
+    setLoading(true); setErrorMessage(null);
+    try { await task(); }
+    catch (error) { setErrorMessage(error instanceof Error ? error.message : "ดำเนินการไม่สำเร็จ"); }
     finally { setLoading(false); }
   };
+  const submit = (task: () => Promise<void>) => (e: React.FormEvent) => { e.preventDefault(); return run(task); };
+  const handleLogin = submit(async () => {
+    const data = await post("/api/auth/login", { username: username.trim(), password });
+    setPassword(""); setMfaToken(data.mfaToken); setOpenEnroll(!!data.openEnrollment);
+    setStep(data.step !== "enroll" ? "mfa" : data.openEnrollment ? "enroll-open" : "enroll");
+  });
+  const handleCode = submit(async () => {
+    const data = await post("/api/auth/mfa/verify", { mfaToken, code: code.trim() });
+    goHome(data.user?.role);
+  });
+  const handleRecovery = submit(async () => {
+    const data = await post("/api/auth/mfa/verify", { mfaToken, recoveryCode });
+    goHome(data.user?.role);
+  });
+  const handleSetupCode = submit(async () => {
+    const data = await post("/api/auth/mfa/enroll/options", { mfaToken, setupCode });
+    setEnroll({ qr: data.qr, secret: data.secret }); setStep("enroll-scan");
+  });
+  const handleOpenEnroll = submit(async () => {
+    if (newPassword.length < 12) throw new Error("รหัสผ่านใหม่ต้องยาวอย่างน้อย 12 ตัวอักษร");
+    if (newPassword !== confirmPassword) throw new Error("รหัสผ่านใหม่และการยืนยันไม่ตรงกัน");
+    const data = await post("/api/auth/mfa/enroll/options", { mfaToken });
+    setEnroll({ qr: data.qr, secret: data.secret }); setStep("enroll-scan");
+  });
+  const handleEnrollVerify = submit(async () => {
+    const data = await post("/api/auth/mfa/enroll/verify", { mfaToken, code: code.trim(), ...(openEnroll ? { newPassword } : {}) });
+    setNewPassword(""); setConfirmPassword("");
+    setNewCodes(data.recoveryCodes); setCode(""); setStep("codes");
+  });
+  const backToPassword = () => { setStep("password"); setErrorMessage(null); setMfaToken(""); setSetupCode(""); setRecoveryCode(""); setCode(""); setEnroll(null); setNewPassword(""); setConfirmPassword(""); setOpenEnroll(false); };
+  const codeInput = (
+    <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
+      pattern="\d{6}" maxLength={6} autoFocus required placeholder="000000" className="h-12 text-center text-xl tracking-[0.4em] font-mono" />
+  );
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col justify-center items-center p-4 selection:bg-blue-600 selection:text-white relative overflow-hidden">
       {/* Background Glow effects */}
@@ -73,6 +124,7 @@ export default function AdminLoginPage() {
           )}
 
           {/* Login Form using UI Input & Button */}
+          {step === "password" && (
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -140,6 +192,74 @@ export default function AdminLoginPage() {
               )}
             </Button>
           </form>
+          )}
+
+          {step === "mfa" && (
+            <form onSubmit={handleCode} className="space-y-4 text-center">
+              <Smartphone className="w-10 h-10 text-blue-600 mx-auto" />
+              <p className="text-sm text-slate-700">กรอก Authenticator code (เลข 6 หลักจากแอปในมือถือของคุณ)</p>
+              {codeInput}
+              <Button type="submit" size="lg" disabled={loading || code.length !== 6} className="w-full text-xs sm:text-sm">
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยัน"}
+              </Button>
+              <button type="button" className="text-xs text-slate-500 hover:underline" onClick={() => { setStep("recovery"); setErrorMessage(null); }}>ไม่มีมือถือ? ใช้รหัสกู้คืนแทน</button>
+              <div><button type="button" className="text-xs text-blue-600 hover:underline" onClick={backToPassword}>← กลับ</button></div>
+            </form>
+          )}
+
+          {step === "recovery" && (
+            <form onSubmit={handleRecovery} className="space-y-4">
+              <label className="block text-xs font-semibold text-slate-700">รหัสกู้คืน (ใช้ได้ครั้งเดียว)</label>
+              <Input value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} placeholder="XXXXX-XXXXX" autoComplete="off" required className="h-11 font-mono" />
+              <Button type="submit" size="lg" disabled={loading} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยัน"}</Button>
+              <button type="button" className="text-xs text-blue-600 hover:underline" onClick={() => { setStep("mfa"); setErrorMessage(null); }}>← ใช้รหัสจากแอป</button>
+            </form>
+          )}
+
+          {step === "enroll" && (
+            <form onSubmit={handleSetupCode} className="space-y-4">
+              <p className="text-sm text-slate-700">บัญชีนี้ต้องตั้งค่า 2FA ก่อนใช้งาน กรอกรหัสตั้งค่าที่ผู้ดูแลระบบมอบให้ (ใช้ได้ครั้งเดียว)</p>
+              <Input value={setupCode} onChange={(e) => setSetupCode(e.target.value)} placeholder="XXXX-XXXX-XXXX-XXXX" autoComplete="off" required className="h-11 font-mono" />
+              <Button type="submit" size="lg" disabled={loading} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ต่อไป"}</Button>
+              <button type="button" className="text-xs text-blue-600 hover:underline" onClick={backToPassword}>← กลับ</button>
+            </form>
+          )}
+
+          {step === "enroll-open" && (
+            <form onSubmit={handleOpenEnroll} className="space-y-4">
+              <p className="text-sm text-slate-700">เข้าสู่ระบบครั้งแรก: ตั้งรหัสผ่านใหม่ของคุณเอง (อย่างน้อย 12 ตัวอักษร) แล้วตั้งค่า 2FA ด้วยแอป Authenticator รหัสผ่านเริ่มต้นจะใช้ไม่ได้อีก</p>
+              <Input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="รหัสผ่านใหม่" required minLength={12} className="h-11" />
+              <Input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="ยืนยันรหัสผ่านใหม่" required minLength={12} className="h-11" />
+              <Button type="submit" size="lg" disabled={loading} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ต่อไป"}</Button>
+              <button type="button" className="text-xs text-blue-600 hover:underline" onClick={backToPassword}>← กลับ</button>
+            </form>
+          )}
+
+          {step === "enroll-scan" && enroll && (
+            <form onSubmit={handleEnrollVerify} className="space-y-4 text-center">
+              <p className="text-sm text-slate-700">1) เปิดแอป Authenticator (Google/Microsoft Authenticator ฯลฯ) แล้วสแกน QR นี้</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={enroll.qr} alt="QR code สำหรับตั้งค่า Authenticator" width={220} height={220} className="mx-auto rounded-xl border border-slate-200" />
+              <p className="text-[11px] text-slate-500">สแกนไม่ได้? กรอกคีย์นี้เอง: <span className="font-mono select-all break-all">{enroll.secret}</span></p>
+              <p className="text-sm text-slate-700">2) กรอก Authenticator code (เลข 6 หลักที่แอปแสดง) เพื่อยืนยัน</p>
+              {codeInput}
+              <Button type="submit" size="lg" disabled={loading || code.length !== 6} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยันและเปิดใช้ 2FA"}</Button>
+            </form>
+          )}
+
+          {step === "codes" && (
+            <div className="space-y-4">
+              <p className="text-sm font-semibold text-slate-800">เก็บรหัสกู้คืนเหล่านี้ไว้ในที่ปลอดภัย</p>
+              <p className="text-xs text-slate-600">ใช้เข้าสู่ระบบเมื่อไม่มีมือถือ (แต่ละรหัสใช้ได้ครั้งเดียว) และจะแสดงเพียงครั้งนี้เท่านั้น</p>
+              <ul className="grid grid-cols-2 gap-2 font-mono text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+                {newCodes.map((code) => <li key={code}>{code}</li>)}
+              </ul>
+              <label className="flex items-center gap-2 text-xs text-slate-700">
+                <input type="checkbox" checked={savedCodes} onChange={(e) => setSavedCodes(e.target.checked)} /> ฉันบันทึกรหัสกู้คืนแล้ว
+              </label>
+              <Button size="lg" disabled={!savedCodes} onClick={() => goHome()} className="w-full text-xs sm:text-sm">เข้าสู่ระบบแอดมิน</Button>
+            </div>
+          )}
         </CardContent>
 
         {/* Security badge and Return Link */}

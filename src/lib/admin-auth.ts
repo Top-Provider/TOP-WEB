@@ -6,7 +6,12 @@ import { resolveRequestOrigin } from "@/lib/request-origin";
 
 export const SESSION_COOKIE = "top_admin_session";
 export const SESSION_SECONDS = 60 * 60 * 8;
-export type AccountRole = "admin" | "viewer";
+export type AccountRole = "admin" | "hr" | "viewer";
+export type BackofficeRole = "admin" | "hr";
+
+export function isBackofficeRole(role: string): role is BackofficeRole {
+  return role === "admin" || role === "hr";
+}
 
 export function checkOrigin(req: Request) {
   const origin = req.headers.get("origin");
@@ -31,8 +36,21 @@ async function requireAccount(req: NextRequest) {
   };
 }
 
-export async function requireAdmin(req: NextRequest) {
+export async function requireRole<T extends AccountRole>(
+  req: NextRequest,
+  allowedRoles: readonly T[]
+) {
   const user = await requireAccount(req);
-  if (user.role !== "admin") throw new HttpError(403, "บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ");
-  return { ...user, role: "admin" as const };
+  if (!allowedRoles.includes(user.role as T)) {
+    throw new HttpError(403, "บัญชีนี้ไม่มีสิทธิ์เข้าถึงส่วนนี้");
+  }
+  return { ...user, role: user.role as T };
+}
+
+export async function requireAdmin(req: NextRequest) {
+  return requireRole(req, ["admin"] as const);
+}
+
+export async function requireHrOrAdmin(req: NextRequest) {
+  return requireRole(req, ["admin", "hr"] as const);
 }

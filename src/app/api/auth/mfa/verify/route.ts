@@ -1,0 +1,37 @@
+import { NextRequest } from "next/server";
+import { z } from "zod";
+import { query } from "@/lib/db";
+import { checkOrigin } from "@/lib/admin-auth";
+import { apiError, HttpError } from "@/lib/api-error";
+import {
+  clearSecondFactorThrottle, consumeRecoveryCode, deleteChallenge, loadAccount, spendChallenge, startSession, throttleSecondFactor, verifyAccountTotp,
+} from "@/lib/mfa";
+
+const body = z.union([
+  z.object({ mfaToken: z.string().max(128), code: z.string().trim().regex(/^\d{6}$/) }).strict(),
+  z.object({ mfaToken: z.string().max(128), recoveryCode: z.string().min(8).max(32) }).strict(),
+]);
+
+/** Second step of login: a 6-digit authenticator code, or a one-time recovery code. */
+export async function POST(req: NextRequest) {
+  try {
+    checkOrigin(req);
+    const input = body.parse(await req.json());
+    const challenge = await spendChallenge(input.mfaToken, "login");
+    const account = await loadAccount(challenge.account_id);
+    await throttleSecondFactor(account.username);
+    if ("recoveryCode" in input) {
+      if (!(await consumeRecoveryCode(account.id, input.recoveryCode))) throw new HttpError(401, "รหัสกู้คืนไม่ถูกต้องหรือถูกใช้ไปแล้ว");
+    } else if (!(await verifyAccountTotp(account.id, input.code))) {
+      throw new HttpError(401, "Authenticator code ไม่ถูกต้องหรือถูกใช้ไปแล้ว");
+    }
+    await deleteChallenge(challenge.token_hash);
+    await clearSecondFactorThrottle(account.username);
+    const extra: Record<string, unknown> = {};
+    if ("recoveryCode" in input) {
+      const left = await query("SELECT count(*)::int AS n FROM admin_recovery_codes WHERE account_id = $1 AND used_at IS NULL", [account.id]);
+      extra.recoveryCodesLeft = Number(left.rows[0]?.n ?? 0);
+    }
+    return startSession(account, extra);
+  } catch (error) { return apiError(error); }
+}

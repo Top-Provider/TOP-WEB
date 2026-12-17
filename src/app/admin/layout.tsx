@@ -8,25 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ToastContainer, toast } from "@/components/ui/toast";
 
-import {
-  LayoutDashboard,
-  LayoutGrid,
-  Package,
-  Layers,
-  FolderTree,
-  ExternalLink,
-  LogOut,
-  Menu,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-  Users,
-  Calendar,
-  Building2,
-  Handshake,
-  Briefcase,
-} from "lucide-react";
+import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut, Menu, X, ChevronLeft, ChevronRight, Loader2, Users, Calendar, Building2, Handshake, Briefcase, ShieldCheck, UserCog, BookOpen } from "lucide-react";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -45,17 +27,27 @@ const adminFontStyle = {
   fontFamily: `${inter.style.fontFamily}, ${notoSansThai.style.fontFamily}, sans-serif`,
 };
 
+const HR_ALLOWED_PATHS = ["/admin/jobs", "/admin/users", "/admin/activities", "/admin/security", "/admin/help"] as const;
+
+function isPathAllowedForRole(pathname: string, role: "admin" | "hr"): boolean {
+  if (role === "admin") return true;
+  return HR_ALLOWED_PATHS.some((allowed) => pathname === allowed || pathname.startsWith(`${allowed}/`));
+}
+
 const navigation = [
-  { name: "แดชบอร์ด", href: "/admin", icon: LayoutDashboard },
-  { name: "Master ลูกค้า", href: "/admin/customers", icon: Building2 },
-  { name: "โลโก้ Partner", href: "/admin/partners", icon: Handshake },
-  { name: "จัดการสินค้า (Master)", href: "/admin/products", icon: Package },
-  { name: "จัดการโปรแกรม (Programs)", href: "/admin/programs", icon: Layers },
-  { name: "การ์ดภาพรวมโซลูชัน", href: "/admin/solution-topics", icon: LayoutGrid },
-  { name: "จัดการบุคลากร (Users)", href: "/admin/users", icon: Users },
-  { name: "กิจกรรมบริษัท (Activities)", href: "/admin/activities", icon: Calendar },
-  { name: "รับสมัครงาน (Jobs)", href: "/admin/jobs", icon: Briefcase },
-  { name: "ข้อมูลหลัก (Master Data)", href: "/admin/categories", icon: FolderTree },
+  { name: "แดชบอร์ด", href: "/admin", icon: LayoutDashboard, roles: ["admin"] as const },
+  { name: "Master ลูกค้า", href: "/admin/customers", icon: Building2, roles: ["admin"] as const },
+  { name: "โลโก้ Partner", href: "/admin/partners", icon: Handshake, roles: ["admin"] as const },
+  { name: "จัดการสินค้า (Master)", href: "/admin/products", icon: Package, roles: ["admin"] as const },
+  // { name: "จัดการโปรแกรม (Programs)", href: "/admin/programs", icon: Layers, roles: ["admin"] as const },
+  { name: "การ์ดภาพรวมโซลูชัน", href: "/admin/solution-topics", icon: LayoutGrid, roles: ["admin"] as const },
+  { name: "จัดการบุคลากร (Users)", href: "/admin/users", icon: Users, roles: ["admin", "hr"] as const },
+  { name: "กิจกรรมบริษัท (Activities)", href: "/admin/activities", icon: Calendar, roles: ["admin", "hr"] as const },
+  { name: "รับสมัครงาน (Jobs)", href: "/admin/jobs", icon: Briefcase, roles: ["admin", "hr"] as const },
+  { name: "ข้อมูลหลัก (Master Data)", href: "/admin/categories", icon: FolderTree, roles: ["admin"] as const },
+  { name: "บัญชีผู้ดูแลระบบ", href: "/admin/accounts", icon: UserCog, roles: ["admin"] as const },
+  { name: "คู่มือการใช้งาน", href: "/admin/help", icon: BookOpen, roles: ["admin", "hr"] as const },
+  { name: "บัญชีของฉัน (2FA)", href: "/admin/security", icon: ShieldCheck, roles: ["admin", "hr"] as const },
 ];
 
 export default function AdminLayout({
@@ -68,8 +60,10 @@ export default function AdminLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [displayUsername, setDisplayUsername] = useState("admin");
+  const [userRole, setUserRole] = useState<"admin" | "hr">("admin");
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [recoveryLeft, setRecoveryLeft] = useState<number | null>(null);
 
   useEffect(() => {
     try {
@@ -96,11 +90,30 @@ export default function AdminLayout({
     setCheckingAuth(true);
     fetch("/api/auth/session", { cache: "no-store" })
       .then(async res => { if (!res.ok) throw new Error("Unauthorized"); return res.json(); })
-      .then(data => { if (active) { setIsAuthenticated(true); setDisplayUsername(data.user.username); } })
+      .then(data => {
+        if (!active) return;
+        const role: "admin" | "hr" = data.user?.role === "hr" ? "hr" : "admin";
+        setIsAuthenticated(true);
+        setDisplayUsername(data.user.username);
+        setUserRole(role);
+        if (!isPathAllowedForRole(pathname, role)) {
+          router.replace("/admin/jobs");
+        }
+      })
       .catch(() => { if (active) { setIsAuthenticated(false); router.replace("/admin/login"); } })
       .finally(() => { if (active) setCheckingAuth(false); });
     return () => { active = false; };
   }, [pathname, router]);
+  // เตือนเมื่อรหัสกู้คืน 2FA ใกล้หมด (ไม่ต้องแสดงในหน้า security เอง)
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    fetch("/api/auth/totp", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (active && data) setRecoveryLeft(Number(data.recoveryCodesLeft)); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [isAuthenticated, pathname]);
   // ถ้าเป็นหน้า login ให้แสดง children ธรรมดา โดยไม่มี Sidebar
   if (pathname === "/admin/login") {
     return <div className={`${inter.className} ${notoSansThai.className}`} style={adminFontStyle}>{children}</div>;
@@ -126,9 +139,13 @@ export default function AdminLayout({
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !isPathAllowedForRole(pathname, userRole)) {
     return null;
   }
+
+  const visibleNavigation = navigation.filter((item) =>
+    (item.roles as readonly string[]).includes(userRole)
+  );
 
   const handleLogout = async () => {
     try {
@@ -168,7 +185,7 @@ export default function AdminLayout({
             }`}
           >
             <Link
-              href="/admin"
+              href={userRole === "hr" ? "/admin/jobs" : "/admin"}
               className="flex items-center gap-3 overflow-hidden"
               title="TOP PROVIDER Back-Office"
             >
@@ -187,7 +204,7 @@ export default function AdminLayout({
                     TOP PROVIDER
                   </span>
                   <span className="text-[10px] text-blue-400 font-medium block">
-                    Back-Office Admin
+                    {userRole === "hr" ? "HR Portal" : "Back-Office Admin"}
                   </span>
                 </div>
               )}
@@ -233,15 +250,15 @@ export default function AdminLayout({
           )}
 
           {/* Navigation Menu */}
-          <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
+          <nav className="flex-1 p-3 space-y-1 overflow-y-auto admin-scrollbar">
             {!isCollapsed ? (
-              <p className="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              <p className="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
                 จัดการระบบ
               </p>
             ) : (
               <div className="h-1" />
             )}
-            {navigation.map((item) => {
+            {visibleNavigation.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;
               return (
@@ -252,8 +269,8 @@ export default function AdminLayout({
                   title={item.name}
                   className={`relative flex items-center rounded-xl text-xs sm:text-sm font-medium transition-all ${
                     isCollapsed
-                      ? "justify-center p-3"
-                      : "gap-3 px-3 py-2.5"
+                      ? "justify-center p-2.5"
+                      : "gap-3 px-3 py-2"
                   } ${
                     isActive
                       ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
@@ -272,15 +289,6 @@ export default function AdminLayout({
 
         {/* Footer Actions */}
         <div className="p-3 border-t border-slate-800 space-y-2 shrink-0 bg-slate-900">
-          {!isCollapsed && (
-            <div className="px-3 py-1.5 rounded-lg bg-slate-800/60 flex items-center justify-between text-[11px] text-slate-400">
-              <span className="truncate">เข้าสู่ระบบโดย</span>
-              <span className="font-semibold text-emerald-400 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                {displayUsername}
-              </span>
-            </div>
-          )}
           <Link
             href="/"
             target="_blank"
@@ -341,8 +349,17 @@ export default function AdminLayout({
                 {displayUsername.charAt(0) || "A"}
               </div>
               <div className="hidden sm:block text-left">
-                <span className="text-xs font-semibold text-slate-800 block">
-                  {displayUsername}
+                <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                  <span>{displayUsername}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                      userRole === "hr"
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-blue-100 text-blue-700"
+                    }`}
+                  >
+                    {userRole}
+                  </span>
                 </span>
                 <span className="text-[10px] text-slate-400 block">
                   {displayUsername.includes("@") ? displayUsername : `${displayUsername}@topprovider.co.th`}
@@ -354,6 +371,14 @@ export default function AdminLayout({
 
         {/* Page Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full transition-all duration-300">
+          {recoveryLeft !== null && recoveryLeft <= 3 && pathname !== "/admin/security" && (
+            <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+              <span>
+                {recoveryLeft === 0 ? "รหัสกู้คืน 2FA หมดแล้ว" : `รหัสกู้คืน 2FA เหลือ ${recoveryLeft} รหัส`} หากมือถือหาย จะเข้าระบบเองไม่ได้
+              </span>
+              <Link href="/admin/security" className="font-semibold underline">สร้างชุดใหม่</Link>
+            </div>
+          )}
           <React.Suspense
             fallback={
               <div className="flex h-64 w-full items-center justify-center">
