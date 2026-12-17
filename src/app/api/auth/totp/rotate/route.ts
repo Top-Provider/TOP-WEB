@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
+import { audit } from "@/lib/audit";
 import {
   checkTotp, createChallenge, decryptSecret, deleteChallenge, encryptSecret, jsonNoStore, newTotpSecret, reauthenticate, saveAccountTotp, spendChallenge, totpEnrollmentInfo,
 } from "@/lib/mfa";
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest) {
     if (step === null) throw new HttpError(401, "Authenticator code ไม่ถูกต้อง");
     await saveAccountTotp(user.id, secret, step);
     await deleteChallenge(challenge.token_hash);
+    await audit(req, { actor: user, action: "totp.rotate" });
     return jsonNoStore({ success: true });
   } catch (error) { return apiError(error); }
 }

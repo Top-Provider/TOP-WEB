@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ToastContainer, toast } from "@/components/ui/toast";
 
-import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut, Menu, X, ChevronLeft, ChevronRight, Loader2, Users, Calendar, Building2, Handshake, Briefcase, ShieldCheck, UserCog, BookOpen } from "lucide-react";
+import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut, Menu, X, ChevronLeft, ChevronRight, Loader2, Users, Calendar, Building2, Handshake, Briefcase, ShieldCheck, UserCog, BookOpen, ScrollText } from "lucide-react";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -46,6 +46,7 @@ const navigation = [
   { name: "รับสมัครงาน (Jobs)", href: "/admin/jobs", icon: Briefcase, roles: ["admin", "hr"] as const },
   { name: "ข้อมูลหลัก (Master Data)", href: "/admin/categories", icon: FolderTree, roles: ["admin"] as const },
   { name: "บัญชีผู้ดูแลระบบ", href: "/admin/accounts", icon: UserCog, roles: ["admin"] as const },
+  { name: "บันทึกกิจกรรม", href: "/admin/audit", icon: ScrollText, roles: ["admin"] as const },
   { name: "คู่มือการใช้งาน", href: "/admin/help", icon: BookOpen, roles: ["admin", "hr"] as const },
   { name: "บัญชีของฉัน (2FA)", href: "/admin/security", icon: ShieldCheck, roles: ["admin", "hr"] as const },
 ];

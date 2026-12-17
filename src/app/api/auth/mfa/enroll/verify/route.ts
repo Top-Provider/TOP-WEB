@@ -4,6 +4,7 @@ import { checkOrigin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
 import { query } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import { audit } from "@/lib/audit";
 import { checkTotp, consumeOpenEnrollment, decryptSecret, deleteChallenge, loadAccount, replaceRecoveryCodes, saveAccountTotp, spendChallenge, startSession } from "@/lib/mfa";
 
 const body = z.object({ mfaToken: z.string().max(128), code: z.string().trim().regex(/^\d{6}$/), newPassword: z.string().min(12).max(256).optional() }).strict();
@@ -26,6 +27,8 @@ export async function POST(req: NextRequest) {
       await query("UPDATE admin_accounts SET password_hash = $1 WHERE id = $2", [await hashPassword(input.newPassword), account.id]);
     }
     const recoveryCodes = await replaceRecoveryCodes(account.id);
+    await audit(req, { actor: account, action: "mfa.enrolled" });
+    await audit(req, { actor: account, action: "login.success", detail: { method: "enroll" } });
     await deleteChallenge(challenge.token_hash);
     return startSession(account, { recoveryCodes });
   } catch (error) { return apiError(error); }

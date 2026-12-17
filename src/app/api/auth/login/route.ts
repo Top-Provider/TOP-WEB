@@ -4,6 +4,7 @@ import { query } from "@/lib/db";
 import { checkOrigin, isBackofficeRole } from "@/lib/admin-auth";
 import { createChallenge, hasOpenEnrollment, hasTotp, jsonNoStore } from "@/lib/mfa";
 import { apiError, HttpError } from "@/lib/api-error";
+import { audit } from "@/lib/audit";
 import { hashToken, verifyPassword } from "@/lib/password";
 
 async function recordAttempt(key: string): Promise<number> {
@@ -33,7 +34,10 @@ export async function POST(req: NextRequest) {
     const account = result.rows[0];
     const dummyHash = `scrypt:${"0".repeat(32)}:${"0".repeat(128)}`;
     const valid = await verifyPassword(password, account?.password_hash || dummyHash);
-    if (!valid || !account?.is_active || !isBackofficeRole(String(account.role))) throw new HttpError(401, "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+    if (!valid || !account?.is_active || !isBackofficeRole(String(account.role))) {
+      await audit(req, { action: "login.failed", target: username });
+      throw new HttpError(401, "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+    }
     // Password is only the first factor: no session cookie is issued until the authenticator code (or a recovery code) passes.
     const accountId = Number(account.id);
     const enrolled = await hasTotp(accountId);

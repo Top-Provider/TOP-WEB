@@ -3,6 +3,7 @@ import { z } from "zod";
 import { query } from "@/lib/db";
 import { checkOrigin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
+import { audit } from "@/lib/audit";
 import {
   clearSecondFactorThrottle, consumeRecoveryCode, deleteChallenge, loadAccount, spendChallenge, startSession, throttleSecondFactor, verifyAccountTotp,
 } from "@/lib/mfa";
@@ -19,12 +20,15 @@ export async function POST(req: NextRequest) {
     const input = body.parse(await req.json());
     const challenge = await spendChallenge(input.mfaToken, "login");
     const account = await loadAccount(challenge.account_id);
-    await throttleSecondFactor(account.username);
-    if ("recoveryCode" in input) {
-      if (!(await consumeRecoveryCode(account.id, input.recoveryCode))) throw new HttpError(401, "รหัสกู้คืนไม่ถูกต้องหรือถูกใช้ไปแล้ว");
-    } else if (!(await verifyAccountTotp(account.id, input.code))) {
-      throw new HttpError(401, "Authenticator code ไม่ถูกต้องหรือถูกใช้ไปแล้ว");
+    try { await throttleSecondFactor(account.username); }
+    catch (error) { await audit(req, { actor: account, action: "mfa.locked" }); throw error; }
+    const method = "recoveryCode" in input ? "recovery" : "totp";
+    const passed = "recoveryCode" in input ? await consumeRecoveryCode(account.id, input.recoveryCode) : await verifyAccountTotp(account.id, input.code);
+    if (!passed) {
+      await audit(req, { actor: account, action: "mfa.failed", detail: { method } });
+      throw new HttpError(401, method === "recovery" ? "รหัสกู้คืนไม่ถูกต้องหรือถูกใช้ไปแล้ว" : "Authenticator code ไม่ถูกต้องหรือถูกใช้ไปแล้ว");
     }
+    await audit(req, { actor: account, action: "login.success", detail: { method } });
     await deleteChallenge(challenge.token_hash);
     await clearSecondFactorThrottle(account.username);
     const extra: Record<string, unknown> = {};

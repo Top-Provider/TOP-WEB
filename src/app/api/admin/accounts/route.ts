@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { query } from "@/lib/db";
+import { audit } from "@/lib/audit";
 import { requireAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
 import { generatePassword, issueSetupCode, jsonNoStore, openEnrollment, reauthenticate, wipeAccountMfa, OPEN_ENROLLMENT_HOURS, SETUP_CODE_MINUTES } from "@/lib/mfa";
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
       throw error;
     }
     await openEnrollment(id);
+    await audit(req, { actor: me, action: "account.create", target: input.username, detail: { role: input.role } });
     return jsonNoStore({ success: true, username: input.username, password, enrollmentHours: OPEN_ENROLLMENT_HOURS }, { status: 201 });
   } catch (error) { return apiError(error); }
 }
@@ -77,30 +79,37 @@ export async function PATCH(req: NextRequest) {
       await assertAnotherActiveAdmin(input.id);
     }
     if (input.action !== "activate" && input.action !== "deactivate" && !target.is_active) throw new HttpError(409, "บัญชีนี้ถูกปิดอยู่ เปิดใช้งานก่อน");
+    const logged = () => audit(req, { actor: me, action: `account.${input.action}`, target: String(target.username), detail: input.role ? { role: input.role } : undefined });
     switch (input.action) {
       case "set-role":
         await query("UPDATE admin_accounts SET role = $1 WHERE id = $2", [input.role, input.id]);
+        await logged();
         return jsonNoStore({ success: true });
       case "deactivate":
         await query("UPDATE admin_accounts SET is_active = false WHERE id = $1", [input.id]);
         await wipeAccountMfa(input.id);
+        await logged();
         return jsonNoStore({ success: true });
       case "activate":
         // Re-enabled accounts have no authenticator: they must enroll again with a new setup code.
         await query("UPDATE admin_accounts SET is_active = true WHERE id = $1", [input.id]);
+        await logged();
         return jsonNoStore({ success: true, setupCode: await issueSetupCode(input.id) });
       case "reset-2fa":
         await wipeAccountMfa(input.id);
+        await logged();
         return jsonNoStore({ success: true, setupCode: await issueSetupCode(input.id) });
       case "reset-password": {
         const password = generatePassword();
         await query("UPDATE admin_accounts SET password_hash = $1 WHERE id = $2", [await hashPassword(password), input.id]);
         await query("DELETE FROM admin_sessions WHERE account_id = $1", [input.id]);
+        await logged();
         return jsonNoStore({ success: true, password });
       }
       case "setup-code": {
         const enrolled = await query("SELECT 1 FROM admin_totp WHERE account_id = $1", [input.id]);
         if (enrolled.rows.length) throw new HttpError(409, "บัญชีนี้ตั้ง 2FA แล้ว ใช้ \"รีเซ็ต 2FA\" หากต้องตั้งใหม่");
+        await logged();
         return jsonNoStore({ success: true, setupCode: await issueSetupCode(input.id) });
       }
     }
@@ -122,6 +131,7 @@ export async function DELETE(req: NextRequest) {
       if ((error as { code?: string }).code === "23503") throw new HttpError(409, "ลบไม่ได้เพราะมีข้อมูลอื่นอ้างอิงบัญชีนี้ ให้ใช้ปิดการใช้งานแทน");
       throw error;
     }
+    await audit(req, { actor: me, action: "account.delete", target: String(target.username) });
     return jsonNoStore({ success: true });
   } catch (error) { return apiError(error); }
 }
