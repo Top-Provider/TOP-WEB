@@ -10,6 +10,9 @@ RUN npm ci
 FROM node:22-slim AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# ตอน build ไม่มี DB ให้ต่อ: ให้หน้าแรก (ISR) prerender แบบข้อมูลว่างแทนการ build ล้ม
+# ตอนรันจริงหน้าแรกจะดึงข้อมูลจริงใหม่ภายใน 60 วินาที (revalidate) ตั้งไว้เฉพาะ stage นี้ ไม่ติดไปตอนรันจริง
+ENV SKIP_DB_AT_BUILD=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
