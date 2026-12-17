@@ -378,9 +378,8 @@ export function HisSolutionDetail() {
                     type="button"
                     onClick={() => setActiveSlide(idx)}
                     aria-label={`ดู ${slide.title}`}
-                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                      isActive ? "w-6 bg-[#0066FF]" : "w-2 bg-slate-300 hover:bg-slate-400"
-                    }`}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${isActive ? "w-6 bg-[#0066FF]" : "w-2 bg-slate-300 hover:bg-slate-400"
+                      }`}
                   />
                 );
               })}
