@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoMetadata } from "@/lib/seo";
 import Image from "next/image";
 import {
   Coins,
@@ -8,12 +9,9 @@ import {
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/service-solution" },
-  title: "Service Solution | TOP PROVIDER SYSTEM GROUP",
-  description:
-    "ภาพรวมกระบวนการให้บริการ CS สำหรับโรงพยาบาล ตั้งแต่การรับแจ้ง การให้บริการนอกสถานที่ ไปจนถึงการบำรุงรักษาเชิงป้องกัน",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return seoMetadata("/service-solution");
+}
 
 const highlights = [
   {

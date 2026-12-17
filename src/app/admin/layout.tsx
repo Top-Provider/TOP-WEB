@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ToastContainer, toast } from "@/components/ui/toast";
 
-import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut, Menu, X, ChevronLeft, ChevronRight, Loader2, Users, Calendar, Building2, Handshake, Briefcase, ShieldCheck, UserCog, BookOpen, ScrollText } from "lucide-react";
+import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut, Menu, X, ChevronLeft, ChevronRight, Loader2, Users, Calendar, Building2, Handshake, Briefcase, ShieldCheck, UserCog, BookOpen, ScrollText, Search } from "lucide-react";
 
 // Fonts (Inter + Noto Sans Thai) come from the root layout. Calling next/font in this client component gave the server and
 // client different class hashes (hydration mismatch).
@@ -31,6 +31,7 @@ const navigation = [
   { name: "รับสมัครงาน (Jobs)", href: "/admin/jobs", icon: Briefcase, roles: ["admin", "hr"] as const },
   { name: "ข้อมูลหลัก (Master Data)", href: "/admin/categories", icon: FolderTree, roles: ["admin"] as const },
   { name: "บัญชีผู้ดูแลระบบ", href: "/admin/accounts", icon: UserCog, roles: ["admin"] as const },
+  { name: "SEO (Google)", href: "/admin/seo", icon: Search, roles: ["admin"] as const },
   { name: "บันทึกกิจกรรม", href: "/admin/audit", icon: ScrollText, roles: ["admin"] as const },
   { name: "คู่มือการใช้งาน", href: "/admin/help", icon: BookOpen, roles: ["admin", "hr"] as const },
   { name: "บัญชีของฉัน (2FA)", href: "/admin/security", icon: ShieldCheck, roles: ["admin", "hr"] as const },
@@ -357,9 +358,11 @@ export default function AdminLayout({
                     {userRole}
                   </span>
                 </span>
-                <span className="text-[10px] text-slate-400 block">
-                  {displayUsername.includes("@") ? displayUsername : `${displayUsername}@topprovider.co.th`}
-                </span>
+                {!displayUsername.includes("@") && (
+                  <span className="text-[10px] text-slate-400 block">
+                    {displayUsername}@topprovider.co.th
+                  </span>
+                )}
               </div>
             </div>
           </div>

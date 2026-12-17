@@ -1,6 +1,9 @@
 export function databaseConfig(env: NodeJS.ProcessEnv = process.env) {
   const common = {
-    max: 10, idleTimeoutMillis: 30000, connectionTimeoutMillis: 5000,
+    max: 10, idleTimeoutMillis: 10000, connectionTimeoutMillis: 5000,
+    // Pooled connections can die silently (tunnels, NAT, DB restarts). Keep-alives detect that, and the timeouts make a stuck
+    // query fail in seconds (the page shows an error) instead of spinning until the browser is refreshed.
+    keepAlive: true, keepAliveInitialDelayMillis: 10000, query_timeout: 20000, statement_timeout: 20000,
     ssl: env.DB_SSL === "true" ? { rejectUnauthorized: true } : false as const,
   };
   if (env.DB_PASSWORD !== undefined && env.DB_NAME) return {

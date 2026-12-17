@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
+import { seoMetadata } from "@/lib/seo";
 import { listPublicProducts, mapProductRow } from "@/lib/public-catalog";
 import { isDbConnectionError } from "@/lib/api-error";
 import { Navbar } from "@/components/navbar";
@@ -9,12 +10,9 @@ import type { ProductItemResponse } from "@/app/api/products/route";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/solutions/network" },
-  title: "Network & Server Solution | TOP PROVIDER SYSTEM GROUP",
-  description:
-    "ศูนย์รวมโซลูชันระบบเครือข่ายและศูนย์ข้อมูลสำหรับโรงพยาบาลและองค์กร (Enterprise Server, SAN Storage, Next-Gen Firewall, Core Switch, Wi-Fi 6, Licenses)",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return seoMetadata("/solutions/network");
+}
 
 export default async function NetworkSolutionPage() {
   let initialProducts: ProductItemResponse[] = [];

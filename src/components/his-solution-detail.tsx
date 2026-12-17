@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Select, type SelectOption } from "@/components/ui/select";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
 
@@ -98,6 +99,12 @@ const HIS_MODULE_SLIDES = [
     title: "ระบบคลังยาและเวชภัณฑ์",
   },
 ];
+
+const HIS_MODULE_OPTIONS: SelectOption[] = HIS_MODULE_SLIDES.map((slide, idx) => ({
+  value: String(idx),
+  label: `${idx + 1}. ${slide.title}`,
+  badge: `${String(idx + 1).padStart(2, "0")}`,
+}));
 
 export function HisSolutionDetail() {
   const [activeSlide, setActiveSlide] = useState(0);
@@ -253,13 +260,18 @@ export function HisSolutionDetail() {
             className="rounded-3xl border border-slate-200/90 bg-slate-50/70 p-4 sm:p-6 space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <span className="shrink-0 rounded-full bg-[#0066FF] px-3 py-1 font-mono text-[11px] font-bold text-white">
                   {String(activeSlide + 1).padStart(2, "0")} / {String(HIS_MODULE_SLIDES.length).padStart(2, "0")}
                 </span>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
-                  {HIS_MODULE_SLIDES[activeSlide].title}
-                </h3>
+                <div className="w-full max-w-sm">
+                  <Select
+                    value={String(activeSlide)}
+                    onChange={(val) => setActiveSlide(Number(val))}
+                    options={HIS_MODULE_OPTIONS}
+                    triggerClassName="h-9 rounded-full bg-white text-xs sm:text-sm font-semibold text-slate-800 border-slate-200"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
@@ -321,15 +333,15 @@ export function HisSolutionDetail() {
                 style={{ transform: `translateX(-${activeSlide * 100}%)` }}
               >
                 {HIS_MODULE_SLIDES.map((slide) => (
-                  <div key={slide.src} className="w-full shrink-0 relative flex items-center justify-center bg-white p-2 sm:p-4">
-                    <div className="relative w-full max-w-3xl mx-auto">
+                  <div key={slide.src} className="w-full shrink-0 flex items-center justify-center bg-slate-50/40 p-3 sm:p-5">
+                    <div className="relative w-fit max-w-full mx-auto rounded-xl overflow-hidden shadow-xs border border-slate-100 bg-white">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={slide.src}
                         alt={slide.title}
                         loading="lazy"
                         decoding="async"
-                        className="block h-auto w-full rounded-xl"
+                        className="block h-auto w-auto max-w-full max-h-[540px] sm:max-h-[640px] object-contain mx-auto"
                       />
                       <WatermarkOverlay />
                     </div>
@@ -356,8 +368,8 @@ export function HisSolutionDetail() {
               </button>
             </div>
 
-            {/* Module Selector Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+            {/* Compact Pagination Dots */}
+            <div className="flex items-center justify-center gap-1.5 pt-1">
               {HIS_MODULE_SLIDES.map((slide, idx) => {
                 const isActive = idx === activeSlide;
                 return (
@@ -365,14 +377,10 @@ export function HisSolutionDetail() {
                     key={slide.src}
                     type="button"
                     onClick={() => setActiveSlide(idx)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all cursor-pointer border ${
-                      isActive
-                        ? "bg-[#0066FF] text-white border-[#0066FF] shadow-xs"
-                        : "bg-white text-slate-600 border-slate-200 hover:border-blue-200 hover:text-[#0066FF]"
-                    }`}
-                  >
-                    {idx + 1}. {slide.title}
-                  </button>
+                    aria-label={`ดู ${slide.title}`}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${isActive ? "w-6 bg-[#0066FF]" : "w-2 bg-slate-300 hover:bg-slate-400"
+                      }`}
+                  />
                 );
               })}
             </div>
