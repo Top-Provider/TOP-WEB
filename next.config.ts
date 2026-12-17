@@ -8,22 +8,35 @@ const extraDevOrigins = (process.env.ALLOWED_DEV_ORIGINS || "")
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  reactStrictMode: false,
+  compress: true,
+  reactStrictMode: true,
   poweredByHeader: false,
   allowedDevOrigins: [
-    "*",
-    "*.*",
-    "*.*.*",
-    "*.*.*.*",
+    "localhost",
+    "127.0.0.1",
     "topprovider.co.th",
     "*.topprovider.co.th",
     ...extraDevOrigins,
   ],
   images: {
-    unoptimized: true,
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "i.ytimg.com" },
+      { protocol: "https", hostname: "**.supabase.co" },
+    ],
   },
   async headers() {
     return [
+      {
+        source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
       {
         source: "/:path*",
         headers: getSecurityHeaders(process.env.NODE_ENV === "production"),
