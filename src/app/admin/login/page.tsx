@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Lock, User, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Lock, User, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, ShieldCheck, Smartphone } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
       })
       .catch(() => {});
   }, [router]);
-  const [step, setStep] = useState<"password" | "enroll" | "enroll-scan" | "codes">("password");
+  const [step, setStep] = useState<"password" | "mfa" | "recovery" | "enroll" | "enroll-scan" | "codes">("password");
   const [mfaToken, setMfaToken] = useState("");
   const [code, setCode] = useState("");
   const [setupCode, setSetupCode] = useState("");
@@ -58,6 +58,7 @@ export default function AdminLoginPage() {
       ...(codeOnly ? { code: code.trim() } : {}),
     });
     if (data.user) { goHome(data.user.role); return; }
+    if (data.step === "mfa") { setPassword(""); setMfaToken(data.mfaToken); setCode(""); setStep("mfa"); return; }
     // No second factor on this account yet: continue with first-time setup.
     setPassword(""); setCode(""); setRecoveryCode(""); setMfaToken(data.mfaToken); setOpenEnroll(!!data.openEnrollment);
     if (data.openEnrollment) {
@@ -65,6 +66,14 @@ export default function AdminLoginPage() {
       const options = await post("/api/auth/mfa/enroll/options", { mfaToken: data.mfaToken });
       setEnroll({ qr: options.qr, secret: options.secret }); setStep("enroll-scan");
     } else setStep("enroll");
+  });
+  const handleCode = submit(async () => {
+    const data = await post("/api/auth/mfa/verify", { mfaToken, code: code.trim() });
+    goHome(data.user?.role);
+  });
+  const handleRecovery = submit(async () => {
+    const data = await post("/api/auth/mfa/verify", { mfaToken, recoveryCode });
+    goHome(data.user?.role);
   });
   const handleSetupCode = submit(async () => {
     const data = await post("/api/auth/mfa/enroll/options", { mfaToken, setupCode });
@@ -217,6 +226,28 @@ export default function AdminLoginPage() {
               )}
             </Button>
           </form>
+          )}
+
+          {step === "mfa" && (
+            <form onSubmit={handleCode} className="space-y-4 text-center">
+              <Smartphone className="w-10 h-10 text-blue-600 mx-auto" />
+              <p className="text-sm text-slate-700">กรอก Authenticator code (เลข 6 หลักจากแอปในมือถือของคุณ)</p>
+              {codeInput}
+              <Button type="submit" size="lg" disabled={loading || code.length !== 6} className="w-full text-xs sm:text-sm">
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยัน"}
+              </Button>
+              <button type="button" className="text-xs text-slate-500 hover:underline" onClick={() => { setStep("recovery"); setErrorMessage(null); }}>ไม่มีมือถือ? ใช้รหัสกู้คืนแทน</button>
+              <div><button type="button" className="text-xs text-blue-600 hover:underline" onClick={backToPassword}>← กลับ</button></div>
+            </form>
+          )}
+
+          {step === "recovery" && (
+            <form onSubmit={handleRecovery} className="space-y-4">
+              <label className="block text-xs font-semibold text-slate-700">รหัสกู้คืน (ใช้ได้ครั้งเดียว)</label>
+              <Input value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} placeholder="XXXXX-XXXXX" autoComplete="off" required className="h-11 font-mono" />
+              <Button type="submit" size="lg" disabled={loading} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยัน"}</Button>
+              <button type="button" className="text-xs text-blue-600 hover:underline" onClick={() => { setStep("mfa"); setErrorMessage(null); }}>← ใช้รหัสจากแอป</button>
+            </form>
           )}
 
           {step === "enroll" && (

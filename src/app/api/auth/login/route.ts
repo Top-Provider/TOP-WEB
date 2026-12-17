@@ -73,12 +73,8 @@ export async function POST(req: NextRequest) {
     const method = recoveryCode ? "recovery" : "totp";
     const full = await loadAccount(accountId);
     if (!code && !recoveryCode) {
-      // Product choice: the password alone is accepted (the authenticator code is the other, independent way in).
-      // Set REQUIRE_CODE_WITH_PASSWORD=1 to make 2FA mandatory again; then a missing code looks like a wrong one.
-      if (process.env.REQUIRE_CODE_WITH_PASSWORD === "1") { await audit(req, { actor: full, action: "mfa.failed", detail: { method: "missing" } }); throw new HttpError(401, LOGIN_FAILED); }
-      await audit(req, { actor: full, action: "login.success", detail: { method: "password" } });
-      await clearSecondFactorThrottle(full.username);
-      return startSession(full, {});
+      // Password is right but the account has 2FA: no session yet, the client asks for the authenticator code (or a recovery code) next.
+      return jsonNoStore({ success: true, step: "mfa", mfaToken: await createChallenge(accountId, "login") });
     }
     try { await throttleSecondFactor(full.username); }
     catch (error) { await audit(req, { actor: full, action: "mfa.locked" }); throw error; }
