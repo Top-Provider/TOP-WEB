@@ -51,7 +51,9 @@ export default async function Home() {
       initialPartners = partnerData || [];
       hospitalVideos = videoData;
     } catch (pgErr) {
-      throw pgErr;
+      // Rethrow so ISR keeps serving the last good page instead of caching an empty one. The only exception is a CI
+      // build that has no database at all and opts in explicitly (see .github/workflows/check.yml).
+      if (process.env.SKIP_DB_AT_BUILD !== "1") throw pgErr;
     }
   }
 
