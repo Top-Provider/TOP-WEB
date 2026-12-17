@@ -28,12 +28,12 @@ export async function GET(req: NextRequest) {
   try {
     await requireAdmin(req);
     const overrides = await listSeoOverrides();
-    const view = (path: string, label: string, defaults: { title: string; description: string; image: string }, custom: boolean) => {
+    const view = (path: string, label: string, defaults: { title: string; description: string; keywords: string; image: string }, custom: boolean) => {
       const o = overrides.get(path);
       return { path, label, custom, defaults, override: o ? { title: o.title ?? "", description: o.description ?? "", keywords: o.keywords ?? "", ogImage: o.og_image ?? "", noIndex: o.no_index } : null };
     };
-    const builtIn = SEO_PAGES.map((page) => view(page.path, page.label, { title: page.title, description: page.description, image: page.image ?? "" }, false));
-    const custom = [...overrides.values()].filter((o) => o.is_custom).map((o) => view(o.path, o.label || o.path, { title: "", description: "", image: "" }, true));
+    const builtIn = SEO_PAGES.map((page) => view(page.path, page.label, { title: page.title, description: page.description, keywords: page.keywords ?? "", image: page.image ?? "" }, false));
+    const custom = [...overrides.values()].filter((o) => o.is_custom).map((o) => view(o.path, o.label || o.path, { title: "", description: "", keywords: "", image: "" }, true));
     return jsonNoStore({ success: true, pages: [...builtIn, ...custom] });
   } catch (error) { return apiError(error); }
 }

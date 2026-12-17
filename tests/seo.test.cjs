@@ -89,3 +89,9 @@ test('a custom entry shapes metadata for its own path', async () => {
   const meta = await seo.seoMetadata('/promo');
   assert.equal(meta.title, 'โปรโมชัน | TOP PROVIDER SYSTEM GROUP'); assert.equal(meta.description, 'ลดราคา'); assert.equal(meta.alternates.canonical, '/promo');
 });
+test('every built-in page has default keywords, and an admin value replaces them', () => {
+  for (const page of seo.SEO_PAGES) assert.ok(page.keywords && page.keywords.length <= 300 && page.keywords.includes('TOP PROVIDER'), page.path);
+  const def = seo.findSeoPage('/jobs');
+  assert.ok(seo.buildSeoMetadata(def, null).keywords.includes('สมัครงาน'));
+  assert.deepEqual(seo.buildSeoMetadata(def, { path: '/jobs', title: null, description: null, keywords: 'x, y', og_image: null, no_index: false }).keywords, ['x', 'y']);
+});

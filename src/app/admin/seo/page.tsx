@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 
 interface Override { title: string; description: string; keywords: string; ogImage: string; noIndex: boolean }
-interface Page { path: string; label: string; custom: boolean; defaults: { title: string; description: string; image: string }; override: Override | null }
+interface Page { path: string; label: string; custom: boolean; defaults: { title: string; description: string; keywords: string; image: string }; override: Override | null }
 const EMPTY: Override = { title: "", description: "", keywords: "", ogImage: "", noIndex: false };
 
 function Counter({ value, ideal, max }: { value: string; ideal: number; max: number }) {
@@ -47,19 +47,19 @@ export default function SeoPage() {
   const open = (page: Page) => {
     const o = page.override;
     setIsNew(false); setEditing(page);
-    setForm({ title: o?.title || page.defaults.title, description: o?.description || page.defaults.description, keywords: o?.keywords ?? "", ogImage: o?.ogImage || page.defaults.image, noIndex: o?.noIndex ?? false });
+    setForm({ title: o?.title || page.defaults.title, description: o?.description || page.defaults.description, keywords: o?.keywords || page.defaults.keywords, ogImage: o?.ogImage || page.defaults.image, noIndex: o?.noIndex ?? false });
   };
   // A field left equal to its default is not saved as an override, so later changes to the default still apply.
   const payload = (page: Page): Override => ({
     title: form.title.trim() === page.defaults.title ? "" : form.title,
     description: form.description.trim() === page.defaults.description ? "" : form.description,
-    keywords: form.keywords,
+    keywords: form.keywords.trim() === page.defaults.keywords ? "" : form.keywords,
     ogImage: form.ogImage.trim() === page.defaults.image ? "" : form.ogImage,
     noIndex: form.noIndex,
   });
   const openNew = () => {
     setIsNew(true); setNewPath("/"); setNewLabel(""); setForm(EMPTY);
-    setEditing({ path: "", label: "เพิ่มหน้าใหม่", custom: true, defaults: { title: "", description: "", image: "" }, override: null });
+    setEditing({ path: "", label: "เพิ่มหน้าใหม่", custom: true, defaults: { title: "", description: "", keywords: "", image: "" }, override: null });
   };
   const run = async (task: () => Promise<void>, done: string) => {
     setSaving(true);
@@ -147,7 +147,7 @@ export default function SeoPage() {
               <Textarea value={form.description} maxLength={320} rows={3} placeholder={editing.defaults.description} onChange={(e) => set("description", e.target.value)} />
               <Counter value={form.description} ideal={160} max={320} /></label>
             <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">คำค้น (Keywords) คั่นด้วยจุลภาค</span>
-              <Input value={form.keywords} maxLength={300} placeholder="เช่น ระบบ HIS, โปรแกรมโรงพยาบาล" onChange={(e) => set("keywords", e.target.value)} />
+              <Input value={form.keywords} maxLength={300} placeholder={editing.defaults.keywords || "เช่น ระบบ HIS, โปรแกรมโรงพยาบาล"} onChange={(e) => set("keywords", e.target.value)} />
               <span className="text-[11px] text-slate-400">Google แทบไม่ใช้ช่องนี้ ชื่อหน้าและคำอธิบายสำคัญกว่า</span></label>
             <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">รูปตอนแชร์ลิงก์ (Facebook / LINE)</span>
               <Input value={form.ogImage} maxLength={500} placeholder={editing.defaults.image || "/images/Top Office.jpg"} onChange={(e) => set("ogImage", e.target.value)} />
