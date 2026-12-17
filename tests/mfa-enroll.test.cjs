@@ -44,7 +44,7 @@ test('login tells a freshly-created user the enrollment window is open (and stil
   const closed = await (await login.POST(post('/api/auth/login', { username: 'new@x.co', password: 'initial-password-1' }))).json();
   assert.equal(closed.openEnrollment, false);
 });
-test('enrollment without a setup code only works inside an open window, and forces a password change', async () => {
+test('enrollment without a setup code only works inside an open window', async () => {
   let state = await db({ open: false });
   assert.equal((await options.POST(post('/api/auth/mfa/enroll/options', { mfaToken: TOKEN }))).status, 401);
   assert.ok(!state.challengeState);
@@ -55,21 +55,19 @@ test('enrollment without a setup code only works inside an open window, and forc
   assert.equal(state.challengeState[3], true); // must_change_password
   assert.ok(!ran(state, 'UPDATE admin_mfa_setup_codes')); // window is only spent on success
 });
-test('first-login enrollment requires a new password, spends the window and replaces the initial password', async () => {
+test('first-login enrollment spends the window and keeps the initial password', async () => {
   const pending = mfa.encryptSecret(SECRET);
   const code = () => generateSync({ secret: SECRET });
   let state = await db({ pending });
-  assert.equal((await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() }))).status, 400);
-  assert.equal((await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code(), newPassword: 'short' }))).status, 400);
   state = await db({ pending, consumeOk: false });
-  const expired = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code(), newPassword: 'my-own-new-password' }));
+  const expired = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() }));
   assert.equal(expired.status, 401); assert.ok(!state.session && !state.newHash && !ran(state, 'INSERT INTO admin_totp'));
   state = await db({ pending });
-  const ok = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code(), newPassword: 'my-own-new-password' }));
+  const ok = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() }));
   assert.equal(ok.status, 200); assert.equal((await ok.json()).recoveryCodes.length, 10);
-  assert.ok(await verifyPassword('my-own-new-password', state.newHash)); assert.ok(state.session);
+  assert.ok(!state.newHash); assert.ok(state.session);
   const wrong = await db({ pending });
-  assert.equal((await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() === '000000' ? '111111' : '000000', newPassword: 'my-own-new-password' }))).status, 401);
+  assert.equal((await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() === '000000' ? '111111' : '000000' }))).status, 401);
   assert.ok(!wrong.newHash && !wrong.session);
 });
 test('a setup-code enrollment (operator-issued) does not force a password change', async () => {

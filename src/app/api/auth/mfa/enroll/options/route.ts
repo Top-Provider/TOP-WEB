@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     const account = await loadAccount(challenge.account_id);
     if (await hasTotp(account.id)) throw new HttpError(409, "บัญชีนี้ตั้งค่า 2FA แล้ว กรุณาเข้าสู่ระบบใหม่");
     // Either the typed one-time setup code, or an open enrollment window (only checked here, spent on success) opened when the admin created the user.
-    // The open path additionally forces the user to choose a new password (the handed-over one dies on first use).
+    // The challenge remembers which path was used (column must_change_password, kept for compatibility) so the window is spent on success.
     const viaOpenWindow = !input.setupCode;
     const allowed = viaOpenWindow ? await hasOpenEnrollment(account.id) : await consumeSetupCode(account.id, input.setupCode!);
     if (!allowed) throw new HttpError(401, viaOpenWindow ? "บัญชีนี้ยังไม่เปิดให้ตั้งค่า 2FA หรือหมดเวลาแล้ว กรุณาติดต่อผู้ดูแลระบบ" : "รหัสตั้งค่าไม่ถูกต้องหรือหมดอายุ กรุณาขอรหัสใหม่จากผู้ดูแลระบบ");

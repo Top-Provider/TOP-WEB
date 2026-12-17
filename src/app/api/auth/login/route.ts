@@ -72,8 +72,10 @@ export async function POST(req: NextRequest) {
     }
     const method = recoveryCode ? "recovery" : "totp";
     const full = await loadAccount(accountId);
-    // A missing code gets the same answer as a wrong one, so the response never reveals that the password was right.
-    if (!code && !recoveryCode) { await audit(req, { actor: full, action: "mfa.failed", detail: { method: "missing" } }); throw new HttpError(401, LOGIN_FAILED); }
+    if (!code && !recoveryCode) {
+      // Password is right but the account has 2FA: no session yet, the client asks for the authenticator code (or a recovery code) next.
+      return jsonNoStore({ success: true, step: "mfa", mfaToken: await createChallenge(accountId, "login") });
+    }
     try { await throttleSecondFactor(full.username); }
     catch (error) { await audit(req, { actor: full, action: "mfa.locked" }); throw error; }
     const passed = recoveryCode ? await consumeRecoveryCode(accountId, recoveryCode) : await verifyAccountTotp(accountId, code!);

@@ -97,7 +97,7 @@ export default function AccountsPage() {
     }, true);
   const create = (e: React.FormEvent) => { e.preventDefault(); return submit(async () => {
     const data = await call("POST", { username: email, role, password });
-    setReveal({ title: "สร้างบัญชีแล้ว", username: data.username, password: data.password, note: `ให้ผู้ใช้เข้าสู่ระบบด้วยอีเมลและรหัสผ่านนี้ภายใน ${hours} ชั่วโมง ระบบจะให้ตั้งรหัสผ่านใหม่และสแกน QR เพื่อตั้ง 2FA เอง หากเกินเวลา ให้กด แก้ไข > ออก setup code` });
+    setReveal({ title: "สร้างบัญชีแล้ว", username: data.username, password: data.password, note: `ให้ผู้ใช้เข้าสู่ระบบด้วยอีเมลและรหัสผ่านนี้ภายใน ${hours} ชั่วโมง ระบบจะให้สแกน QR เพื่อตั้ง 2FA เอง ครั้งต่อไปเข้าได้ด้วยเลข 6 หลัก หากเกินเวลา ให้กด แก้ไข > ออก setup code` });
   }, true); };
   const confirm = (account: Account, action: ConfirmAction) => submit(async () => {
     if (action === "delete") { await call("DELETE", { id: account.id, password }); toast.success("ลบบัญชีแล้ว"); return; }
@@ -125,7 +125,7 @@ export default function AccountsPage() {
         <p className="font-bold">{reveal.title}: {reveal.username}</p>
         <p className="mt-1">แสดงครั้งเดียว ส่งให้เจ้าตัวตัวต่อตัว ไม่ส่งทางแชตหรืออีเมล ปิดหน้าต่างแล้วจะดูอีกไม่ได้</p>
       </Card>
-      {reveal.password && <CopyField label="รหัสผ่านเริ่มต้น (ใช้ได้ครั้งเดียว ผู้ใช้ต้องตั้งรหัสใหม่ตอน login ครั้งแรก)" value={reveal.password} />}
+      {reveal.password && <CopyField label="รหัสผ่านเริ่มต้น (ส่งให้ผู้ใช้โดยตรง ผู้ใช้เปลี่ยนเองได้ที่เมนู บัญชีของฉัน)" value={reveal.password} />}
       {reveal.note && <p className="text-xs text-slate-600">{reveal.note}</p>}
       {reveal.setupCode && <CopyField label={`Setup code ตั้ง 2FA ครั้งแรก (ใช้ได้ครั้งเดียว หมดอายุใน ${minutes} นาที)`} value={reveal.setupCode} />}
       <div className="flex justify-end"><Button onClick={close}>รับทราบ ปิดหน้าต่าง</Button></div>
