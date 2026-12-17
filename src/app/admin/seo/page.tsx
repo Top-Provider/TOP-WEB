@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Modal } from "@/components/ui/modal";
+import { Select } from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 
@@ -118,11 +119,19 @@ export default function SeoPage() {
         {editing && (
           <div className="space-y-4">
             {isNew && (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">ชื่อเรียกในหลังบ้าน</span>
-                  <Input value={newLabel} maxLength={80} placeholder="เช่น หน้าโปรโมชัน" onChange={(e) => setNewLabel(e.target.value)} /></label>
-                <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">ที่อยู่หน้า (Path)</span>
-                  <Input value={newPath} maxLength={200} className="font-mono" placeholder="/promotion" onChange={(e) => setNewPath(e.target.value)} /></label>
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-700">เลือกหน้า</span>
+                  <Select value="__custom" onChange={(value) => { const page = pages.find((p) => p.path === value); if (page) open(page); }}
+                    options={[{ value: "__custom", label: "ระบุเอง (หน้าอื่นที่ไม่อยู่ในรายการ)" }, ...pages.map((p) => ({ value: p.path, label: `${p.label} (${p.path})`, badge: "มีรายการแล้ว" }))]} />
+                  <span className="text-[11px] text-slate-400">เลือกหน้าที่มีรายการอยู่แล้วเพื่อไปแก้ไข หรือเลือก &quot;ระบุเอง&quot; เพื่อเพิ่มหน้าใหม่</span>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">ชื่อเรียกในหลังบ้าน</span>
+                    <Input value={newLabel} maxLength={80} placeholder="เช่น หน้าโปรโมชัน" onChange={(e) => setNewLabel(e.target.value)} /></label>
+                  <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">ที่อยู่หน้า (Path)</span>
+                    <Input value={newPath} maxLength={200} className="font-mono" placeholder="/promotion" onChange={(e) => setNewPath(e.target.value)} /></label>
+                </div>
               </div>
             )}
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
