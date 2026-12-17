@@ -1,14 +1,21 @@
-# TOP-WEB + Cloudflare Quick Tunnel
+# TOP-WEB + Cloudflare Named Tunnel (staging.topprovider.co.th)
 #
 # ใช้ network_mode: host เพราะ claim-db เปิดพอร์ตไว้แค่ 127.0.0.1:5432 ของเครื่อง
 # แอปจึงต่อ DB ที่ 127.0.0.1:5432 ได้ตรงๆ และตัวแอปฟังแค่ 127.0.0.1:3100 (คนนอกเข้าไม่ได้)
-# ทางเข้าจากภายนอกมีทางเดียวคือผ่าน cloudflared
+# ทางเข้าจากภายนอกมีทางเดียวคือผ่าน cloudflared ไม่ต้องเปิดพอร์ต 80/443 ใน firewall
 #
 # ใช้งาน:
-#   cp deploy.env.example deploy.env   # แล้วใส่ค่าจริง
+#   cp deploy.env.example deploy.env   # ใส่ค่าจริง, APP_ORIGIN=https://staging.topprovider.co.th
+#   cp tunnel.env.example tunnel.env   # ใส่ TUNNEL_TOKEN จากหน้า Cloudflare Tunnels
+#   chmod 600 deploy.env tunnel.env
 #   docker compose up -d --build
-#   docker compose logs tunnel | grep trycloudflare   # ดู URL
-#   (แก้ APP_ORIGIN ใน deploy.env เป็น URL นั้น) แล้ว docker compose up -d web
+#
+# ชื่อโดเมนที่ tunnel พาไป (Public Hostname) ตั้งในหน้า Cloudflare ไม่ได้ตั้งในไฟล์นี้
+# ให้ชี้ไปที่ http://127.0.0.1:3100 (ใช้ 127.0.0.1 ไม่ใช่ localhost เพราะแอปฟังแค่ IPv4)
+#
+# ถ้าต้องกลับไปใช้ Quick Tunnel ชั่วคราว (ได้ URL *.trycloudflare.com ที่เปลี่ยนทุกครั้งที่ restart):
+#   เปลี่ยน command เป็น  tunnel --no-autoupdate --url http://127.0.0.1:3100
+#   และเอาบรรทัด env_file ของ tunnel ออก
 
 services:
   web:
@@ -26,9 +33,10 @@ services:
   tunnel:
     image: cloudflare/cloudflared:latest
     container_name: top-web-tunnel
-    # Quick Tunnel ได้ URL ใหม่ทุกครั้งที่ container เริ่มใหม่ (รวมถึงตอน reboot เครื่อง)
     restart: unless-stopped
     network_mode: host
-    command: tunnel --no-autoupdate --url http://127.0.0.1:3100
+    # cloudflared อ่าน token จากตัวแปร TUNNEL_TOKEN ใน tunnel.env
+    env_file: tunnel.env
+    command: tunnel --no-autoupdate run
     depends_on:
       - web
