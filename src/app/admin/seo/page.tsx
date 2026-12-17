@@ -42,7 +42,20 @@ export default function SeoPage() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const open = (page: Page) => { setIsNew(false); setEditing(page); setForm(page.override ?? EMPTY); };
+  // The form starts from what the page uses right now: the saved value, or else the built-in default.
+  const open = (page: Page) => {
+    const o = page.override;
+    setIsNew(false); setEditing(page);
+    setForm({ title: o?.title || page.defaults.title, description: o?.description || page.defaults.description, keywords: o?.keywords ?? "", ogImage: o?.ogImage || page.defaults.image, noIndex: o?.noIndex ?? false });
+  };
+  // A field left equal to its default is not saved as an override, so later changes to the default still apply.
+  const payload = (page: Page): Override => ({
+    title: form.title.trim() === page.defaults.title ? "" : form.title,
+    description: form.description.trim() === page.defaults.description ? "" : form.description,
+    keywords: form.keywords,
+    ogImage: form.ogImage.trim() === page.defaults.image ? "" : form.ogImage,
+    noIndex: form.noIndex,
+  });
   const openNew = () => {
     setIsNew(true); setNewPath("/"); setNewLabel(""); setForm(EMPTY);
     setEditing({ path: "", label: "เพิ่มหน้าใหม่", custom: true, defaults: { title: "", description: "", image: "" }, override: null });
@@ -98,7 +111,7 @@ export default function SeoPage() {
             {!isNew && !editing.custom ? <Button variant="ghost" disabled={saving || !editing.override} onClick={() => run(() => call("DELETE", { path: editing.path }), "กลับไปใช้ค่าเริ่มต้นแล้ว")}>ใช้ค่าเริ่มต้น</Button> : <span />}
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setEditing(null)} disabled={saving}>ยกเลิก</Button>
-              <Button disabled={saving} onClick={() => run(() => call("PUT", isNew ? { path: newPath.trim(), label: newLabel.trim(), isNew: true, ...form } : { path: editing.path, ...form }), isNew ? "เพิ่มแล้ว" : "บันทึกแล้ว")}>{saving ? "กำลังบันทึก..." : "บันทึก"}</Button>
+              <Button disabled={saving} onClick={() => run(() => call("PUT", isNew ? { path: newPath.trim(), label: newLabel.trim(), isNew: true, ...form } : { path: editing.path, ...payload(editing) }), isNew ? "เพิ่มแล้ว" : "บันทึกแล้ว")}>{saving ? "กำลังบันทึก..." : "บันทึก"}</Button>
             </div>
           </div>
         )}>
