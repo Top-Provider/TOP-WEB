@@ -12,6 +12,55 @@ import { MedicalCrossLoader } from './ui/medical-cross-loader';
 import { RevealText } from './reveal-text';
 import { WatermarkOverlay } from './ui/watermark-overlay';
 
+function SolutionCardImage({
+  src,
+  alt,
+  className,
+  priority = false,
+  width,
+  height,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+  priority?: boolean;
+  width?: number;
+  height?: number;
+}) {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(Boolean(imgRef.current?.complete && imgRef.current?.naturalWidth > 0));
+  }, [src]);
+
+  return (
+    <>
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-slate-100 via-slate-200/70 to-slate-100 animate-pulse"
+        />
+      )}
+      <img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={`${className} transition-opacity duration-500 ease-out ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </>
+  );
+}
+
 interface StickyProjectSectionProps {
   onSelectProject?: (project: Project) => void;
   initialCategories?: { id?: number; category_id: string; name: string }[];
@@ -1363,13 +1412,13 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                         <div className="relative w-full aspect-[16/10] md:aspect-auto md:h-full md:min-h-[420px] lg:min-h-[500px] overflow-hidden bg-slate-100 group/photo flex items-center justify-center">
                           {project.coverImage ? (
                             <>
-                              <img
+                              <SolutionCardImage
                                 src={project.coverImage}
                                 alt={project.name}
                                 width={1200}
                                 height={750}
+                                priority={index === 0}
                                 className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover/photo:scale-[1.03]"
-                                loading="lazy"
                               />
                               <WatermarkOverlay />
                             </>
@@ -1385,11 +1434,11 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                           <div className="relative w-full rounded-t-xl bg-[#0F172A] border-[6px] sm:border-[8px] border-slate-900 shadow-[0_20px_50px_rgba(0,102,255,0.12)] overflow-hidden aspect-[16/10] flex items-center justify-center">
                             {project.coverImage ? (
                               <>
-                                <img
+                                <SolutionCardImage
                                   src={project.coverImage}
                                   alt={project.name}
+                                  priority={index === 0}
                                   className="w-full h-full object-cover object-top"
-                                  loading="lazy"
                                 />
                                 <WatermarkOverlay />
                               </>

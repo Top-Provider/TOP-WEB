@@ -95,9 +95,38 @@ export default function SeoPage() {
                     : <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">ค่าเริ่มต้น</span>}
                 </td>
                 <td className="px-3 py-2 text-right whitespace-nowrap">
-                  <a href={page.path} target="_blank" rel="noreferrer" className="mr-2 inline-flex text-slate-400 hover:text-slate-600" aria-label="เปิดหน้า"><ExternalLink className="w-4 h-4" /></a>
-                  <Button size="sm" variant="outline" onClick={() => open(page)}><Pencil className="w-3.5 h-3.5" />แก้ไข</Button>
-                  {page.custom && <Button size="sm" variant="ghost" className="ml-1 text-rose-600 hover:text-rose-700" onClick={() => setDeleting(page)} aria-label="ลบ"><Trash2 className="w-3.5 h-3.5" /></Button>}
+                  <div className="flex items-center justify-end gap-1.5">
+                    <a
+                      href={page.path}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="เปิดหน้า"
+                      aria-label={`เปิดหน้า ${page.label}`}
+                      className="p-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200/70 rounded-lg transition-colors inline-flex items-center justify-center"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => open(page)}
+                      title="แก้ไข"
+                      aria-label={`แก้ไข ${page.label}`}
+                      className="p-1.5 bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200/70 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    {page.custom && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleting(page)}
+                        title="ลบ"
+                        aria-label={`ลบ ${page.label}`}
+                        className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/70 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

@@ -358,9 +358,11 @@ export default function AdminLayout({
                     {userRole}
                   </span>
                 </span>
-                <span className="text-[10px] text-slate-400 block">
-                  {displayUsername.includes("@") ? displayUsername : `${displayUsername}@topprovider.co.th`}
-                </span>
+                {!displayUsername.includes("@") && (
+                  <span className="text-[10px] text-slate-400 block">
+                    {displayUsername}@topprovider.co.th
+                  </span>
+                )}
               </div>
             </div>
           </div>
