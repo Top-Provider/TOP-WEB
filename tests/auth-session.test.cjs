@@ -144,3 +144,22 @@ test('development diagnostics reveal no schema and production diagnostics are ab
     assert.equal((await GET(new NextRequest(`${origin}/api/test-db`))).status, 401);
   } finally { if (previous === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previous; }
 });
+const codeOnly = (extra) => new NextRequest(`${origin}/api/auth/login`, { method: 'POST', headers: { origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'admin', ...extra }) });
+test('code-only login: a valid authenticator code signs in without a password', async () => {
+  const state = { hash: await hashPassword('correct-test-password') };
+  globalThis.topDbPool = { query: mockDb(state, { totp: true }) };
+  const response = await login.POST(codeOnly({ code: generateSync({ secret: SECRET }) }));
+  assert.equal(response.status, 200); assert.ok(state.session);
+});
+test('code-only login: missing/wrong/replayed code, recovery code, or an account without 2FA all fail identically', async () => {
+  const state = { hash: await hashPassword('correct-test-password') };
+  globalThis.topDbPool = { query: mockDb(state, { totp: true }) };
+  const good = generateSync({ secret: SECRET });
+  const bodies = [{}, { code: '000000' }, { recoveryCode: 'ABCDE-FGHJK' }, { code: good, recoveryCode: 'ABCDE-FGHJK' }];
+  for (const body of bodies) { const r = await login.POST(codeOnly(body)); assert.equal(r.status, 401); assert.equal((await r.json()).error, 'ชื่อผู้ใช้ รหัสผ่าน หรือ Authenticator code ไม่ถูกต้อง'); }
+  globalThis.topDbPool = { query: mockDb(state, { totp: false }) };
+  assert.equal((await login.POST(codeOnly({ code: good }))).status, 401);
+  globalThis.topDbPool = { query: mockDb({ hash: state.hash }, { totp: true, stepFresh: false }) };
+  assert.equal((await login.POST(codeOnly({ code: good }))).status, 401);
+  assert.equal(state.session, undefined);
+});

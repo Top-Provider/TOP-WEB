@@ -21,12 +21,28 @@ async function recordAttempt(key: string): Promise<number> {
   return Number(result.rows[0].attempts);
 }
 
+/** Sign in with the 6-digit authenticator code alone. Only for active, enrolled accounts; recovery codes are not accepted. */
+async function codeOnlyLogin(req: NextRequest, account: Record<string, unknown> | undefined, username: string, code: string | undefined, recoveryCode: string | undefined) {
+  if (!code || recoveryCode || !account?.is_active || !isBackofficeRole(String(account.role)) || !(await hasTotp(Number(account.id)))) {
+    await audit(req, { action: "login.failed", target: username, detail: { method: "totp-only" } });
+    throw new HttpError(401, LOGIN_FAILED);
+  }
+  const full = await loadAccount(Number(account.id));
+  try { await throttleSecondFactor(full.username); }
+  catch (error) { await audit(req, { actor: full, action: "mfa.locked" }); throw error; }
+  if (!(await verifyAccountTotp(full.id, code))) { await audit(req, { actor: full, action: "mfa.failed", detail: { method: "totp-only" } }); throw new HttpError(401, LOGIN_FAILED); }
+  await audit(req, { actor: full, action: "login.success", detail: { method: "totp-only" } });
+  await clearSecondFactorThrottle(full.username);
+  return startSession(full, {});
+}
+
 export async function POST(req: NextRequest) {
   try {
     checkOrigin(req);
     const { username, password, code, recoveryCode } = z.object({
-      username: z.string().trim().min(1).max(254).transform(v => v.toLowerCase()), password: z.string().min(1).max(256),
-      // Optional second factor, sent together with the password so a wrong password and a wrong code look identical.
+      username: z.string().trim().min(1).max(254).transform(v => v.toLowerCase()), password: z.string().min(1).max(256).optional(),
+      // Second factor, sent together with the password so a wrong password and a wrong code look identical.
+      // With no password, a valid authenticator code alone signs in (an explicit product choice; see docs).
       code: z.string().trim().regex(/^\d{6}$/).optional(), recoveryCode: z.string().min(8).max(32).optional(),
     }).strict().parse(await req.json());
     // Atomic, shared across processes; do not trust client-supplied forwarding headers.
@@ -41,6 +57,7 @@ export async function POST(req: NextRequest) {
     if (ipKey && (await recordAttempt(ipKey)) > 30) throw new HttpError(429, "เข้าสู่ระบบไม่สำเร็จหลายครั้ง กรุณาลองใหม่ใน 15 นาที");
     const result = await query("SELECT id, password_hash, role, is_active FROM admin_accounts WHERE username = $1", [username]);
     const account = result.rows[0];
+    if (password === undefined) return await codeOnlyLogin(req, account, username, code, recoveryCode);
     const dummyHash = `scrypt:${"0".repeat(32)}:${"0".repeat(128)}`;
     const valid = await verifyPassword(password, account?.password_hash || dummyHash);
     if (!valid || !account?.is_active || !isBackofficeRole(String(account.role))) {
