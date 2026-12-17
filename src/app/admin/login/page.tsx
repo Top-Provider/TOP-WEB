@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Lock, User, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, ShieldCheck, Smartphone } from "lucide-react";
+import { Lock, User, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -27,11 +27,12 @@ export default function AdminLoginPage() {
       })
       .catch(() => {});
   }, [router]);
-  const [step, setStep] = useState<"password" | "mfa" | "recovery" | "enroll" | "enroll-open" | "enroll-scan" | "codes">("password");
+  const [step, setStep] = useState<"password" | "enroll" | "enroll-open" | "enroll-scan" | "codes">("password");
   const [mfaToken, setMfaToken] = useState("");
   const [code, setCode] = useState("");
   const [setupCode, setSetupCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
+  const [useRecovery, setUseRecovery] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [openEnroll, setOpenEnroll] = useState(false);
@@ -53,17 +54,14 @@ export default function AdminLoginPage() {
   };
   const submit = (task: () => Promise<void>) => (e: React.FormEvent) => { e.preventDefault(); return run(task); };
   const handleLogin = submit(async () => {
-    const data = await post("/api/auth/login", { username: username.trim(), password });
-    setPassword(""); setMfaToken(data.mfaToken); setOpenEnroll(!!data.openEnrollment);
-    setStep(data.step !== "enroll" ? "mfa" : data.openEnrollment ? "enroll-open" : "enroll");
-  });
-  const handleCode = submit(async () => {
-    const data = await post("/api/auth/mfa/verify", { mfaToken, code: code.trim() });
-    goHome(data.user?.role);
-  });
-  const handleRecovery = submit(async () => {
-    const data = await post("/api/auth/mfa/verify", { mfaToken, recoveryCode });
-    goHome(data.user?.role);
+    const data = await post("/api/auth/login", {
+      username: username.trim(), password,
+      ...(useRecovery ? (recoveryCode.trim() ? { recoveryCode: recoveryCode.trim() } : {}) : code.trim() ? { code: code.trim() } : {}),
+    });
+    if (data.user) { goHome(data.user.role); return; }
+    // No second factor on this account yet: continue with first-time setup.
+    setPassword(""); setCode(""); setRecoveryCode(""); setMfaToken(data.mfaToken); setOpenEnroll(!!data.openEnrollment);
+    setStep(data.openEnrollment ? "enroll-open" : "enroll");
   });
   const handleSetupCode = submit(async () => {
     const data = await post("/api/auth/mfa/enroll/options", { mfaToken, setupCode });
@@ -80,7 +78,7 @@ export default function AdminLoginPage() {
     setNewPassword(""); setConfirmPassword("");
     setNewCodes(data.recoveryCodes); setCode(""); setStep("codes");
   });
-  const backToPassword = () => { setStep("password"); setErrorMessage(null); setMfaToken(""); setSetupCode(""); setRecoveryCode(""); setCode(""); setEnroll(null); setNewPassword(""); setConfirmPassword(""); setOpenEnroll(false); };
+  const backToPassword = () => { setStep("password"); setErrorMessage(null); setMfaToken(""); setSetupCode(""); setRecoveryCode(""); setUseRecovery(false); setCode(""); setEnroll(null); setNewPassword(""); setConfirmPassword(""); setOpenEnroll(false); };
   const codeInput = (
     <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
       pattern="\d{6}" maxLength={6} autoFocus required placeholder="000000" className="h-12 text-center text-xl tracking-[0.4em] font-mono" />
@@ -173,6 +171,24 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                {useRecovery ? "รหัสกู้คืน (ใช้ได้ครั้งเดียว)" : "Authenticator code (เลข 6 หลักจากแอป)"}
+              </label>
+              {useRecovery ? (
+                <Input value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} placeholder="XXXXX-XXXXX" autoComplete="off" className="h-11 font-mono" />
+              ) : (
+                <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
+                  maxLength={6} placeholder="000000" className="h-11 text-center text-lg tracking-[0.4em] font-mono" />
+              )}
+              <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                <span>บัญชีใหม่ที่ยังไม่ตั้ง 2FA เว้นว่างได้</span>
+                <button type="button" className="text-blue-600 hover:underline" onClick={() => { setUseRecovery(!useRecovery); setCode(""); setRecoveryCode(""); }}>
+                  {useRecovery ? "← ใช้รหัสจากแอป" : "ไม่มีมือถือ? ใช้รหัสกู้คืน"}
+                </button>
+              </div>
+            </div>
+
             <Button
               type="submit"
               size="lg"
@@ -192,28 +208,6 @@ export default function AdminLoginPage() {
               )}
             </Button>
           </form>
-          )}
-
-          {step === "mfa" && (
-            <form onSubmit={handleCode} className="space-y-4 text-center">
-              <Smartphone className="w-10 h-10 text-blue-600 mx-auto" />
-              <p className="text-sm text-slate-700">กรอก Authenticator code (เลข 6 หลักจากแอปในมือถือของคุณ)</p>
-              {codeInput}
-              <Button type="submit" size="lg" disabled={loading || code.length !== 6} className="w-full text-xs sm:text-sm">
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยัน"}
-              </Button>
-              <button type="button" className="text-xs text-slate-500 hover:underline" onClick={() => { setStep("recovery"); setErrorMessage(null); }}>ไม่มีมือถือ? ใช้รหัสกู้คืนแทน</button>
-              <div><button type="button" className="text-xs text-blue-600 hover:underline" onClick={backToPassword}>← กลับ</button></div>
-            </form>
-          )}
-
-          {step === "recovery" && (
-            <form onSubmit={handleRecovery} className="space-y-4">
-              <label className="block text-xs font-semibold text-slate-700">รหัสกู้คืน (ใช้ได้ครั้งเดียว)</label>
-              <Input value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} placeholder="XXXXX-XXXXX" autoComplete="off" required className="h-11 font-mono" />
-              <Button type="submit" size="lg" disabled={loading} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยัน"}</Button>
-              <button type="button" className="text-xs text-blue-600 hover:underline" onClick={() => { setStep("mfa"); setErrorMessage(null); }}>← ใช้รหัสจากแอป</button>
-            </form>
           )}
 
           {step === "enroll" && (

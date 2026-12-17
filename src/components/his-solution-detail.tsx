@@ -1,12 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
+  ChevronLeft,
+  ChevronRight,
   Cpu,
   Headphones,
   Layers,
+  Pause,
   PhoneCall,
+  Play,
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
@@ -48,7 +52,75 @@ const HIS_WHY_CHOOSE = [
   },
 ];
 
+const HIS_MODULE_SLIDES = [
+  {
+    src: "/images/software-solution/His/modules/module-01-opd-pharmacy.jpg",
+    title: "ระบบงานห้องยาผู้ป่วยนอก",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-02-medical-records.jpg",
+    title: "ระบบงานเวชระเบียน",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-03-opd.jpg",
+    title: "ระบบงานผู้ป่วยนอก",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-04-doctor-room.jpg",
+    title: "ระบบงานห้องตรวจแพทย์",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-05-lab.jpg",
+    title: "ระบบงานห้องปฏิบัติการ",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-06-xray.jpg",
+    title: "ระบบงานห้องเอ็กซเรย์",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-07-opd-finance.jpg",
+    title: "ระบบการเงินผู้ป่วยนอก",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-08-ipd-finance.jpg",
+    title: "ระบบการเงินผู้ป่วยใน",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-09-community.jpg",
+    title: "ระบบงานเวชกรรมสังคม และการดูแลในชุมชน",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-10-ipd-pharmacy.jpg",
+    title: "ระบบงานห้องยาผู้ป่วยใน",
+  },
+  {
+    src: "/images/software-solution/His/modules/module-11-inventory.jpg",
+    title: "ระบบคลังยาและเวชภัณฑ์",
+  },
+];
+
 export function HisSolutionDetail() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isAutoPlaying || isHovered) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HIS_MODULE_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [isAutoPlaying, isHovered]);
+
+  const goPrev = () => {
+    setActiveSlide((prev) => (prev === 0 ? HIS_MODULE_SLIDES.length - 1 : prev - 1));
+  };
+
+  const goNext = () => {
+    setActiveSlide((prev) => (prev + 1) % HIS_MODULE_SLIDES.length);
+  };
+
   const openContactModal = () => {
     window.dispatchEvent(new Event("top:open-contact-modal"));
   };
@@ -171,6 +243,139 @@ export function HisSolutionDetail() {
               className="block h-auto w-full rounded-2xl"
             />
             <WatermarkOverlay />
+          </section>
+
+          {/* Interactive Module Infographic Carousel */}
+          <section
+            aria-label="สไลด์ภาพรวมระบบงานย่อยของ Panacea Plus HIS"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            className="rounded-3xl border border-slate-200/90 bg-slate-50/70 p-4 sm:p-6 space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="shrink-0 rounded-full bg-[#0066FF] px-3 py-1 font-mono text-[11px] font-bold text-white">
+                  {String(activeSlide + 1).padStart(2, "0")} / {String(HIS_MODULE_SLIDES.length).padStart(2, "0")}
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                  {HIS_MODULE_SLIDES[activeSlide].title}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsAutoPlaying((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-[#0066FF] transition-colors cursor-pointer"
+                >
+                  {isAutoPlaying ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5" />
+                      <span>หยุดอัตโนมัติ</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5" />
+                      <span>เล่นอัตโนมัติ</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="ภาพก่อนหน้า"
+                  className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-[#0066FF] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="ภาพถัดไป"
+                  className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-[#0066FF] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Slide Viewport */}
+            <div
+              className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+              onTouchStart={(e) => {
+                touchStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (touchStartX.current === null) return;
+                const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+                const diff = touchStartX.current - endX;
+                touchStartX.current = null;
+                if (Math.abs(diff) > 40) {
+                  if (diff > 0) goNext();
+                  else goPrev();
+                }
+              }}
+            >
+              <div
+                className="flex transition-transform duration-500 ease-out"
+                style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+              >
+                {HIS_MODULE_SLIDES.map((slide) => (
+                  <div key={slide.src} className="w-full shrink-0 relative flex items-center justify-center bg-white p-2 sm:p-4">
+                    <div className="relative w-full max-w-3xl mx-auto">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={slide.src}
+                        alt={slide.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="block h-auto w-full rounded-xl"
+                      />
+                      <WatermarkOverlay />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Overlay Left/Right Controls */}
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="เลื่อนซ้าย"
+                className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 border border-slate-200 shadow-md items-center justify-center text-slate-700 hover:text-[#0066FF] hover:border-blue-300 transition-all cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="เลื่อนขวา"
+                className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 border border-slate-200 shadow-md items-center justify-center text-slate-700 hover:text-[#0066FF] hover:border-blue-300 transition-all cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Module Selector Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+              {HIS_MODULE_SLIDES.map((slide, idx) => {
+                const isActive = idx === activeSlide;
+                return (
+                  <button
+                    key={slide.src}
+                    type="button"
+                    onClick={() => setActiveSlide(idx)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all cursor-pointer border ${
+                      isActive
+                        ? "bg-[#0066FF] text-white border-[#0066FF] shadow-xs"
+                        : "bg-white text-slate-600 border-slate-200 hover:border-blue-200 hover:text-[#0066FF]"
+                    }`}
+                  >
+                    {idx + 1}. {slide.title}
+                  </button>
+                );
+              })}
+            </div>
           </section>
 
           {/* Section 2: Front & Back Project (HIS) Standard Module (30 Modules) */}
