@@ -38,6 +38,7 @@ async function main() {
       await pool.query(mfaSql);
       const auditSql = await fs.readFile(path.join(__dirname, '../supabase/migrations/20261219_admin_audit_log.sql'), 'utf8');
       await pool.query(auditSql);
+      await pool.query(await fs.readFile(path.join(__dirname, '../supabase/migrations/20261220_seo_pages.sql'), 'utf8'));
       console.log('Admin authentication tables are ready.'); return;
     }
     if (process.argv.includes('--deactivate')) {

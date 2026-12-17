@@ -1,4 +1,6 @@
 
+import type { Metadata } from "next";
+import { seoMetadata } from "@/lib/seo";
 import { pgSelect } from "@/lib/db";
 import { listPublicHospitalVideos, listPublicSoftware, listPublicSolutionTopics } from "@/lib/public-catalog";
 import type { HospitalVideoSlide } from "@/lib/hospital-videos";
@@ -13,6 +15,10 @@ import { AboutSection } from "@/components/about-section";
 import { Footer } from "@/components/footer";
 
 export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return seoMetadata("/");
+}
 
 export default async function Home() {
   let initialCategories: { id: number; category_id: string; name: string }[] = [];

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
+import { seoMetadata } from "@/lib/seo";
 import { listPublicProducts, mapProductRow } from "@/lib/public-catalog";
 import { isDbConnectionError } from "@/lib/api-error";
 import { Navbar } from "@/components/navbar";
@@ -9,12 +10,9 @@ import type { ProductItemResponse } from "@/app/api/products/route";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/products" },
-  title: "ศูนย์รวมเครื่องพิมพ์ & วัสดุสิ้นเปลือง (Printers & Supplies) | TOP PROVIDER SYSTEM GROUP",
-  description:
-    "ศูนย์รวมเครื่องพิมพ์คุณภาพสูง หมึกพิมพ์ ริบบอนบาร์โค้ด และวัสดุสิ้นเปลืองทางการแพทย์สำหรับโรงพยาบาลและองค์กร พร้อมสเปกและเอกสาร Datasheet / TOR",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return seoMetadata("/products");
+}
 
 export default async function ProductsPage() {
   let initialProducts: ProductItemResponse[] = [];
