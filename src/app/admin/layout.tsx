@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Inter, Noto_Sans_Thai } from "next/font/google";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -10,22 +9,8 @@ import { ToastContainer, toast } from "@/components/ui/toast";
 
 import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut, Menu, X, ChevronLeft, ChevronRight, Loader2, Users, Calendar, Building2, Handshake, Briefcase, ShieldCheck, UserCog, BookOpen, ScrollText } from "lucide-react";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const notoSansThai = Noto_Sans_Thai({
-  subsets: ["thai"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const adminFontStyle = {
-  ["--font-sans" as string]: `${inter.style.fontFamily}, ${notoSansThai.style.fontFamily}, sans-serif`,
-  fontFamily: `${inter.style.fontFamily}, ${notoSansThai.style.fontFamily}, sans-serif`,
-};
+// Fonts (Inter + Noto Sans Thai) come from the root layout. Calling next/font in this client component gave the server and
+// client different class hashes (hydration mismatch).
 
 const HR_ALLOWED_PATHS = ["/admin/jobs", "/admin/users", "/admin/activities", "/admin/security", "/admin/help"] as const;
 
@@ -127,7 +112,7 @@ export default function AdminLayout({
   }, [isAuthenticated, isSecurityPage]);
   // ถ้าเป็นหน้า login ให้แสดง children ธรรมดา โดยไม่มี Sidebar
   if (pathname === "/admin/login") {
-    return <div className={`${inter.className} ${notoSansThai.className}`} style={adminFontStyle}>{children}</div>;
+    return <div>{children}</div>;
   }
 
   // กำลังตรวจสอบ Auth: แสดง Loading หน้าจอแอดมิน
@@ -171,7 +156,7 @@ export default function AdminLayout({
   };
 
   return (
-    <div className={`min-h-screen bg-slate-100 flex ${inter.className} ${notoSansThai.className}`} style={adminFontStyle}>
+    <div className="min-h-screen bg-slate-100 flex">
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
