@@ -55,7 +55,7 @@ export default function AdminLoginPage() {
   const handleLogin = submit(async () => {
     const data = await post("/api/auth/login", {
       username: username.trim(), ...(codeOnly ? {} : { password }),
-      ...(codeOnly ? { code: code.trim() } : useRecovery ? (recoveryCode.trim() ? { recoveryCode: recoveryCode.trim() } : {}) : code.trim() ? { code: code.trim() } : {}),
+      ...(codeOnly ? { code: code.trim() } : {}),
     });
     if (data.user) { goHome(data.user.role); return; }
     // No second factor on this account yet: continue with first-time setup.
@@ -169,6 +169,7 @@ export default function AdminLoginPage() {
             </div>
             )}
 
+            {codeOnly && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 {useRecovery && !codeOnly ? "รหัสกู้คืน (ใช้ได้ครั้งเดียว)" : "Authenticator code (เลข 6 หลักจากแอป)"}
@@ -188,9 +189,10 @@ export default function AdminLoginPage() {
                 )}
               </div>
             </div>
+            )}
 
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-              {([[false, "รหัสผ่าน + เลข 6 หลัก"], [true, "เลข 6 หลักอย่างเดียว"]] as const).map(([mode, label]) => (
+              {([[false, "รหัสผ่าน"], [true, "เลข 6 หลัก"]] as const).map(([mode, label]) => (
                 <button key={label} type="button" onClick={() => { setCodeOnly(mode); setUseRecovery(false); setCode(""); setRecoveryCode(""); setErrorMessage(null); }}
                   className={`rounded-lg px-2 py-2 transition ${codeOnly === mode ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>{label}</button>
               ))}

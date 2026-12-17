@@ -37,17 +37,29 @@ test('password alone never creates a session: accounts without 2FA must enroll f
   assert.equal(state.session, undefined); assert.equal(state.challenge[2], 'enroll');
 });
 const loginWith = (extra) => new NextRequest(`${origin}/api/auth/login`, { method: 'POST', headers: { origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'admin', password: 'correct-test-password', ...extra }) });
-test('enrolled accounts: password without a code is rejected with the same message as a wrong code', async () => {
+test('password-only login signs in an enrolled account; REQUIRE_CODE_WITH_PASSWORD=1 makes the code mandatory again', async () => {
   const state = { hash: await hashPassword('correct-test-password') };
   globalThis.topDbPool = { query: mockDb(state, { totp: true }) };
-  const missing = await login.POST(loginWith({}));
-  const wrong = await login.POST(loginWith({ code: '000000' }));
-  const wrongPassword = await login.POST(loginWith({ password: 'wrong-password-999', code: generateSync({ secret: SECRET }) }));
-  assert.equal(missing.status, 401); assert.equal(wrong.status, 401);
-  assert.equal(missing.headers.get('set-cookie'), null); assert.equal(state.session, undefined);
-  const messages = [(await missing.json()).error, (await wrong.json()).error];
-  assert.equal(messages[0], messages[1]);
-  assert.equal(wrongPassword.status, 401); assert.equal((await wrongPassword.json()).error, messages[0]);
+  const open = await login.POST(loginWith({}));
+  assert.equal(open.status, 200); assert.ok(state.session);
+  process.env.REQUIRE_CODE_WITH_PASSWORD = '1';
+  try {
+    const strict = { hash: state.hash };
+    globalThis.topDbPool = { query: mockDb(strict, { totp: true }) };
+    const missing = await login.POST(loginWith({}));
+    const wrong = await login.POST(loginWith({ code: '000000' }));
+    const wrongPassword = await login.POST(loginWith({ password: 'wrong-password-999', code: generateSync({ secret: SECRET }) }));
+    assert.equal(missing.status, 401); assert.equal(wrong.status, 401); assert.equal(wrongPassword.status, 401); assert.equal(strict.session, undefined);
+    const message = (await missing.json()).error;
+    assert.equal((await wrong.json()).error, message); assert.equal((await wrongPassword.json()).error, message);
+  } finally { delete process.env.REQUIRE_CODE_WITH_PASSWORD; }
+});
+test('a wrong password never signs in, and a wrong code is still rejected when a code is supplied', async () => {
+  const state = { hash: await hashPassword('correct-test-password') };
+  globalThis.topDbPool = { query: mockDb(state, { totp: true }) };
+  assert.equal((await login.POST(loginWith({ password: 'wrong-password-999' }))).status, 401);
+  assert.equal((await login.POST(loginWith({ code: '000000' }))).status, 401);
+  assert.equal(state.session, undefined);
 });
 test('single-form login: password plus a valid authenticator code starts the session', async () => {
   const state = { hash: await hashPassword('correct-test-password') };
