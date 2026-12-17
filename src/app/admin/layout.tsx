@@ -12,13 +12,13 @@ import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut,
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const notoSansThai = Noto_Sans_Thai({
   subsets: ["thai"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -85,36 +85,46 @@ export default function AdminLayout({
     });
   };
 
+  const isLoginPage = pathname === "/admin/login";
+  const isSecurityPage = pathname === "/admin/security";
+
+  // ตรวจเซสชันครั้งเดียวตอนเข้าโซน admin (และเมื่อออกจาก/เข้าหน้า login)
+  // ไม่ตรวจซ้ำทุกครั้งที่เปลี่ยนเมนู — ถ้าเซสชันหมดอายุ API จะตอบ 401 อยู่แล้ว
   React.useEffect(() => {
-    if (pathname === "/admin/login") { setCheckingAuth(false); return; }
+    if (isLoginPage) { setIsAuthenticated(false); setCheckingAuth(false); return; }
     let active = true;
     setCheckingAuth(true);
     fetch("/api/auth/session", { cache: "no-store" })
       .then(async res => { if (!res.ok) throw new Error("Unauthorized"); return res.json(); })
       .then(data => {
         if (!active) return;
-        const role: "admin" | "hr" = data.user?.role === "hr" ? "hr" : "admin";
         setIsAuthenticated(true);
         setDisplayUsername(data.user.username);
-        setUserRole(role);
-        if (!isPathAllowedForRole(pathname, role)) {
-          router.replace("/admin/jobs");
-        }
+        setUserRole(data.user?.role === "hr" ? "hr" : "admin");
       })
       .catch(() => { if (active) { setIsAuthenticated(false); router.replace("/admin/login"); } })
       .finally(() => { if (active) setCheckingAuth(false); });
     return () => { active = false; };
-  }, [pathname, router]);
-  // เตือนเมื่อรหัสกู้คืน 2FA ใกล้หมด (ไม่ต้องแสดงในหน้า security เอง)
+  }, [isLoginPage, router]);
+
+  // สิทธิ์ตามบทบาท: ตรวจทุกครั้งที่เปลี่ยนหน้า แต่ทำในเครื่อง ไม่ยิง API
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (isAuthenticated && !isPathAllowedForRole(pathname, userRole)) {
+      router.replace("/admin/jobs");
+    }
+  }, [isAuthenticated, pathname, userRole, router]);
+
+  // เตือนเมื่อรหัสกู้คืน 2FA ใกล้หมด (ไม่ต้องแสดงในหน้า security เอง)
+  // โหลดใหม่เมื่อออกจากหน้า security เพราะผู้ใช้อาจเพิ่งสร้างชุดรหัสใหม่
+  useEffect(() => {
+    if (!isAuthenticated || isSecurityPage) return;
     let active = true;
     fetch("/api/auth/totp", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => { if (active && data) setRecoveryLeft(Number(data.recoveryCodesLeft)); })
       .catch(() => {});
     return () => { active = false; };
-  }, [isAuthenticated, pathname]);
+  }, [isAuthenticated, isSecurityPage]);
   // ถ้าเป็นหน้า login ให้แสดง children ธรรมดา โดยไม่มี Sidebar
   if (pathname === "/admin/login") {
     return <div className={`${inter.className} ${notoSansThai.className}`} style={adminFontStyle}>{children}</div>;

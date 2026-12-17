@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Lock, User, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, ShieldCheck, Smartphone } from "lucide-react";
+import { Lock, User, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -27,11 +27,13 @@ export default function AdminLoginPage() {
       })
       .catch(() => {});
   }, [router]);
-  const [step, setStep] = useState<"password" | "mfa" | "recovery" | "enroll" | "enroll-open" | "enroll-scan" | "codes">("password");
+  const [step, setStep] = useState<"password" | "enroll" | "enroll-open" | "enroll-scan" | "codes">("password");
   const [mfaToken, setMfaToken] = useState("");
   const [code, setCode] = useState("");
   const [setupCode, setSetupCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [codeOnly, setCodeOnly] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [openEnroll, setOpenEnroll] = useState(false);
@@ -53,17 +55,14 @@ export default function AdminLoginPage() {
   };
   const submit = (task: () => Promise<void>) => (e: React.FormEvent) => { e.preventDefault(); return run(task); };
   const handleLogin = submit(async () => {
-    const data = await post("/api/auth/login", { username: username.trim(), password });
-    setPassword(""); setMfaToken(data.mfaToken); setOpenEnroll(!!data.openEnrollment);
-    setStep(data.step !== "enroll" ? "mfa" : data.openEnrollment ? "enroll-open" : "enroll");
-  });
-  const handleCode = submit(async () => {
-    const data = await post("/api/auth/mfa/verify", { mfaToken, code: code.trim() });
-    goHome(data.user?.role);
-  });
-  const handleRecovery = submit(async () => {
-    const data = await post("/api/auth/mfa/verify", { mfaToken, recoveryCode });
-    goHome(data.user?.role);
+    const data = await post("/api/auth/login", {
+      username: username.trim(), ...(codeOnly ? {} : { password }),
+      ...(codeOnly ? { code: code.trim() } : useRecovery ? (recoveryCode.trim() ? { recoveryCode: recoveryCode.trim() } : {}) : code.trim() ? { code: code.trim() } : {}),
+    });
+    if (data.user) { goHome(data.user.role); return; }
+    // No second factor on this account yet: continue with first-time setup.
+    setPassword(""); setCode(""); setRecoveryCode(""); setMfaToken(data.mfaToken); setOpenEnroll(!!data.openEnrollment);
+    setStep(data.openEnrollment ? "enroll-open" : "enroll");
   });
   const handleSetupCode = submit(async () => {
     const data = await post("/api/auth/mfa/enroll/options", { mfaToken, setupCode });
@@ -80,7 +79,7 @@ export default function AdminLoginPage() {
     setNewPassword(""); setConfirmPassword("");
     setNewCodes(data.recoveryCodes); setCode(""); setStep("codes");
   });
-  const backToPassword = () => { setStep("password"); setErrorMessage(null); setMfaToken(""); setSetupCode(""); setRecoveryCode(""); setCode(""); setEnroll(null); setNewPassword(""); setConfirmPassword(""); setOpenEnroll(false); };
+  const backToPassword = () => { setStep("password"); setErrorMessage(null); setMfaToken(""); setSetupCode(""); setRecoveryCode(""); setUseRecovery(false); setCodeOnly(false); setCode(""); setEnroll(null); setNewPassword(""); setConfirmPassword(""); setOpenEnroll(false); };
   const codeInput = (
     <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
       pattern="\d{6}" maxLength={6} autoFocus required placeholder="000000" className="h-12 text-center text-xl tracking-[0.4em] font-mono" />
@@ -145,6 +144,7 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
+            {!codeOnly && (
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
@@ -155,7 +155,7 @@ export default function AdminLoginPage() {
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 z-10" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  required
+                  required={!codeOnly}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -171,6 +171,34 @@ export default function AdminLoginPage() {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </Button>
               </div>
+            </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                {useRecovery && !codeOnly ? "รหัสกู้คืน (ใช้ได้ครั้งเดียว)" : "Authenticator code (เลข 6 หลักจากแอป)"}
+              </label>
+              {useRecovery && !codeOnly ? (
+                <Input value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} placeholder="XXXXX-XXXXX" autoComplete="off" className="h-11 font-mono" />
+              ) : (
+                <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
+                  maxLength={6} placeholder="000000" required={codeOnly} className="h-11 text-center text-lg tracking-[0.4em] font-mono" />
+              )}
+              <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                <span>{codeOnly ? "ใช้ได้เฉพาะบัญชีที่ตั้ง 2FA แล้ว" : "บัญชีใหม่ที่ยังไม่ตั้ง 2FA เว้นว่างได้"}</span>
+                {!codeOnly && (
+                  <button type="button" className="text-blue-600 hover:underline" onClick={() => { setUseRecovery(!useRecovery); setCode(""); setRecoveryCode(""); }}>
+                    {useRecovery ? "← ใช้รหัสจากแอป" : "ไม่มีมือถือ? ใช้รหัสกู้คืน"}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+              {([[false, "รหัสผ่าน + เลข 6 หลัก"], [true, "เลข 6 หลักอย่างเดียว"]] as const).map(([mode, label]) => (
+                <button key={label} type="button" onClick={() => { setCodeOnly(mode); setUseRecovery(false); setCode(""); setRecoveryCode(""); setErrorMessage(null); }}
+                  className={`rounded-lg px-2 py-2 transition ${codeOnly === mode ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>{label}</button>
+              ))}
             </div>
 
             <Button
@@ -192,28 +220,6 @@ export default function AdminLoginPage() {
               )}
             </Button>
           </form>
-          )}
-
-          {step === "mfa" && (
-            <form onSubmit={handleCode} className="space-y-4 text-center">
-              <Smartphone className="w-10 h-10 text-blue-600 mx-auto" />
-              <p className="text-sm text-slate-700">กรอก Authenticator code (เลข 6 หลักจากแอปในมือถือของคุณ)</p>
-              {codeInput}
-              <Button type="submit" size="lg" disabled={loading || code.length !== 6} className="w-full text-xs sm:text-sm">
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยัน"}
-              </Button>
-              <button type="button" className="text-xs text-slate-500 hover:underline" onClick={() => { setStep("recovery"); setErrorMessage(null); }}>ไม่มีมือถือ? ใช้รหัสกู้คืนแทน</button>
-              <div><button type="button" className="text-xs text-blue-600 hover:underline" onClick={backToPassword}>← กลับ</button></div>
-            </form>
-          )}
-
-          {step === "recovery" && (
-            <form onSubmit={handleRecovery} className="space-y-4">
-              <label className="block text-xs font-semibold text-slate-700">รหัสกู้คืน (ใช้ได้ครั้งเดียว)</label>
-              <Input value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} placeholder="XXXXX-XXXXX" autoComplete="off" required className="h-11 font-mono" />
-              <Button type="submit" size="lg" disabled={loading} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยัน"}</Button>
-              <button type="button" className="text-xs text-blue-600 hover:underline" onClick={() => { setStep("mfa"); setErrorMessage(null); }}>← ใช้รหัสจากแอป</button>
-            </form>
           )}
 
           {step === "enroll" && (
@@ -244,6 +250,27 @@ export default function AdminLoginPage() {
               <p className="text-sm text-slate-700">2) กรอก Authenticator code (เลข 6 หลักที่แอปแสดง) เพื่อยืนยัน</p>
               {codeInput}
               <Button type="submit" size="lg" disabled={loading || code.length !== 6} className="w-full text-xs sm:text-sm">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยันและเปิดใช้ 2FA"}</Button>
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrorMessage(null);
+                    setCode("");
+                    setEnroll(null);
+                    setStep(openEnroll ? "enroll-open" : "enroll");
+                  }}
+                  className="text-xs text-blue-600 hover:underline cursor-pointer"
+                >
+                  ← ย้อนกลับ
+                </button>
+                <button
+                  type="button"
+                  onClick={backToPassword}
+                  className="text-xs text-slate-500 hover:text-slate-700 hover:underline cursor-pointer"
+                >
+                  กลับหน้าเข้าสู่ระบบ
+                </button>
+              </div>
             </form>
           )}
 
