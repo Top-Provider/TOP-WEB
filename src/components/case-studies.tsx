@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, CheckCircle2, Play, Pause, Package, Loader2, Image as ImageIcon } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Play, Pause, Package, Image as ImageIcon } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import type { Project } from '../types';
 import { ProjectModal } from './project-modal';
@@ -575,6 +575,7 @@ function resolveLocalSoftwareImage(name: string): string | null {
   if (lower.includes('cms')) return '/images/software-solution/CMS/cms-1.png';
   if (lower.includes('e-learning') || lower.includes('elearning')) return '/images/software-solution/E-learning/E-learning-1.png';
   if (lower.includes('appointment') || lower.includes('queue')) return '/images/software-solution/Queue/queue-1.png';
+  if (lower.includes('health scheduling') || lower.includes('scheduling')) return '/images/software-solution/Health scheduling/Health scheduling-1.png';
   return null;
 }
 
@@ -842,7 +843,6 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
   onSelectProject,
   initialCategories,
   initialSoftwareRecords,
-  initialProducts,
   initialSolutionTopics,
 }) => {
   const headerRef = useRef<HTMLDivElement>(null);
@@ -1102,7 +1102,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
               className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0F172A] leading-[1.2]"
             />
           </motion.div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-2 font-normal">
+          <p className="text-xs sm:text-sm text-slate-600 mt-2 font-normal">
             เลือกดูภาพรวมโซลูชันและผลิตภัณฑ์ตามหมวดหมู่การใช้งานที่ครอบคลุมทุกระบบโรงพยาบาลและองค์กร
           </p>
         </div>
@@ -1129,7 +1129,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
         </div>
 
         {/* Dynamic Cards Stage or Loading / Empty State */}
-        {dbLoading ? (
+        {activeTab === 'software' && dbLoading ? (
           <div className="min-h-[500px] sm:min-h-[660px] md:min-h-[760px] rounded-[32px] sm:rounded-[36px] bg-white border border-slate-200/90 shadow-sm p-4 sm:p-8 flex flex-col items-center justify-center text-center my-6 overflow-hidden">
             <MedicalCrossLoader size="lg" />
           </div>
@@ -1175,7 +1175,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-slate-400 bg-white px-2.5 py-1 rounded-md border border-slate-200/80">
+                      <span className="text-[11px] font-mono text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200/80">
                         {project.category}
                       </span>
                       {project.videoUrl && (
@@ -1201,15 +1201,15 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                   </div>
 
                   {/* Main Card Body */}
-                  <div className="flex flex-col lg:flex-row min-h-[460px] sm:min-h-[500px]">
+                  <div className="flex flex-col-reverse lg:flex-row lg:min-h-[500px]">
                     {/* Left Column: Product Information */}
-                    <div className="w-full lg:w-[38%] p-6 sm:p-8 lg:p-8 xl:p-9 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-100 bg-[#FFFFFF] shrink-0">
+                    <div className="w-full lg:w-[38%] p-6 sm:p-8 lg:p-8 xl:p-9 flex flex-col justify-between border-t lg:border-t-0 lg:border-r border-slate-100 bg-[#FFFFFF] shrink-0">
                       <div className="space-y-4">
                         <div className="flex items-center justify-between gap-4">
-                          <span className="inline-flex items-center justify-center text-xs font-mono font-semibold text-[#0066FF] bg-blue-50/90 px-3 py-1 rounded-full border border-blue-100 leading-none">
+                          <span className="inline-flex items-center justify-center text-xs font-mono font-semibold text-[#0052CC] bg-blue-50/90 px-3 py-1 rounded-full border border-blue-100 leading-none">
                             {cardItem.counterText}
                           </span>
-                          <span className="text-xs text-slate-400 font-medium">
+                          <span className="text-xs text-slate-600 font-medium">
                             {cardItem.clientSubtitle}
                           </span>
                         </div>
@@ -1223,8 +1223,8 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                         </p>
 
                         {project.deliverables && project.deliverables.length > 0 && (
-                          <div className="space-y-2 pt-1">
-                            <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+                          <div className="hidden lg:block space-y-2 pt-1">
+                            <p className="text-[11px] font-mono uppercase tracking-wider text-slate-600 font-bold">
                               KEY FEATURES :
                             </p>
                             <div className="flex flex-wrap gap-2">
@@ -1352,7 +1352,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                       {isPlaying && project.videoUrl ? (
                         <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden shadow-2xl bg-black">
                           <iframe
-                            src={project.videoUrl}
+                            src={project.videoUrl.replace(/^https?:\/\/(www\.)?youtube\.com\/embed\//i, 'https://www.youtube-nocookie.com/embed/')}
                             title={project.name}
                             className="w-full h-full border-0"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -1360,19 +1360,21 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                           />
                         </div>
                       ) : cardItem.isProductPhoto ? (
-                        <div className="relative w-full h-auto md:h-full md:min-h-[420px] lg:min-h-[500px] overflow-hidden bg-slate-100 group/photo flex items-center justify-center">
+                        <div className="relative w-full aspect-[16/10] md:aspect-auto md:h-full md:min-h-[420px] lg:min-h-[500px] overflow-hidden bg-slate-100 group/photo flex items-center justify-center">
                           {project.coverImage ? (
                             <>
                               <img
                                 src={project.coverImage}
                                 alt={project.name}
-                                className="w-full h-auto object-contain md:h-full md:min-h-[420px] lg:min-h-[500px] md:object-cover object-center transition-transform duration-500 ease-out group-hover/photo:scale-[1.03]"
+                                width={1200}
+                                height={750}
+                                className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover/photo:scale-[1.03]"
                                 loading="lazy"
                               />
                               <WatermarkOverlay />
                             </>
                           ) : (
-                            <div className="flex flex-col items-center justify-center gap-2 py-20 text-slate-400">
+                            <div className="flex flex-col items-center justify-center gap-2 py-20 text-slate-600">
                               <ImageIcon className="w-12 h-12 opacity-60" />
                               <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
                             </div>
@@ -1392,7 +1394,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                 <WatermarkOverlay />
                               </>
                             ) : (
-                              <div className="w-full h-full bg-slate-100 flex flex-col items-center justify-center gap-2 text-slate-400">
+                              <div className="w-full h-full bg-slate-100 flex flex-col items-center justify-center gap-2 text-slate-600">
                                 <ImageIcon className="w-12 h-12 opacity-60" />
                                 <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
                               </div>

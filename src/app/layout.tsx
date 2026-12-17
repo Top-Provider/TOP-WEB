@@ -8,20 +8,22 @@ import "./globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const notoSansThai = Noto_Sans_Thai({
   variable: "--font-noto-sans-thai",
   subsets: ["thai"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -30,6 +32,7 @@ export const metadata: Metadata = {
   description: "TOP PROVIDER SYSTEM CO., LTD. - Enterprise Software Engineering, Cloud Platforms, and Modern Digital Systems.",
   keywords: ["Software Engineering", "Next.js", "Web Development", "Cloud Systems", "Top Provider System", "Bangkok Thailand"],
   authors: [{ name: "TOP PROVIDER SYSTEM CO., LTD." }],
+  alternates: { canonical: "/" },
   openGraph: {
     title: "TOP PROVIDER | Software Engineered for Speed and Scale",
     description: "Enterprise Software Engineering, High-Performance Cloud Architecture, and Modern Digital Systems.",
@@ -59,6 +62,18 @@ export const metadata: Metadata = {
   },
 };
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "TOP PROVIDER SYSTEM CO., LTD.",
+  url: "https://topprovider.co.th",
+  logo: "https://topprovider.co.th/images/logo.png",
+  sameAs: [
+    "https://www.facebook.com/hrtopprovider",
+    "https://www.instagram.com/topprovider.co.th",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -74,7 +89,11 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-slate-50/50 text-slate-900 font-sans selection:bg-blue-600 selection:text-white"
       >
-        <LocatorProvider />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
+        />
+        {process.env.NODE_ENV === "development" && <LocatorProvider />}
         <ConnectionStatusBanner />
         <ContentProtection />
         {children}

@@ -1,27 +1,23 @@
 
 import { pgSelect } from "@/lib/db";
-import { listPublicHospitalVideos, listPublicProducts, listPublicSoftware, listPublicSolutionTopics } from "@/lib/public-catalog";
+import { listPublicHospitalVideos, listPublicSoftware, listPublicSolutionTopics } from "@/lib/public-catalog";
 import type { HospitalVideoSlide } from "@/lib/hospital-videos";
 import { Navbar } from "@/components/navbar";
 import { HeroShowcase } from "@/components/hero-showcase";
 import { HospitalDashboard } from "@/components/hospital-dashboard";
 import { CaseStudies } from "@/components/case-studies";
-import { TeamSection, TeamMember } from "@/components/team-section";
-import { listTeamMembers } from "@/lib/team";
 import { listPublicCustomers, type PublicCustomer } from "@/lib/public-customers";
 import { listPublicPartners, type PublicPartner } from "@/lib/public-partners";
 import { StatsTicker } from "@/components/stats-ticker";
 import { AboutSection } from "@/components/about-section";
 import { Footer } from "@/components/footer";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Home() {
   let initialCategories: { id: number; category_id: string; name: string }[] = [];
   let initialSoftwareRecords: Record<string, unknown>[] = [];
-  let initialProducts: Record<string, unknown>[] = [];
   let initialSolutionTopics: Record<string, unknown>[] = [];
-  let initialTeamMembers: TeamMember[] = [];
   let initialCustomers: PublicCustomer[] = [];
   let initialPartners: PublicPartner[] = [];
   let hospitalVideos: HospitalVideoSlide[] = [];
@@ -29,12 +25,10 @@ export default async function Home() {
   // 1. โหลดข้อมูลจาก Local PostgreSQL (ไม่ดึง base64 blob ลงมาใน HTML)
   {
     try {
-      const [catData, softData, prodData, topicsData, teamData, customerData, partnerData, videoData] = await Promise.all([
+      const [catData, softData, topicsData, customerData, partnerData, videoData] = await Promise.all([
         pgSelect({ table: "TBM_PRODUCT_CATEGORIES", where: { is_active: true }, orderBy: "id", orderDir: "asc" }),
         listPublicSoftware(30),
-        listPublicProducts({ limit: 300, orderDir: "asc" }),
         listPublicSolutionTopics(),
-        listTeamMembers(),
         listPublicCustomers(),
         listPublicPartners(),
         listPublicHospitalVideos(),
@@ -52,26 +46,14 @@ export default async function Home() {
             ? item.cover_image_url
             : "",
       }));
-      initialProducts = (prodData || []).map((item) => {
-        const isNetwork = String(item.category_id || "").toLowerCase().includes("network");
-        const defaultFallback = isNetwork
-          ? "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80"
-          : "";
-        return {
-          ...item,
-          cover_image_url:
-            typeof item.cover_image_url === "string" && item.cover_image_url
-              ? item.cover_image_url
-              : defaultFallback,
-        };
-      });
       initialSolutionTopics = topicsData || [];
-      initialTeamMembers = teamData || [];
       initialCustomers = customerData || [];
       initialPartners = partnerData || [];
       hospitalVideos = videoData;
     } catch (pgErr) {
-      throw pgErr;
+      // Rethrow so ISR keeps serving the last good page instead of caching an empty one. The only exception is a CI
+      // build that has no database at all and opts in explicitly (see .github/workflows/check.yml).
+      if (process.env.SKIP_DB_AT_BUILD !== "1") throw pgErr;
     }
   }
 
@@ -92,7 +74,6 @@ export default async function Home() {
         <CaseStudies
           initialCategories={initialCategories}
           initialSoftwareRecords={initialSoftwareRecords}
-          initialProducts={initialProducts}
           initialSolutionTopics={initialSolutionTopics}
         />
 

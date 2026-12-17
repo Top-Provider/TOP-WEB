@@ -31,11 +31,11 @@ export function Footer() {
               <h3 className="text-sm font-bold text-slate-900">
                 บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด
               </h3>
-              <p className="text-[11px] font-medium text-slate-400 mt-0.5">
+              <p className="text-[11px] font-medium text-slate-600 mt-0.5">
                 Provider System Group Co., Ltd.
               </p>
             </div>
-            <p className="text-xs text-slate-500 max-w-sm leading-relaxed">
+            <p className="text-xs text-slate-600 max-w-sm leading-relaxed">
               ผู้นำด้านเทคโนโลยี โซลูชันระบบ และการพัฒนาซอฟต์แวร์ระดับองค์กร
               <br />
               เพื่อขับเคลื่อนประสิทธิภาพและความเติบโตอย่างยั่งยืน
@@ -44,13 +44,13 @@ export function Footer() {
 
           {/* Column: Navigation */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0066FF] mb-4">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC] mb-4">
               NAVIGATION
             </h4>
-            <ul className="space-y-2.5 text-xs text-slate-600 font-medium">
+            <ul className="space-y-1 text-xs text-slate-600 font-medium">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="hover:text-[#0066FF] transition-colors">
+                  <Link href={link.href} className="inline-block py-1 hover:text-[#0066FF] transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -60,17 +60,17 @@ export function Footer() {
 
           {/* Column: Connect */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0066FF] mb-4">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC] mb-4">
               CONNECT
             </h4>
-            <ul className="space-y-2.5 text-xs text-slate-600 font-medium">
+            <ul className="space-y-1 text-xs text-slate-600 font-medium">
               {SOCIAL_CHANNELS.map((channel) => (
                 <li key={channel.id}>
                   <a
                     href={channel.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#0066FF] transition-colors"
+                    className="inline-block py-1 hover:text-[#0066FF] transition-colors"
                   >
                     {channel.name}
                   </a>
@@ -81,7 +81,7 @@ export function Footer() {
 
           {/* Column: Standards */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0066FF] mb-4">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC] mb-4">
               STANDARDS
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-600 font-medium">
@@ -118,26 +118,26 @@ export function Footer() {
         </div>
 
         {/* Massive Watermark Typography */}
-        <div className="py-6 text-center select-none overflow-hidden pointer-events-none">
+        <div aria-hidden="true" className="py-6 text-center select-none overflow-hidden pointer-events-none">
           <span className="font-black text-[44px] sm:text-[84px] lg:text-[128px] tracking-tighter text-slate-100 uppercase block whitespace-nowrap leading-none">
             TOP PROVIDER
           </span>
         </div>
 
         {/* Copyright */}
-        <div className="border-t border-slate-100 pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-4">
+        <div className="border-t border-slate-100 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 gap-4">
           <p>© 2026 TOP PROVIDER SYSTEM GROUP CO., LTD. All rights reserved.</p>
-          <div className="flex items-center gap-6 font-medium">
-            <Link href="#overview" className="hover:text-slate-600">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-medium">
+            <Link href="#overview" className="py-1 hover:text-slate-900">
               Privacy Policy
             </Link>
-            <Link href="#overview" className="hover:text-slate-600">
+            <Link href="#overview" className="py-1 hover:text-slate-900">
               Terms of Service
             </Link>
-            <Link href="#overview" className="hover:text-slate-600">
+            <Link href="#overview" className="py-1 hover:text-slate-900">
               Security
             </Link>
-            <Link href="#overview" className="hover:text-slate-600">
+            <Link href="#overview" className="py-1 hover:text-slate-900">
               PDPA
             </Link>
           </div>

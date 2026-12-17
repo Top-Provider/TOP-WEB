@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Video, UploadCloud, X, RefreshCw, Link as LinkIcon, PlaySquare } from "lucide-react";
+import { Video, UploadCloud, X, RefreshCw, PlaySquare } from "lucide-react";
 import { cn } from "cn";
 
 interface VideoUploadProps {
@@ -22,7 +22,7 @@ export function VideoUpload({
   const isHttp = value?.startsWith("http");
   const [tab, setTab] = useState<"file" | "url">(isYoutube || isHttp ? "url" : "file");
   const [isDragging, setIsDragging] = useState(false);
-  const [readingFile, setReadingFile] = useState(false);
+  const [, setReadingFile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const getEmbedUrl = (url: string) => {

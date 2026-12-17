@@ -1,18 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import Image from "next/image";
-import Link from "next/link";
+
+
 import { useSearchParams } from "next/navigation";
-import {
-  Search,
-  PhoneCall,
-  FileText,
-  X,
-  ArrowRight,
-  Loader2,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Search, PhoneCall, FileText, X } from "lucide-react";
+
 import { openContactSocialModal } from "@/components/contact-social-modal";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { SolutionCategoryTabs } from "@/components/solution-category-tabs";

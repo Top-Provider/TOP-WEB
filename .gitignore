@@ -42,3 +42,6 @@ next-env.d.ts
 
 # deploy secrets (deploy.env, .claude/cloud.env)
 *.env
+
+# DB export backups (may contain customer data)
+/backups/

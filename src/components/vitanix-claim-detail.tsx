@@ -1,164 +1,583 @@
 "use client";
 
-import React, { useRef } from "react";
-import Image from "next/image";
+import React, { useRef, useState } from "react";
 import { useInView } from "framer-motion";
 import { RevealText } from "@/components/reveal-text";
 import {
-  Award,
+  Activity,
+  Building2,
   CheckCircle2,
-  Headphones,
-  Layers,
+  ClipboardCheck,
+  Cpu,
+  Database,
+  FileCheck2,
+  Fingerprint,
+  HeartPulse,
   PhoneCall,
   ShieldCheck,
-  Stethoscope,
-  Zap,
+  Syringe,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
 
-const ARCHITECTURE_STEPS = [
-  {
-    badge: "STEP 01",
-    tag: "Data & Query Structure",
-    title: "เชื่อม HIS และส่งสิทธิ์",
-    description:
-      "รับข้อมูลจาก HIS เพื่อจัดโครงสร้างข้อมูล (Data / Query Structure) และเตรียมข้อมูลก่อนส่งตรวจสอบ",
-    highlight: false,
-  },
-  {
-    badge: "STEP 02",
-    tag: "Authen & Approve",
-    title: "ขอ Authen & Approve Code อัตโนมัติ",
-    description:
-      "เชื่อมต่อไปยัง API กลางเพื่อขอ Authen Code และ Approve Code แบบอัตโนมัติ ลดขั้นตอนงานหน้างาน",
-    highlight: false,
-  },
-  {
-    badge: "STEP 03",
-    tag: "Pre-Audit & Claim Engine",
-    title: "ชุดคำสั่ง Claim Data Warehouse",
-    description:
-      "ประมวลผล ตรวจสอบเงื่อนไขและกฎการเบิกจ่ายด้วย Vitanix Claim Engine พร้อมเก็บประวัติใน Claim Data Warehouse",
-    highlight: false,
-  },
-  {
-    badge: "STEP 04",
-    tag: "Multi-Fund Gateway",
-    title: "ส่งเบิกทุกกองทุน & STM Check",
-    description:
-      "ส่งข้อมูลเคลมไปยังกองทุนสุขภาพ (MOPH Claim, AIA, FDH, NHSO) และติดตามยอดชดเชย (STM)",
-    highlight: false,
-  },
-];
+interface ClaimSubItem {
+  code: string;
+  title: string;
+  bullets: string[];
+}
 
-const FEATURE_1_BULLETS = [
-  "ตรวจสอบสิทธิและขอ Authen Code ผ่าน Single System เชื่อมต่อ NHSO ได้ทันที",
-  "ระบบส่งข้อมูลแบบ Real-Time API พร้อมซิงค์ 16 แฟ้มมาตรฐานระหว่าง HIS และ FDH",
-  "ช่วยอัปเดตและซิงค์รหัสยาและแล็บ (Drug & Lab Catalog) ให้ถูกต้องตามมาตรฐานล่าสุดอัตโนมัติ",
-];
+interface ClaimModuleGroup {
+  id: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  accentClass: string;
+  badgeClass: string;
+  directBullets?: string[];
+  items?: ClaimSubItem[];
+}
 
-const FEATURE_2_HIGHLIGHTS = [
+const CLAIM_MODULE_GROUPS: ClaimModuleGroup[] = [
   {
-    icon: CheckCircle2,
-    title: "ระบบแจ้งเตือนเคสติด C และข้อมูลไม่ครบก่อนส่งเบิกจริง",
-    desc: "ลดโอกาสถูกปฏิเสธเคลมและช่วยให้เจ้าหน้าที่แก้ไขเวชระเบียนได้ทันเวลา",
-  },
-  {
-    icon: Award,
-    title: "นำเข้าไฟล์ Statement (STM) กระทบยอดอัตโนมัติ",
-    desc: "ตรวจสอบยอดรับชำระเทียบกับลูกหนี้ค่ารักษาพยาบาลได้อย่างแม่นยำ",
-  },
-  {
-    icon: Zap,
-    title: "แดชบอร์ดสรุปภาพรวมรายวันและสถิติแยกรายกองทุน",
-    desc: "ช่วยให้ฝ่ายการเงินและผู้บริหารมองเห็นกระแสเงินสดและยอดเบิกจ่ายแบบ Real-Time",
-  },
-];
-
-const VITANIX_MODULES = [
-  {
-    title: "การตรวจสิทธิและ Authen Code",
-    subtitle: "Eligibility & Verification",
-    bullets: [
-      "ตรวจสอบสิทธิผู้ป่วยแบบ Real-Time ผ่านระบบกลาง",
-      "ขอ Authen Code และ Approve Code อัตโนมัติ",
-      "ลดขั้นตอนซ้ำซ้อนที่จุดลงทะเบียนผู้ป่วยนอกและผู้ป่วยใน",
+    id: "eligibility",
+    number: "01",
+    title: "ตรวจสอบสิทธิ / การขอ Authen",
+    subtitle: "Eligibility & Authentication Services",
+    icon: ShieldCheck,
+    accentClass: "bg-blue-50 text-[#0052CC] border-blue-100",
+    badgeClass: "bg-blue-50 text-[#0052CC]",
+    items: [
+      {
+        code: "1.1",
+        title: "ตรวจสอบสิทธิการรักษาผ่าน API",
+        bullets: [
+          "ตรวจสอบสิทธิ UC, OFC, SSO, LGO, กทม, ขสมก และสถานะสิทธิอื่น ๆ",
+          "รองรับ API สปสช. และกองทุนต่าง ๆ",
+          "แสดงผลสิทธิแบบ Real-Time",
+        ],
+      },
+      {
+        code: "1.2",
+        title: "ประมวลผลรายงานการขอ Authen",
+        bullets: [
+          "เก็บข้อมูลการ Authen รายวัน",
+          "รายงานสถานะ สำเร็จ / ล้มเหลว / ไม่พบสิทธิ / Code หมดอายุ",
+        ],
+      },
+      {
+        code: "1.3",
+        title: "นำเข้า Authen Code ผ่าน API",
+        bullets: [
+          "Import จาก สปสช. และกองทุนภายนอก",
+          "Mapping อัตโนมัติให้กับ Visit / HN",
+          "ตรวจสอบความถูกต้องและ Flag Error",
+        ],
+      },
     ],
   },
   {
-    title: "เช็กความถูกต้องและกฎ Pre-Audit",
-    subtitle: "Smart Pre-Audit Rule Engine",
-    bullets: [
-      "ตรวจสอบรหัสโรค ICD-10, ICD-9-CM และ 16 แฟ้มอัตโนมัติ",
-      "แจ้งเตือนเคสเสี่ยงติด C หรือข้อมูลไม่ครบก่อนส่งเบิกจริง",
-      "ลดอัตราการถูกปฏิเสธจ่าย (Rejected Claims)",
+    id: "claim-submission",
+    number: "02",
+    title: "ส่งเบิกค่ารักษาพยาบาล",
+    subtitle: "Claim Submission - ทุกกองทุน",
+    icon: FileCheck2,
+    accentClass: "bg-sky-50 text-sky-700 border-sky-100",
+    badgeClass: "bg-sky-50 text-sky-700",
+    items: [
+      {
+        code: "2.1",
+        title: "ส่งเบิก OP/CR (Outpatient / Chronic)",
+        bullets: [
+          "จัดทำแฟ้มข้อมูลตามมาตรฐาน",
+          "เชื่อม OP/CR API",
+          "ตรวจสอบ completeness: diag / procedure / pttype",
+        ],
+      },
+      {
+        code: "2.2",
+        title: "ส่งเบิก OP-Anywhere (Walk-in)",
+        bullets: [
+          "รองรับแบบ Walk-in ตามเกณฑ์ UCS",
+          "ผูก Authen Code อัตโนมัติ",
+        ],
+      },
+      {
+        code: "2.3",
+        title: "ส่งเบิก OP-AE / เขตรอยต่อ",
+        bullets: [
+          "ครอบคลุมอุบัติเหตุฉุกเฉินข้ามเขต (AE)",
+          "ตรวจสอบเกณฑ์อายุ Code / ขอบเขตบริการ",
+        ],
+      },
+      {
+        code: "2.4",
+        title: "ส่งเบิก OP-Virtual Account (VA)",
+        bullets: [
+          "เชื่อมระบบบัญชี VA",
+          "ดึงยอดค่ารักษาและสถานะการจ่ายเงิน",
+        ],
+      },
+      {
+        code: "2.5",
+        title: "ส่งเบิก ER คุณภาพ",
+        bullets: [
+          "ส่งเคส ER ตามเกณฑ์คุณภาพ (Quality ER)",
+          "ตรวจสอบ MOPH Criteria อัตโนมัติ",
+        ],
+      },
+      {
+        code: "2.6",
+        title: "ส่งเบิกโรคเฉพาะทาง",
+        bullets: [
+          "SK - STEMI / ACS (กล้ามเนื้อหัวใจขาดเลือด)",
+          "rt-PA - Stroke อุดตัน / ตีบ",
+          "Clopidogrel Claim",
+          "ตรวจสอบ clinical pathway และเกณฑ์เบิกอัตโนมัติ",
+        ],
+      },
+      {
+        code: "2.7",
+        title: "ส่งเบิกงานทันตกรรม",
+        bullets: [
+          "ฟันปลอม / ฟันเทียม",
+          "Fluoride (กลุ่มเสี่ยง)",
+          "ใช้ค่า Service Code มาตรฐาน ทพ.",
+        ],
+      },
+      {
+        code: "2.8",
+        title: "ส่งเบิก Instrument",
+        bullets: [
+          "ค่าวัสดุทางการแพทย์",
+          "Mapping Item Code กับ Catalog กองทุน",
+        ],
+      },
+      {
+        code: "2.9",
+        title: "ส่งเบิก Palliative Care",
+        bullets: [
+          "ดูแลระยะท้ายตามเกณฑ์ สปสช.",
+          "ตรวจเยี่ยมที่บ้าน / Tele-consult",
+        ],
+      },
+      {
+        code: "2.10",
+        title: "Telemedicine Claim",
+        bullets: [
+          "บันทึก Encounter Tele",
+          "ส่งรายการยาตามมาตรฐาน Telehealth",
+        ],
+      },
+      {
+        code: "2.11",
+        title: "Covid-19 Claim",
+        bullets: [
+          "OP Self-ATK",
+          "การให้ยา",
+          "Tele-consult",
+          "Home Isolation",
+        ],
+      },
+      {
+        code: "2.12",
+        title: "UCEP (บริการฉุกเฉิน 24 ชั่วโมงแรก)",
+        bullets: [
+          "ตรวจสอบเกณฑ์ UCEP",
+          "ส่งเบิก 24 ชม. แรก",
+          "ตรวจสอบสถานะการจ่ายเงิน",
+        ],
+      },
     ],
   },
   {
-    title: "ส่งเบิกหลายกองทุนและติดตามสถานะ",
-    subtitle: "Multi-Fund Claim Submission",
-    bullets: [
-      "รองรับ MOPH Claim, FDH, NHSO, ประกันสังคม และ AIA",
-      "ติดตามสถานะการส่งเบิกรายเคสและรายกองทุนในหน้าจอเดียว",
-      "ส่งซ้ำและจัดการเคสแก้ไขได้สะดวก รวดเร็ว",
+    id: "special-programs",
+    number: "03",
+    title: "บริการกองทุนเฉพาะทาง",
+    subtitle: "Special Public-Health Programs",
+    icon: HeartPulse,
+    accentClass: "bg-cyan-50 text-cyan-700 border-cyan-100",
+    badgeClass: "bg-cyan-50 text-cyan-700",
+    items: [
+      {
+        code: "3.1",
+        title: "PPFS (Preventive & Promotion Fund Service)",
+        bullets: [
+          "ดึงสถานะส่งเบิก PPFS ผ่าน API แบบ Real-Time",
+          "เปรียบเทียบเคสที่ส่งแล้ว / ค้างส่ง / ติด C",
+          "นำเข้า Statement ผ่าน API",
+          "แสดง Dashboard สรุปผล",
+        ],
+      },
+      {
+        code: "3.2",
+        title: "คัดกรองมะเร็งปากมดลูก - HPVcxs2020",
+        bullets: [
+          "ส่งข้อมูล HPV DNA + Cytology",
+          "ตรวจสอบอายุและเงื่อนไขหญิงไทย-ต่างด้าว",
+          "เก็บผล Lab",
+        ],
+      },
+      {
+        code: "3.3",
+        title: "บริการฝากครรภ์ / โลหิตจางธาลัสซีเมีย",
+        bullets: [
+          "ANC 1-5 ครั้ง",
+          "แบบทดสอบ Thalassemia",
+          "บันทึกผล Screening",
+        ],
+      },
+      {
+        code: "3.4",
+        title: "คัดกรองถ่ายภาพจอประสาทตา (Diabetic Retinopathy)",
+        bullets: [
+          "เก็บภาพ Retina",
+          "ส่งข้อมูลผลตรวจผ่านระบบกองทุน",
+        ],
+      },
+      {
+        code: "3.5",
+        title: "ตรวจหากลุ่มอาการดาวน์",
+        bullets: [
+          "NIPT / Quad test",
+          "บันทึกความเสี่ยงและส่งเบิก",
+        ],
+      },
+      {
+        code: "3.6",
+        title: "บริการหลังคลอด",
+        bullets: [
+          "PNC Visit",
+          "เบิกค่าบริการตาม Package",
+        ],
+      },
+      {
+        code: "3.7",
+        title: "บริการคุมกำเนิด",
+        bullets: [
+          "ยาเม็ด / ยาฉีด",
+          "ห่วงอนามัย / ยาฝัง",
+          "ถุงยางอนามัย (เบิก KTB)",
+        ],
+      },
+      {
+        code: "3.8",
+        title: "ยุติการตั้งครรภ์ที่ไม่ปลอดภัย",
+        bullets: [
+          "เก็บข้อมูลตามกฎหมาย",
+          "ส่งเบิกตามมาตรฐาน MOPH",
+        ],
+      },
+      {
+        code: "3.9",
+        title: "แว่นตาเด็กที่มีสายตาผิดปกติ",
+        bullets: [
+          "คัดกรองสายตา",
+          "จ่ายแว่น / ส่งเบิกกองทุน",
+        ],
+      },
+      {
+        code: "3.10",
+        title: "คัดกรองรอยโรคเสี่ยงมะเร็งช่องปาก",
+        bullets: [
+          "CA Oral Screening",
+          "ตรวจสอบกลุ่มเสี่ยง",
+        ],
+      },
+      {
+        code: "3.11",
+        title: "คัดกรองวัณโรคกลุ่มเสี่ยงสูง - NTIP",
+        bullets: [
+          "TB Screening",
+          "ส่งข้อมูลเข้าสู่ระบบ NTIP",
+        ],
+      },
+      {
+        code: "3.12",
+        title: "ตรวจยีน BRCA1/BRCA2",
+        bullets: [
+          "สำหรับกลุ่มมะเร็งเต้านม",
+          "รองรับผล Lab ส่งกองทุน",
+        ],
+      },
+      {
+        code: "3.13",
+        title: "คัดกรองโลหิตจางจากขาดธาตุเหล็ก",
+        bullets: [
+          "Ferritin / Hb",
+          "ส่งเบิกได้ตามเกณฑ์",
+        ],
+      },
+      {
+        code: "3.14",
+        title: "ยาเม็ดเสริมธาตุเหล็ก",
+        bullets: [
+          "บันทึกการจ่ายยา",
+          "รายงานจำนวนที่ให้บริการ",
+        ],
+      },
+      {
+        code: "3.15",
+        title: "คัดกรองมะเร็งลำไส้ใหญ่ (FIT Test)",
+        bullets: [
+          "เก็บผล FIT",
+          "ตรวจสอบ age criteria",
+        ],
+      },
+      {
+        code: "3.16",
+        title: "คัดกรองโรคหัวใจและหลอดเลือด",
+        bullets: [
+          "CVD Risk Screening",
+          "ส่งเบิกตามเกณฑ์ 12 เดือน/ครั้ง",
+        ],
+      },
     ],
   },
   {
-    title: "วิเคราะห์ยอดรับ, STM และ Dashboard",
-    subtitle: "Financial Analytics & STM Sync",
-    bullets: [
-      "นำเข้าไฟล์ STM เพื่อกระทบยอดรับชำระอัตโนมัติ",
-      "เปรียบเทียบยอดส่งเบิก ยอดอนุมัติ และยอดค้างรับรายเดือน",
-      "สรุปกราฟและรายงานผู้บริหารแบบ Real-Time",
+    id: "other-claims",
+    number: "04",
+    title: "การส่งเบิกกองทุนอื่น ๆ",
+    subtitle: "Other Claims",
+    icon: Building2,
+    accentClass: "bg-indigo-50 text-indigo-700 border-indigo-100",
+    badgeClass: "bg-indigo-50 text-indigo-700",
+    items: [
+      {
+        code: "4.1",
+        title: "ส่งเบิกกองทุนสิทธิหลัก",
+        bullets: [
+          "UC (UCS) / ข้าราชการ (OFC)",
+          "กทม / ขสมก / LGO",
+          "SSO ประกันสังคม",
+          "ผู้มีปัญหาสถานะสิทธิ",
+          "Disability Claim (อุปกรณ์ผู้พิการ)",
+        ],
+      },
+      {
+        code: "4.2",
+        title: "Health Rider Claim",
+        bullets: [
+          "สำหรับกรมธรรม์สวัสดิการพนักงาน",
+          "Integration กับ HR / Insurance Company",
+        ],
+      },
     ],
   },
   {
-    title: "เชื่อมต่อ HIS และ Catalog มาตรฐาน",
-    subtitle: "HIS Integration & Catalog Sync",
-    bullets: [
-      "เชื่อมข้อมูลการรักษา ยา และแล็บจาก HIS ผ่าน API มาตรฐาน",
-      "ซิงค์รหัส Drug & Lab Catalog ให้ตรงตามเกณฑ์กองทุนล่าสุด",
-      "รองรับการทำงานร่วมกับ Panacea Plus HIS และ HIS อื่นๆ",
+    id: "finance-ar",
+    number: "05",
+    title: "ระบบสนับสนุนงานการเงิน / ลูกหนี้",
+    subtitle: "Finance & AR Management",
+    icon: Wallet,
+    accentClass: "bg-emerald-50 text-emerald-700 border-emerald-100",
+    badgeClass: "bg-emerald-50 text-emerald-700",
+    items: [
+      {
+        code: "5.1",
+        title: "รายงานผู้ป่วยชำระเงินเอง",
+        bullets: ["แยกประเภทบริการ, เงินสด / บัตร / PromptPay"],
+      },
+      {
+        code: "5.2",
+        title: "Import Statement ผ่าน API",
+        bullets: [
+          "สปสช. / FDH / สกส. (กองทุน สกส.)",
+          "ตรวจสอบยอดและ Reconcile อัตโนมัติ",
+        ],
+      },
+      {
+        code: "5.3",
+        title: "ส่งข้อมูลการส่งเบิกทุกกองทุนผ่าน API",
+        bullets: [
+          "เก็บสถานะส่งเบิก",
+          "ประวัติการส่งย้อนหลัง",
+          "Error Handler",
+        ],
+      },
+      {
+        code: "5.4",
+        title: "จัดทำลูกหนี้ทุกกองทุน",
+        bullets: [
+          "Aging Debtor",
+          "รายงาน AR Summary / Details",
+        ],
+      },
+      {
+        code: "5.5",
+        title: "Sync สถานะการส่งเบิก",
+        bullets: [
+          "สปสช. / FDH / สกส.",
+          "Real-Time API Sync",
+        ],
+      },
     ],
   },
   {
-    title: "ระบบตรวจสอบย้อนหลังและความปลอดภัย",
-    subtitle: "Audit Trail & Security Control",
-    bullets: [
-      "บันทึก Audit Log การแก้ไขและส่งข้อมูลเคลมทุกขั้นตอน",
-      "กำหนดสิทธิ์ผู้ใช้งานตามบทบาท (Role-Based Access)",
-      "จัดเก็บข้อมูลตามมาตรฐานความปลอดภัยและ PDPA",
+    id: "catalog-data",
+    number: "06",
+    title: "Catalog & Data Integration",
+    subtitle: "Standard Drug & Lab Mapping",
+    icon: Database,
+    accentClass: "bg-blue-50 text-[#0052CC] border-blue-100",
+    badgeClass: "bg-blue-50 text-[#0052CC]",
+    items: [
+      {
+        code: "6.1",
+        title: "Drug Catalog API",
+        bullets: [
+          "ดึง Drug Code / Mapping / Price",
+          "ตรวจสอบ Standard Code",
+        ],
+      },
+      {
+        code: "6.2",
+        title: "Lab Catalog API",
+        bullets: [
+          "Lab Item / Lab Profile",
+          "Mapping LOINC (ถ้ามี)",
+        ],
+      },
     ],
   },
-];
-
-const VITANIX_WHY_CHOOSE = [
   {
-    icon: Stethoscope,
-    iconBoxClass: "bg-cyan-50 text-cyan-600",
-    title: "ความเชี่ยวชาญด้านระบบสุขภาพ",
-    desc: "โซลูชันที่พัฒนาขึ้นเพื่อรองรับกระบวนการทำงานของโรงพยาบาลและการบริหารจัดการด้านการแพทย์โดยเฉพาะ",
+    id: "identity-labor",
+    number: "07",
+    title: "ระบบ Identity & International Labor",
+    subtitle: "Foreign Worker Health Card & Biometrics",
+    icon: Fingerprint,
+    accentClass: "bg-teal-50 text-teal-700 border-teal-100",
+    badgeClass: "bg-teal-50 text-teal-700",
+    items: [
+      {
+        code: "7.1",
+        title: "ขายบัตรสุขภาพต่างด้าว",
+        bullets: [
+          "ออกใบเสร็จ",
+          "บันทึกข้อมูลผู้รับบริการต่างด้าว",
+        ],
+      },
+      {
+        code: "7.2",
+        title: "สแกนลายนิ้วมือ",
+        bullets: [
+          "Fingerprint enroll",
+          "เชื่อมฐานข้อมูลแรงงานต่างด้าว",
+        ],
+      },
+    ],
   },
   {
-    icon: Layers,
-    iconBoxClass: "bg-indigo-50 text-indigo-600",
-    title: "เทคโนโลยีที่เชื่อมโยงครบวงจร",
-    desc: "ระบบซอฟต์แวร์ที่ทำงานเชื่อมโยงข้อมูลระหว่างแผนกต่าง ๆ ภายในองค์กรได้อย่างราบรื่นไร้รอยต่อ",
+    id: "emra",
+    number: "08",
+    title: "ระบบเวชระเบียนอิเล็กทรอนิกส์ (eMRA)",
+    subtitle: "Medical Record Assessment - eMRA",
+    icon: ClipboardCheck,
+    accentClass: "bg-violet-50 text-violet-700 border-violet-100",
+    badgeClass: "bg-violet-50 text-violet-700",
+    directBullets: [
+      "ประเมินความครบถ้วนของเวชระเบียน",
+      "Check List OP / IP",
+      "รายงานคะแนนคุณภาพเวชระเบียน",
+    ],
   },
   {
-    icon: Zap,
-    iconBoxClass: "bg-amber-50 text-amber-600",
-    title: "เพิ่มประสิทธิภาพการดำเนินงาน",
-    desc: "ลดขั้นตอนการทำงานซ้ำซ้อน ลดภาระงานเอกสาร และยกระดับความถูกต้องรวดเร็วในการจัดการข้อมูล",
+    id: "checkup-vaccine",
+    number: "09",
+    title: "ระบบตรวจสุขภาพ / วัคซีน",
+    subtitle: "SSO & MOPH",
+    icon: Syringe,
+    accentClass: "bg-amber-50 text-amber-700 border-amber-100",
+    badgeClass: "bg-amber-50 text-amber-700",
+    items: [
+      {
+        code: "9.1",
+        title: "ตรวจสุขภาพประจำปีประกันสังคม",
+        bullets: [
+          "Package Checkup",
+          "ส่งข้อมูลผลตรวจให้ SSO",
+        ],
+      },
+      {
+        code: "9.2",
+        title: "ฉีดวัคซีนไข้หวัดใหญ่ (7 กลุ่มเสี่ยง)",
+        bullets: [
+          "ส่งเบิกวัคซีนแบบ API",
+          "ตรวจสอบสิทธิกลุ่มเสี่ยง",
+        ],
+      },
+      {
+        code: "9.3",
+        title: "ตรวจคัดกรองไวรัสตับอักเสบบี / ซี",
+        bullets: [
+          "HBsAg / Anti-HCV",
+          "ส่งเบิกผ่านระบบกองทุน",
+        ],
+      },
+    ],
   },
   {
-    icon: Headphones,
-    iconBoxClass: "bg-emerald-50 text-emerald-600",
-    title: "บริการดูแลและสนับสนุนที่มั่นใจได้",
-    desc: "ทีมผู้เชี่ยวชาญพร้อมดูแลการติดตั้ง วางระบบ ฝึกอบรมผู้ใช้งาน และบำรุงรักษาระบบอย่างใกล้ชิดต่อเนื่อง",
+    id: "core-platform",
+    number: "10",
+    title: "ระบบกลาง (Core Platform Features)",
+    subtitle: "Validation, Dashboard, Queue & RBAC",
+    icon: Cpu,
+    accentClass: "bg-slate-100 text-slate-800 border-slate-200",
+    badgeClass: "bg-slate-100 text-slate-700",
+    items: [
+      {
+        code: "10.1",
+        title: "Claim Data Validation",
+        bullets: [
+          "ตรวจสอบ completeness",
+          "DIAG / PROCEDURE / DRUG / CHARGE",
+          "Flag Error อัตโนมัติ",
+        ],
+      },
+      {
+        code: "10.2",
+        title: "Claim Dashboard",
+        bullets: [
+          "จำนวนเคสและรายได้ที่คาดการณ์",
+          "รายงานค้างส่ง / ส่งแล้ว / ผิดพลาด",
+        ],
+      },
+      {
+        code: "10.3",
+        title: "Claim Audit Log",
+        bullets: [
+          "ประวัติการส่งทุกเคส",
+          "บันทึก User, Timestamp, Status",
+        ],
+      },
+      {
+        code: "10.4",
+        title: "Task Queue Engine",
+        bullets: [
+          "จัดคิวประมวลผลข้อมูลขนาดใหญ่",
+          "รองรับหลายโรงพยาบาล (Multi-site)",
+        ],
+      },
+      {
+        code: "10.5",
+        title: "Message Broker Integration",
+        bullets: [
+          "Redis Queue",
+          "ใช้ในงาน Real-Time เช่น Authen, PPFS",
+        ],
+      },
+      {
+        code: "10.6",
+        title: "ระบบผู้ใช้งานและสิทธิ์ (RBAC)",
+        bullets: [
+          "แยกบทบาท: Claim Officer, Auditor, Finance, Admin",
+          "กำหนดสิทธิ์ตามเมนู",
+        ],
+      },
+    ],
   },
 ];
 
@@ -188,9 +607,16 @@ function AnimatedHeading({
 }
 
 export function VitanixClaimDetail() {
+  const [selectedGroupId, setSelectedGroupId] = useState<string>("all");
+
   const openContactModal = () => {
     window.dispatchEvent(new Event("top:open-contact-modal"));
   };
+
+  const visibleGroups =
+    selectedGroupId === "all"
+      ? CLAIM_MODULE_GROUPS
+      : CLAIM_MODULE_GROUPS.filter((g) => g.id === selectedGroupId);
 
   return (
     <>
@@ -198,27 +624,27 @@ export function VitanixClaimDetail() {
         id="details-deep-dive"
         className="w-full bg-white border-y border-slate-200/80 pt-14 sm:pt-18 pb-16 sm:pb-20 mt-10 sm:mt-14 mb-10 sm:mb-14"
       >
-        <div className="w-[94%] max-w-[1200px] mx-auto px-2 sm:px-4 lg:px-6 space-y-14 sm:space-y-18">
+        <div className="w-[94%] max-w-[1200px] mx-auto px-2 sm:px-4 lg:px-6 space-y-12 sm:space-y-16">
           {/* Header Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-600">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                <span className="text-[11px] font-semibold text-[#0052CC] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                   Hospital Claim Management
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   Product 01
                 </span>
               </div>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                 Vitanix Claim
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-2xl leading-relaxed">
-                ระบบบริหารจัดการข้อมูลและตรวจสอบสิทธิเบิกจ่ายค่ารักษาพยาบาลอัตโนมัติ (Pre-Audit) เชื่อมโยงระบบ HIS สู่ทุกกองทุนสุขภาพอย่างแม่นยำ
+              <p className="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-2xl leading-relaxed">
+                ระบบบริหารจัดการข้อมูล ตรวจสอบสิทธิ ขอ Authen และส่งเบิกค่ารักษาพยาบาลอัตโนมัติครบทุกกองทุนสุขภาพ พร้อมระบบการเงิน ลูกหนี้ และ Pre-Audit ครบวงจร
               </p>
             </div>
 
@@ -232,19 +658,18 @@ export function VitanixClaimDetail() {
             </Button>
           </div>
 
-          {/* Section 1: Context Diagram & Architecture Overview */}
+          {/* Section 1: Context Diagram */}
           <section className="rounded-3xl border border-slate-200/90 bg-slate-50/70 p-5 sm:p-8">
             <div className="mx-auto max-w-3xl text-center">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-600">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC]">
                 CONTEXT DIAGRAM • CLAIM ARCHITECTURE
               </span>
               <AnimatedHeading
-                text="ภาพรวมโครงสร้างการเชื่อมต่อระบบ Vitanix Claim (Context Diagram)"
+                text="ภาพรวมโครงสร้างการเชื่อมต่อระบบ Vitanix Claim"
                 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"
               />
-              <p className="mt-2 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                การแลกเปลี่ยนข้อมูลแบบไร้รอยต่อระหว่างระบบ HIS ของโรงพยาบาลกับ API กลาง เพื่อทำ Data/Query Structure,
-                เช็กสิทธิ์/ขอ Authen Code, Approve Code และส่ง Claim ไปยังทุกกองทุน พร้อมฐานข้อมูลติดตามผลและวิเคราะห์ข้อมูล
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                เชื่อมโยงระบบ HIS ของโรงพยาบาลเข้ากับ API กลางของกองทุนสุขภาพทุกประเภท ตั้งแต่ตรวจสอบสิทธิ ขอ Authen Code ส่งเบิกค่ารักษาพยาบาล ไปจนถึงนำเข้า Statement และบริหารลูกหนี้แบบ Real-Time
               </p>
             </div>
 
@@ -259,240 +684,158 @@ export function VitanixClaimDetail() {
               />
               <WatermarkOverlay />
             </div>
-
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {ARCHITECTURE_STEPS.map((step) => (
-                <Card
-                  key={step.badge}
-                  className={`rounded-2xl border p-4 shadow-xs ${
-                    step.highlight
-                      ? "border-blue-300 bg-blue-50/50"
-                      : "border-slate-200 bg-white"
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
-                      {step.badge}
-                    </span>
-                    <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700">
-                      {step.tag}
-                    </span>
-                  </div>
-                  <h4 className="mt-1.5 text-xs font-bold text-slate-900">
-                    {step.title}
-                  </h4>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-                    {step.description}
-                  </p>
-                </Card>
-              ))}
-            </div>
           </section>
 
-          {/* Section 2: Feature Block 1 */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-6 space-y-4">
-              <span className="text-[11px] font-bold text-blue-600 tracking-wider uppercase block">
-                SEAMLESS CLAIM INTEGRATION
+          {/* Section 2: Complete 10-Module Specification */}
+          <section className="space-y-6 sm:space-y-8">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-[#EEF5FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0052CC]">
+                <Activity className="h-3.5 w-3.5" />
+                10 COMPLETE MODULES • FULL SCOPE
               </span>
               <AnimatedHeading
-                text="เชื่อมต่อระบบ HIS สู่ทุกกองทุนสุขภาพแบบครบวงจรอัตโนมัติ"
-                className="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug"
+                text="ขอบเขตความสามารถระบบ Vitanix Claim ครบทั้ง 10 หมวดหลัก"
+                className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"
               />
-              <div className="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2.5">
-                <p>
-                  Vitanix Claim ช่วยยกระดับการบริหารจัดการงานเคลมตั้งแต่ต้นน้ำจนถึงปลายน้ำ เชื่อมต่อข้อมูลผู้ป่วย รายการรักษา ยา
-                  และหัตถการจากระบบ HIS ผ่าน API มาตรฐาน พร้อมซิงค์ Catalog และรหัสมาตรฐานอย่างเป็นระบบ
-                </p>
-                <p>
-                  รองรับการส่งเบิกจ่ายครบทุกกองทุนหลัก ได้แก่ MOPH Claim, FDH (Financial Data Hub), NHSO (สปสช.), ประกันสังคม,
-                  กรมบัญชีกลาง และบริษัทประกันเอกชน (AIA / e-Claim) ในหน้าจอเดียว
-                </p>
-              </div>
-
-              <div className="space-y-2.5 pt-2">
-                {FEATURE_1_BULLETS.map((bullet, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                    <span className="text-xs sm:text-sm text-slate-700 font-medium">
-                      {bullet}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <Card className="rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 overflow-hidden bg-slate-50 p-2 group">
-                <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-white border border-slate-200/60">
-                  <Image
-                    src="/images/software-solution/Claim/vitanix-dashboard-daily.jpg"
-                    alt="Vitanix Claim Daily Dashboard"
-                    fill
-                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    unoptimized
-                  />
-                  <WatermarkOverlay />
-                </div>
-              </Card>
-            </div>
-          </div>
-
-          {/* Section 3: Feature Block 2 */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-6 order-2 lg:order-1">
-              <Card className="rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 overflow-hidden bg-slate-50 p-2 group">
-                <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-white border border-slate-200/60">
-                  <Image
-                    src="/images/software-solution/Claim/vitanix-dashboard-stm.jpg"
-                    alt="Vitanix Claim Pre-Audit & STM Dashboard"
-                    fill
-                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    unoptimized
-                  />
-                  <WatermarkOverlay />
-                </div>
-              </Card>
-            </div>
-
-            <div className="lg:col-span-6 space-y-4 order-1 lg:order-2">
-              <span className="text-[11px] font-bold text-blue-600 tracking-wider uppercase block">
-                PRE-AUDIT &amp; STM RECONCILIATION
-              </span>
-              <AnimatedHeading
-                text="ตรวจจับข้อผิดพลาดก่อนส่งเคลม ลดเคสติด C และติดตามยอด STM เรียลไทม์"
-                className="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug"
-              />
-              <div className="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2.5">
-                <p>
-                  มาพร้อมชุดกฎ Pre-Audit อัจฉริยะที่ช่วยคัดกรองความถูกต้องของรหัสโรค ICD-10, ICD-9-CM
-                  และเงื่อนไขกองทุนก่อนส่งเบิกจริง ช่วยแจ้งเตือนเคสที่ข้อมูลไม่ครบหรือเสี่ยงติด C ให้เจ้าหน้าที่แก้ไขได้ทันท่วงที
-                </p>
-                <p>
-                  ติดตามสถานะการส่งเบิก รายการรอส่ง, ส่งเบิกสำเร็จ, เคสติด C รวมถึงนำเข้าไฟล์ STM (Statement)
-                  เพื่อตรวจสอบยอดชดเชยรายรับเทียบกับยอดส่งเบิกและลูกหนี้ค่ารักษาพยาบาลแบบ Real-Time สำหรับผู้บริหาร
-                </p>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                {FEATURE_2_HIGHLIGHTS.map((hl, idx) => {
-                  const Icon = hl.icon;
-                  return (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-100 flex items-center gap-3"
-                    >
-                      <span className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4" />
-                      </span>
-                      <div>
-                        <p className="text-xs sm:text-sm font-bold text-slate-900">
-                          {hl.title}
-                        </p>
-                        <p className="text-[11px] sm:text-xs text-slate-500">
-                          {hl.desc}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-          {/* Section 4: 6-Card Module Grid (inside white section) */}
-          <section className="pt-4 sm:pt-6">
-            <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <span className="inline-flex rounded-full border border-blue-100 bg-[#EEF5FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1264F5]">
-                  VITANIX CLAIM COMPLETE MODULES
-                </span>
-                <AnimatedHeading
-                  text="ครบทุกฟังก์ชันการเบิกจ่ายค่ารักษาพยาบาลในระบบเดียว"
-                  className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl"
-                />
-              </div>
-              <p className="max-w-lg text-xs leading-relaxed text-slate-500 sm:text-right sm:text-sm">
-                สรุปโครงสร้างความสามารถหลักทั้ง 6 กลุ่มโมดูล ครอบคลุมตั้งแต่จุดตรวจสอบสิทธิหน้างานจนถึงการรับยอดชดเชย STM
+              <p className="max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">
+                เลือกกรองดูทีละหมวด หรือแสดงทั้งหมดเพื่อดูรายละเอียดความสามารถของระบบครบทุกกองทุน
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {VITANIX_MODULES.map((mod, index) => (
-                <Card
-                  key={mod.title}
-                  className="min-h-[260px] rounded-[22px] border border-slate-200/90 bg-[#F8FAFC] p-6 shadow-xs transition hover:border-blue-200 hover:shadow-md"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-600">
-                      {index % 3 === 0 ? (
-                        <ShieldCheck className="h-5 w-5" />
-                      ) : index % 3 === 1 ? (
-                        <Layers className="h-5 w-5" />
-                      ) : (
-                        <Zap className="h-5 w-5" />
-                      )}
+            {/* Filter Pills */}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedGroupId("all")}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer border ${
+                  selectedGroupId === "all"
+                    ? "bg-[#0066FF] text-white border-[#0066FF] shadow-xs"
+                    : "bg-white text-slate-700 border-slate-200 hover:border-blue-200 hover:text-[#0052CC]"
+                }`}
+              >
+                ทั้งหมด (10 หมวด)
+              </button>
+              {CLAIM_MODULE_GROUPS.map((group) => {
+                const isActive = selectedGroupId === group.id;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    onClick={() => setSelectedGroupId(group.id)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer border ${
+                      isActive
+                        ? "bg-[#0066FF] text-white border-[#0066FF] shadow-xs"
+                        : "bg-slate-50 text-slate-700 border-slate-200/90 hover:border-blue-200 hover:bg-blue-50/40 hover:text-[#0052CC]"
+                    }`}
+                  >
+                    {group.number}. {group.title}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Module Groups List */}
+            <div className="space-y-6">
+              {visibleGroups.map((group) => {
+                const Icon = group.icon;
+                const itemCount = group.items?.length ?? group.directBullets?.length ?? 0;
+
+                return (
+                  <div
+                    key={group.id}
+                    className="rounded-3xl border border-slate-200/90 bg-[#F8FAFC] p-5 sm:p-7 space-y-5"
+                  >
+                    {/* Group Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80">
+                      <div className="flex items-start sm:items-center gap-3.5">
+                        <div
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${group.accentClass}`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${group.badgeClass}`}
+                            >
+                              หมวด {group.number}
+                            </span>
+                            <span className="text-xs font-medium text-slate-600">
+                              {group.subtitle}
+                            </span>
+                          </div>
+                          <h3 className="mt-1 text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                            {group.title}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <span className="self-start sm:self-center rounded-full bg-white border border-slate-200 px-3 py-1 text-[11px] font-semibold text-slate-600 shrink-0">
+                        {group.items ? `${itemCount} ระบบย่อย` : `${itemCount} ความสามารถหลัก`}
+                      </span>
                     </div>
-                    <span className="rounded-full bg-blue-50 px-2.5 py-1 font-mono text-[10px] font-semibold text-blue-600">
-                      0{index + 1}
-                    </span>
+
+                    {/* Direct Bullets (e.g. Module 08 eMRA) */}
+                    {group.directBullets && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {group.directBullets.map((bullet, idx) => (
+                          <Card
+                            key={idx}
+                            className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs flex items-start gap-2.5"
+                          >
+                            <CheckCircle2 className="h-4 w-4 text-[#0066FF] shrink-0 mt-0.5" />
+                            <span className="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed">
+                              {bullet}
+                            </span>
+                          </Card>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Sub-Items Grid */}
+                    {group.items && (
+                      <div
+                        className={`grid grid-cols-1 gap-3.5 ${
+                          group.items.length === 2
+                            ? "md:grid-cols-2"
+                            : "md:grid-cols-2 lg:grid-cols-3"
+                        }`}
+                      >
+                        {group.items.map((item) => (
+                          <Card
+                            key={item.code}
+                            className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs hover:border-blue-200 hover:shadow-sm transition-all flex flex-col"
+                          >
+                            <div className="flex items-start gap-2.5 mb-3">
+                              <span className="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-50 border border-blue-100 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0052CC]">
+                                {item.code}
+                              </span>
+                              <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                                {item.title}
+                              </h4>
+                            </div>
+                            <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                              {item.bullets.map((line, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0066FF]" />
+                                  <span>{line}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </Card>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <h4 className="mt-5 text-base font-bold leading-snug text-slate-900">
-                    {mod.title}
-                  </h4>
-                  <p className="mt-1.5 text-[11px] font-medium text-blue-600">
-                    {mod.subtitle}
-                  </p>
-                  <ul className="mt-2.5 space-y-2 text-xs leading-5 text-slate-500">
-                    {mod.bullets.map((line, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
-                        <span>{line}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              ))}
+                );
+              })}
             </div>
           </section>
         </div>
       </div>
 
-      {/* Section 5: Why Choose Vitanix Claim + CTA Banner (on #F8FAFC) */}
-      <div className="w-[94%] max-w-[1200px] mx-auto px-2 sm:px-4 lg:px-6 space-y-12 sm:space-y-16">
-        <div className="space-y-8 pt-2">
-          <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <span className="text-[11px] font-bold text-blue-600 tracking-wider uppercase block">
-              ทำไมต้องเลือกโซลูชันของเรา
-            </span>
-            <AnimatedHeading
-              text="เทคโนโลยีที่ยกระดับการบริการทางการแพทย์อย่างยั่งยืน"
-              className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight"
-            />
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-              โซลูชันของเราได้รับการออกแบบมาเพื่อช่วยให้โรงพยาบาลและองค์กรด้านสุขภาพเพิ่มประสิทธิภาพการดำเนินงาน รองรับ
-              <br className="hidden sm:inline" /> การทำงานแบบดิจิทัล และบริหารจัดการข้อมูลได้อย่างแม่นยำครบวงจร
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {VITANIX_WHY_CHOOSE.map((card) => {
-              const Icon = card.icon;
-              return (
-                <Card
-                  key={card.title}
-                  className="p-6 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-200 transition-all space-y-3"
-                >
-                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${card.iconBoxClass}`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h4 className="text-sm font-bold text-slate-900">{card.title}</h4>
-                  <p className="text-xs text-slate-500 leading-relaxed">{card.desc}</p>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-
+      {/* CTA Banner */}
+      <div className="w-[94%] max-w-[1200px] mx-auto px-2 sm:px-4 lg:px-6">
         <SolutionCtaBanner
           description="เราพร้อมเป็นส่วนหนึ่งในการขับเคลื่อนโรงพยาบาลของคุณด้วยระบบบริหารจัดการงานเคลมที่แม่นยำและครบวงจร"
           secondaryText="ดูโซลูชันทั้งหมด"

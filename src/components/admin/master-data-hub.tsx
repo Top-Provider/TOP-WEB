@@ -24,7 +24,7 @@ import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { AdminLoadingState } from "@/components/admin/admin-loading-state";
-import { toast } from "@/components/ui/toast";
+
 import { fetchRecords, saveRecord } from "@/lib/crud";
 
 // Types
@@ -160,6 +160,7 @@ export function MasterDataHub() {
 
   useEffect(() => {
     refreshData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount
   }, []);
 
   // Filter items by tab and query

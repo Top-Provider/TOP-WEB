@@ -7,6 +7,7 @@ import { listPublicJobs } from "@/lib/public-jobs";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/jobs" },
   title: "Jobs | TOP PROVIDER SYSTEM GROUP",
   description:
     "ร่วมงานกับ บริษัท ท็อป โปรไวเดอร์ ซิสเท็ม กรุ๊ป จำกัด ตำแหน่งงานที่เปิดรับ สมัครงานออนไลน์ และดาวน์โหลดเอกสารสมัครงาน",

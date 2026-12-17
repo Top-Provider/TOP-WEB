@@ -1,31 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import Image from "next/image";
-import Link from "next/link";
+
+
 import { useSearchParams } from "next/navigation";
 import { openContactSocialModal } from "@/components/contact-social-modal";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { SolutionCategoryTabs } from "@/components/solution-category-tabs";
-import {
-  Search,
-  PhoneCall,
-  FileText,
-  X,
-  ArrowRight,
-  ExternalLink,
-  Loader2,
-  Server,
-  Shield,
-  Wifi,
-  HardDrive,
-  Cpu,
-  Layers,
-  CheckCircle2,
-  Activity,
-  Download,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Search, PhoneCall, FileText, X, Cpu, Layers, CheckCircle2 } from "lucide-react";
+
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { MedicalCrossLoader } from "@/components/ui/medical-cross-loader";
@@ -77,7 +60,7 @@ export function NetworkSolutionView({
   const [detailProduct, setDetailProduct] = useState<ExtendedProductItem | null>(null);
 
   // Sub-categories list
-  const [networkCategories, setNetworkCategories] = useState<{ value: string; label: string }[]>(
+  const [, setNetworkCategories] = useState<{ value: string; label: string }[]>(
     SIDEBAR_NETWORK_CATEGORIES.map((c) => ({ value: c, label: c }))
   );
 
@@ -101,7 +84,6 @@ export function NetworkSolutionView({
   // Dedup guards to prevent double-fetching on mount/refresh
   const hasLoadedOptionsRef = useRef(false);
   const hasLoadedProductsRef = useRef(false);
-  const hasLoadedCategoriesRef = useRef(false);
 
   // Fetch program options for Network categories (only once)
   useEffect(() => {

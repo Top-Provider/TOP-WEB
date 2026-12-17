@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Zap, Award, ShieldCheck, TrendingUp, Building2 } from "lucide-react";
+import { Building2 } from "lucide-react";
 import type { PublicCustomer } from "@/lib/public-customers";
 import type { PublicPartner } from "@/lib/public-partners";
 
@@ -45,6 +45,7 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
   const [partners, setPartners] = useState<PublicPartner[]>(initialPartners);
 
   useEffect(() => {
+    if (initialPartners.length > 0 || initialCustomers.length > 0) return;
     const controller = new AbortController();
     fetch("/api/partners", { cache: "no-store", signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
@@ -67,7 +68,7 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
         // Ignore abort/network errors when initialCustomers is already rendered
       });
     return () => controller.abort();
-  }, []);
+  }, [initialPartners.length, initialCustomers.length]);
 
   // Prefer Partner logos when configured in Admin; fall back to customers otherwise
   const { halfItems, durationSeconds } = useMemo(() => {

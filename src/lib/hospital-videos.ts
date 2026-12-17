@@ -26,5 +26,5 @@ export function getHospitalVideoEmbedUrl(value: unknown): string | null {
   const params = new URLSearchParams({ autoplay: "1", mute: "1", playsinline: "1", rel: "0" });
   const start = url.searchParams.get("start") ?? url.searchParams.get("t");
   if (start && /^\d{1,9}s?$/.test(start)) params.set("start", start.replace(/s$/, ""));
-  return `https://www.youtube.com/embed/${id}?${params}`;
+  return `https://www.youtube-nocookie.com/embed/${id}?${params}`;
 }

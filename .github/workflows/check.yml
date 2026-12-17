@@ -10,5 +10,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run check
       - run: npm run build
+        env:
+          # CI has no database: let the ISR home page prerender empty data instead of failing the build.
+          SKIP_DB_AT_BUILD: "1"

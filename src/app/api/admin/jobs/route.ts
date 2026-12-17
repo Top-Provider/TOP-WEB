@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { checkOrigin, requireAdmin } from "@/lib/admin-auth";
+import { checkOrigin, requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
 import { recordId } from "@/lib/data-validation";
 import { query } from "@/lib/db";
@@ -59,7 +59,7 @@ async function listAllJobs() {
 
 export async function GET(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    await requireHrOrAdmin(req);
     const data = await listAllJobs();
     return NextResponse.json(
       { success: true, data },
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobsTable();
 
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobsTable();
 
@@ -159,7 +159,7 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobsTable();
 

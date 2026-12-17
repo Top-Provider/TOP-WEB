@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Banknote,
@@ -49,7 +49,8 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
   const [position, setPosition] = useState("");
   const [notes, setNotes] = useState("");
   const [website, setWebsite] = useState("");
-  const formLoadedAtRef = useRef<number>(Date.now());
+  const formLoadedAtRef = useRef<number>(0);
+  useEffect(() => { formLoadedAtRef.current = Date.now(); }, []);
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);

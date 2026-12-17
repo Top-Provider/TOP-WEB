@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
 import { listActivities, getActivity, ensureActivityVideoColumn } from "@/lib/activity-repository";
 import { activitySchema, recordId } from "@/lib/data-validation";
@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   try {
     const p = req.nextUrl.searchParams;
     const all = p.get("all") === "true";
-    if (all) await requireAdmin(req);
+    if (all) await requireHrOrAdmin(req);
     if (p.has("id")) {
       const data = await getActivity(recordId.parse(p.get("id")), all);
       if (!data) throw new HttpError(404, "ไม่พบกิจกรรม");
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
 }
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    await requireHrOrAdmin(req);
     await ensureActivityVideoColumn();
     const body = activitySchema.parse(await req.json());
     const { customerId, ...activity } = body;
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
 }
 export async function PUT(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    await requireHrOrAdmin(req);
     await ensureActivityVideoColumn();
     const { id, ...body } = await req.json();
     const payload = activitySchema.partial().parse(body);
@@ -56,7 +56,7 @@ export async function PUT(req: NextRequest) {
 }
 export async function DELETE(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    await requireHrOrAdmin(req);
     const id = recordId.parse(req.nextUrl.searchParams.get("id") || (await req.json()).id);
     const data = await pgDelete("TB_ACTIVITIES", id);
     if (!data) throw new HttpError(404, "ไม่พบกิจกรรม");
