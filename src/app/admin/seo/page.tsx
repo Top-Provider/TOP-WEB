@@ -1,15 +1,16 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Search, Pencil, ExternalLink } from "lucide-react";
+import { Search, Pencil, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Modal } from "@/components/ui/modal";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 
 interface Override { title: string; description: string; keywords: string; ogImage: string; noIndex: boolean }
-interface Page { path: string; label: string; defaults: { title: string; description: string; image: string }; override: Override | null }
+interface Page { path: string; label: string; custom: boolean; defaults: { title: string; description: string; image: string }; override: Override | null }
 const EMPTY: Override = { title: "", description: "", keywords: "", ogImage: "", noIndex: false };
 
 function Counter({ value, ideal, max }: { value: string; ideal: number; max: number }) {
@@ -23,6 +24,10 @@ export default function SeoPage() {
   const [editing, setEditing] = useState<Page | null>(null);
   const [form, setForm] = useState<Override>(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [isNew, setIsNew] = useState(false);
+  const [newPath, setNewPath] = useState("");
+  const [newLabel, setNewLabel] = useState("");
+  const [deleting, setDeleting] = useState<Page | null>(null);
 
   const call = async (method: string, body?: unknown) => {
     const res = await fetch("/api/admin/seo", { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
@@ -37,7 +42,11 @@ export default function SeoPage() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const open = (page: Page) => { setEditing(page); setForm(page.override ?? EMPTY); };
+  const open = (page: Page) => { setIsNew(false); setEditing(page); setForm(page.override ?? EMPTY); };
+  const openNew = () => {
+    setIsNew(true); setNewPath("/"); setNewLabel(""); setForm(EMPTY);
+    setEditing({ path: "", label: "เพิ่มหน้าใหม่", custom: true, defaults: { title: "", description: "", image: "" }, override: null });
+  };
   const run = async (task: () => Promise<void>, done: string) => {
     setSaving(true);
     try { await task(); toast.success(done); setEditing(null); await load(); }
@@ -51,7 +60,10 @@ export default function SeoPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2"><Search className="w-6 h-6 text-blue-600" /><h1 className="text-xl font-bold text-slate-900">SEO (การค้นหาบน Google)</h1></div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2"><Search className="w-6 h-6 text-blue-600" /><h1 className="text-xl font-bold text-slate-900">SEO (การค้นหาบน Google)</h1></div>
+        <Button onClick={openNew}><Plus className="w-4 h-4" />เพิ่มหน้า</Button>
+      </div>
       <p className="text-xs text-slate-500 leading-relaxed">
         แก้ชื่อหน้า คำอธิบาย และรูปที่แสดงเมื่อแชร์ลิงก์ของแต่ละหน้า เว้นช่องว่างไว้ = ใช้ค่าเริ่มต้นของระบบ การเปลี่ยนแปลงขึ้นบนเว็บภายในไม่กี่นาที ส่วน Google จะอัปเดตผลค้นหาเองภายในไม่กี่วันถึงไม่กี่สัปดาห์
       </p>
@@ -61,8 +73,8 @@ export default function SeoPage() {
           <tbody className="divide-y divide-slate-100">
             {pages.map((page) => (
               <tr key={page.path}>
-                <td className="px-3 py-2"><div className="font-medium text-slate-800">{page.label}</div><div className="font-mono text-[11px] text-slate-400">{page.path}</div></td>
-                <td className="px-3 py-2 text-slate-700 max-w-xs truncate">{page.override?.title || page.defaults.title}</td>
+                <td className="px-3 py-2"><div className="font-medium text-slate-800">{page.label}{page.custom && <span className="ml-2 rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700">กำหนดเอง</span>}</div><div className="font-mono text-[11px] text-slate-400">{page.path}</div></td>
+                <td className="px-3 py-2 text-slate-700 max-w-xs truncate">{page.override?.title || page.defaults.title || "-"}</td>
                 <td className="px-3 py-2 whitespace-nowrap">
                   {page.override?.noIndex ? <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">ไม่ให้ค้นหา</span>
                     : page.override ? <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">แก้ไขแล้ว</span>
@@ -71,6 +83,7 @@ export default function SeoPage() {
                 <td className="px-3 py-2 text-right whitespace-nowrap">
                   <a href={page.path} target="_blank" rel="noreferrer" className="mr-2 inline-flex text-slate-400 hover:text-slate-600" aria-label="เปิดหน้า"><ExternalLink className="w-4 h-4" /></a>
                   <Button size="sm" variant="outline" onClick={() => open(page)}><Pencil className="w-3.5 h-3.5" />แก้ไข</Button>
+                  {page.custom && <Button size="sm" variant="ghost" className="ml-1 text-rose-600 hover:text-rose-700" onClick={() => setDeleting(page)} aria-label="ลบ"><Trash2 className="w-3.5 h-3.5" /></Button>}
                 </td>
               </tr>
             ))}
@@ -79,22 +92,30 @@ export default function SeoPage() {
         </table>
       </div>
 
-      <Modal isOpen={!!editing} onClose={() => setEditing(null)} title={`SEO: ${editing?.label ?? ""}`} description={editing?.path} maxWidth="2xl"
+      <Modal isOpen={!!editing} onClose={() => setEditing(null)} title={isNew ? "เพิ่มหน้า SEO" : `SEO: ${editing?.label ?? ""}`} description={isNew ? "ใช้กับหน้าที่มีอยู่ในเว็บแล้ว และจะถูกเพิ่มใน sitemap" : editing?.path} maxWidth="2xl"
         footer={editing && (
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <Button variant="ghost" disabled={saving || !editing.override} onClick={() => run(() => call("DELETE", { path: editing.path }), "กลับไปใช้ค่าเริ่มต้นแล้ว")}>ใช้ค่าเริ่มต้น</Button>
+            {!isNew && !editing.custom ? <Button variant="ghost" disabled={saving || !editing.override} onClick={() => run(() => call("DELETE", { path: editing.path }), "กลับไปใช้ค่าเริ่มต้นแล้ว")}>ใช้ค่าเริ่มต้น</Button> : <span />}
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setEditing(null)} disabled={saving}>ยกเลิก</Button>
-              <Button disabled={saving} onClick={() => run(() => call("PUT", { path: editing.path, ...form }), "บันทึกแล้ว")}>{saving ? "กำลังบันทึก..." : "บันทึก"}</Button>
+              <Button disabled={saving} onClick={() => run(() => call("PUT", isNew ? { path: newPath.trim(), label: newLabel.trim(), isNew: true, ...form } : { path: editing.path, ...form }), isNew ? "เพิ่มแล้ว" : "บันทึกแล้ว")}>{saving ? "กำลังบันทึก..." : "บันทึก"}</Button>
             </div>
           </div>
         )}>
         {editing && (
           <div className="space-y-4">
+            {isNew && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">ชื่อเรียกในหลังบ้าน</span>
+                  <Input value={newLabel} maxLength={80} placeholder="เช่น หน้าโปรโมชัน" onChange={(e) => setNewLabel(e.target.value)} /></label>
+                <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">ที่อยู่หน้า (Path)</span>
+                  <Input value={newPath} maxLength={200} className="font-mono" placeholder="/promotion" onChange={(e) => setNewPath(e.target.value)} /></label>
+              </div>
+            )}
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div className="text-[11px] text-slate-500">ตัวอย่างบน Google</div>
               <div className="truncate text-base text-blue-700">{shownTitle}</div>
-              <div className="text-xs text-emerald-700">topprovider.co.th{editing.path === "/" ? "" : editing.path}</div>
+              <div className="text-xs text-emerald-700">topprovider.co.th{isNew ? newPath : editing.path === "/" ? "" : editing.path}</div>
               <div className="line-clamp-2 text-xs text-slate-600">{shownDescription}</div>
             </div>
             <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">ชื่อหน้า (Title)</span>
@@ -116,6 +137,9 @@ export default function SeoPage() {
           </div>
         )}
       </Modal>
+      <ConfirmDialog isOpen={!!deleting} onClose={() => setDeleting(null)} itemName={deleting?.label} isLoading={saving}
+        description="ลบรายการ SEO นี้ออกจากรายการและ sitemap (ตัวหน้าเว็บจริงไม่ถูกลบ)"
+        onConfirm={async () => { if (!deleting) return; const target = deleting; setSaving(true); try { await call("DELETE", { path: target.path }); toast.success("ลบแล้ว"); setDeleting(null); await load(); } catch (error) { toast.error(error instanceof Error ? error.message : "ลบไม่สำเร็จ"); } finally { setSaving(false); } }} />
     </div>
   );
 }

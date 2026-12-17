@@ -6,7 +6,7 @@ const SUFFIX = "TOP PROVIDER SYSTEM GROUP";
 const FALLBACK_IMAGE = "/images/Top Office.jpg";
 
 export interface SeoPageDef { path: string; label: string; title: string; description: string; image?: string; canonical?: string }
-export interface SeoOverride { path: string; title: string | null; description: string | null; keywords: string | null; og_image: string | null; no_index: boolean }
+export interface SeoOverride { path: string; title: string | null; description: string | null; keywords: string | null; og_image: string | null; no_index: boolean; label?: string | null; is_custom?: boolean }
 
 /** Every public page whose SEO can be edited. The values here are the defaults used when no override is saved. */
 export const SEO_PAGES: SeoPageDef[] = [
@@ -27,10 +27,14 @@ export const SEO_PAGES: SeoPageDef[] = [
 
 export const findSeoPage = (path: string) => SEO_PAGES.find((page) => page.path === path);
 
+/** Where an admin may add their own SEO entry: a normal site path, never the back office or API. */
+export const CUSTOM_PATH = /^\/(?!admin(\/|$)|api(\/|$))[A-Za-z0-9\-_/]+$/;
+export const customDef = (path: string, label: string): SeoPageDef => ({ path, label, title: `${label} | ${SUFFIX}`, description: "" });
+
 /** Saved overrides by path. Never throws: without a database (or before the migration) pages simply use the defaults. */
 export async function listSeoOverrides(): Promise<Map<string, SeoOverride>> {
   try {
-    const result = await query("SELECT path, title, description, keywords, og_image, no_index FROM seo_pages");
+    const result = await query("SELECT path, title, description, keywords, og_image, no_index, label, is_custom FROM seo_pages");
     return new Map(result.rows.map((row) => [String(row.path), row as SeoOverride]));
   } catch { return new Map(); }
 }
@@ -56,12 +60,12 @@ export function buildSeoMetadata(def: SeoPageDef, override?: SeoOverride | null)
 
 /** Metadata for a registered public page: code defaults, overridden by what an admin saved in /admin/seo. */
 export async function seoMetadata(path: string): Promise<Metadata> {
-  const def = findSeoPage(path);
-  if (!def) return {};
   let override: SeoOverride | null = null;
   try {
-    const result = await query("SELECT path, title, description, keywords, og_image, no_index FROM seo_pages WHERE path = $1", [path]);
+    const result = await query("SELECT path, title, description, keywords, og_image, no_index, label, is_custom FROM seo_pages WHERE path = $1", [path]);
     override = (result.rows[0] as SeoOverride | undefined) ?? null;
   } catch { /* defaults */ }
+  const def = findSeoPage(path) ?? (override?.is_custom ? customDef(path, override.label || path) : undefined);
+  if (!def) return {};
   return buildSeoMetadata(def, override);
 }

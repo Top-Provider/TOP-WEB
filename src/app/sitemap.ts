@@ -22,8 +22,10 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-  const hidden = new Set([...(await listSeoOverrides()).values()].filter((o) => o.no_index).map((o) => o.path));
-  return PUBLIC_PATHS.filter((path) => !hidden.has(path)).map((path) => ({
+  const overrides = await listSeoOverrides();
+  const hidden = new Set([...overrides.values()].filter((o) => o.no_index).map((o) => o.path));
+  const custom = [...overrides.values()].filter((o) => o.is_custom).map((o) => o.path);
+  return [...PUBLIC_PATHS, ...custom].filter((path) => !hidden.has(path)).map((path) => ({
     url: `${BASE_URL}${path === "/" ? "" : path}`,
     lastModified,
     changeFrequency: path === "/" || path === "/activities" ? "weekly" : "monthly",

@@ -40,7 +40,9 @@ test('only admins can read or change SEO; HR and anonymous are refused', async (
 });
 test('saving validates the page and the image link, upserts, audits, and an all-empty save resets to defaults', async () => {
   let log = dbAs('admin');
-  assert.equal((await route.PUT(req('PUT', { path: '/admin', title: 'x' }))).status, 404);
+  assert.equal((await route.PUT(req('PUT', { path: '/admin', label: 'x', isNew: true }))).status, 400);
+  assert.equal((await route.PUT(req('PUT', { path: '/api/x', label: 'x', isNew: true }))).status, 400);
+  assert.equal((await route.PUT(req('PUT', { path: '/never-added', title: 'x' }))).status, 404);
   assert.equal((await route.PUT(req('PUT', { path: '/jobs', ogImage: 'javascript:alert(1)' }))).status, 400);
   assert.equal((await route.PUT(req('PUT', { path: '/jobs', ogImage: 'http://insecure.example/x.jpg' }))).status, 400);
   assert.equal((await route.PUT(req('PUT', { path: '/jobs', ogImage: '//evil.example/x.jpg' }))).status, 400);
@@ -62,4 +64,28 @@ test('GET lists every page with defaults and DELETE needs a known path', async (
   assert.equal(body.pages.length, seo.SEO_PAGES.length); assert.equal(body.pages[0].override, null);
   assert.equal((await route.DELETE(req('DELETE', { path: '/nope' }))).status, 404);
   assert.equal((await route.DELETE(req('DELETE', { path: '/jobs' }))).status, 200);
+});
+test('custom entries: create needs a label and a safe new path; edit and delete only touch custom rows', async () => {
+  let log = dbAs('admin');
+  assert.equal((await route.PUT(req('PUT', { path: 'no-slash', label: 'x', isNew: true }))).status, 400);
+  assert.equal((await route.PUT(req('PUT', { path: '/has space', label: 'x', isNew: true }))).status, 400);
+  assert.equal((await route.PUT(req('PUT', { path: '/promo', isNew: true }))).status, 400);
+  assert.equal((await route.PUT(req('PUT', { path: '/jobs', label: 'x', isNew: true }))).status, 409);
+  const ok = await route.PUT(req('PUT', { path: '/promo', label: 'โปรโมชัน', isNew: true, title: 'โปรโมชัน', noIndex: false }));
+  assert.equal(ok.status, 200);
+  const insert = log.find(([sql]) => sql.includes('is_custom') && sql.startsWith('INSERT INTO seo_pages'));
+  assert.equal(insert[1][0], '/promo'); assert.equal(insert[1][7], 'โปรโมชัน');
+  assert.ok(log.some(([sql, v]) => sql.startsWith('INSERT INTO admin_audit_log') && v[2] === 'seo.create'));
+  globalThis.topDbPool = { query: async (sql) => sql.includes('FROM admin_sessions') ? { rows: [{ id: 1, username: 'a@x.co', role: 'admin' }] } : sql.startsWith('SELECT is_custom') ? { rows: [{ is_custom: true }] } : { rows: [] } };
+  assert.equal((await route.PUT(req('PUT', { path: '/promo', title: 'ใหม่' }))).status, 200);
+  assert.equal((await route.PUT(req('PUT', { path: '/promo', label: 'x', isNew: true }))).status, 409);
+  log = dbAs('admin');
+  assert.equal((await route.DELETE(req('DELETE', { path: '/promo' }))).status, 404);
+  globalThis.topDbPool = { query: async (sql) => sql.includes('FROM admin_sessions') ? { rows: [{ id: 1, username: 'a@x.co', role: 'admin' }] } : sql.startsWith('DELETE FROM seo_pages') ? { rows: [{ path: '/promo' }] } : { rows: [] } };
+  assert.equal((await route.DELETE(req('DELETE', { path: '/promo' }))).status, 200);
+});
+test('a custom entry shapes metadata for its own path', async () => {
+  globalThis.topDbPool = { query: async () => ({ rows: [{ path: '/promo', title: null, description: 'ลดราคา', keywords: null, og_image: null, no_index: false, label: 'โปรโมชัน', is_custom: true }] }) };
+  const meta = await seo.seoMetadata('/promo');
+  assert.equal(meta.title, 'โปรโมชัน | TOP PROVIDER SYSTEM GROUP'); assert.equal(meta.description, 'ลดราคา'); assert.equal(meta.alternates.canonical, '/promo');
 });
