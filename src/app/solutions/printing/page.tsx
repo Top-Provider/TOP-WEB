@@ -10,6 +10,7 @@ import type { ProductItemResponse } from "@/app/api/products/route";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/solutions/printing" },
   title: "Printing & Supply Solution | TOP PROVIDER SYSTEM GROUP",
   description:
     "ศูนย์รวมเครื่องพิมพ์คุณภาพสูง หมึกพิมพ์ ริบบอนบาร์โค้ด และวัสดุสิ้นเปลืองทางการแพทย์สำหรับโรงพยาบาลและองค์กร พร้อมสเปกและเอกสาร Datasheet / TOR",

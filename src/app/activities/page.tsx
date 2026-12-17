@@ -9,6 +9,7 @@ import { ActivitiesView } from "@/components/activities-view";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/activities" },
   title: "Company Activities & Events | TOP PROVIDER SYSTEM GROUP",
   description:
     "รวมภาพกิจกรรม งานสัมมนา เวิร์กช็อป และช่วงเวลาสำคัญของทีมและพันธมิตร บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด",

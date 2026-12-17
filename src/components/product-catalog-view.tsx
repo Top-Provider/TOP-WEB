@@ -1,32 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import Image from "next/image";
+
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { openContactSocialModal } from "@/components/contact-social-modal";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
-import {
-  Search,
-  FileText,
-  Download,
-  ExternalLink,
-  Printer,
-  Package,
-  Layers,
-  CheckCircle2,
-  Tag,
-  ArrowRight,
-  PhoneCall,
-  ChevronRight,
-  Filter,
-  SlidersHorizontal,
-  X,
-  Sparkles,
-  Image as ImageIcon,
-  ArrowUpRight,
-  Loader2,
-} from "lucide-react";
+import { Search, FileText, Printer, Package, PhoneCall, ChevronRight, X, Sparkles, Image as ImageIcon, ArrowUpRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { MedicalCrossLoader } from "@/components/ui/medical-cross-loader";
@@ -154,10 +134,6 @@ export function ProductCatalogView({
     });
   }, [products, activeType, selectedBrand, search]);
 
-  const handleInquireProduct = (productName: string) => {
-    setDetailProduct(null);
-    router.push(`/#contact?subject=${encodeURIComponent(productName)}`);
-  };
 
   return (
     <div className="w-full">

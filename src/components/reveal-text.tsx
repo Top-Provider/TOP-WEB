@@ -35,7 +35,8 @@ export function RevealText({
 }: RevealTextProps) {
   const graphemes = splitGraphemes(text);
   return (
-    <Component className={className} style={{ color: finalColor }} aria-label={text}>
+    <Component className={className} style={{ color: finalColor }}>
+      <span className="sr-only">{text}</span>
       {graphemes.map((character, index) => (
         <motion.span
           key={`${character}-${index}`}

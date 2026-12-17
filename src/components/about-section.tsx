@@ -21,7 +21,7 @@ export function AboutSection() {
                 ABOUT US
               </span>
               <span className="w-8 h-px bg-slate-300" />
-              <span className="px-3 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0066FF] border border-blue-200/70">
+              <span className="px-3 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0052CC] border border-blue-200/70">
                 Company
               </span>
             </div>
@@ -43,7 +43,7 @@ export function AboutSection() {
               <RevealText
                 as="span"
                 text="SYSTEM GROUP ."
-                finalColor="#F59E0B"
+                finalColor="#D97706"
                 isActive={isHeaderInView}
                 colorize
                 delay={0.25}

@@ -1,30 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import {
-  Users,
-  UserPlus,
-  Search,
-  Edit2,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  Briefcase,
-  Mail,
-  Phone,
-  Building,
-  Upload,
-  User,
-  RefreshCw,
-  Eye,
-  Star,
-  Award,
-  Sparkles,
-  LayoutGrid,
-} from "lucide-react";
+import { Users, UserPlus, Search, Edit2, Trash2, CheckCircle2, XCircle, Briefcase, Mail, Phone, Building, Upload, User, RefreshCw, Eye, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+
 import { Select, SelectOption } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
@@ -264,18 +244,6 @@ export default function AdminUsersPage() {
     return list;
   }, [formData.prefix_en]);
 
-  const jobSelectOptions: SelectOption[] = useMemo(() => {
-    return [
-      { value: "", label: "-- ไม่ระบุ (ทั่วไป) --" },
-      ...jobOptions.map((opt) => ({
-        value: opt.value,
-        label: `${opt.value} - ${opt.label.split(" - ")[1] || opt.label}`,
-        badge: ["CEO", "MD", "CIO", "CFO", "CTO", "COO", "VP"].includes(opt.value)
-          ? "Executive"
-          : undefined,
-      })),
-    ];
-  }, [jobOptions]);
 
   const jobFilterOptions: SelectOption[] = useMemo(() => {
     return [
@@ -336,28 +304,6 @@ export default function AdminUsersPage() {
   };
 
   // เมื่อเลือก job_role: แนะนำ badge หรือเปิด show_on_home ให้อัตโนมัติหากเป็นผู้บริหาร
-  const handleJobRoleChange = (roleValue: string) => {
-    const isExecutive = ["CEO", "MD", "CIO", "CFO", "CTO", "COO", "VP"].includes(roleValue);
-    setFormData((prev) => {
-      let suggestedBadge = prev.badge;
-      if (!suggestedBadge) {
-        if (roleValue === "CEO") suggestedBadge = "Chief Executive Officer";
-        else if (roleValue === "MD") suggestedBadge = "Managing Director";
-        else if (roleValue === "CIO") suggestedBadge = "Chief Information Officer";
-        else if (roleValue === "CFO") suggestedBadge = "Chief Financial Officer";
-        else if (roleValue === "CTO") suggestedBadge = "Chief Technology Officer";
-        else if (roleValue === "COO") suggestedBadge = "Chief Operating Officer";
-        else if (roleValue === "VP") suggestedBadge = "VP Engineering";
-      }
-
-      return {
-        ...prev,
-        job_role: roleValue,
-        badge: suggestedBadge,
-        show_on_home: isExecutive ? true : prev.show_on_home,
-      };
-    });
-  };
 
   // บันทึกข้อมูล
   const handleSave = async (e: React.FormEvent) => {

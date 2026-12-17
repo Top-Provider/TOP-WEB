@@ -10,6 +10,7 @@ import type { ProductItemResponse } from "@/app/api/products/route";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/solutions/hardware" },
   title: "Hardware Solution | TOP PROVIDER SYSTEM GROUP",
   description:
     "ศูนย์รวมอุปกรณ์ฮาร์ดแวร์ทางการแพทย์และไอทีระดับองค์กร (Handheld Barcode Scanner, Barcode Scanner, All-in-One PC, Scanner ความเร็วสูง, UPS, Display, Projector) พร้อม Datasheet และ TOR",

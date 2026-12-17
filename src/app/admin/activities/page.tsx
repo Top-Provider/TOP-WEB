@@ -1,27 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import {
-  Calendar,
-  Plus,
-  Search,
-  Edit2,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  MapPin,
-  Image as ImageIcon,
-  Tag,
-  Star,
-  RefreshCw,
-  Eye,
-  Upload,
-  X,
-  Layers,
-  Sparkles,
-  ExternalLink,
-  Building2,
-} from "lucide-react";
+import { Calendar, Plus, Search, Edit2, Trash2, CheckCircle2, MapPin, Image as ImageIcon, Tag, Star, RefreshCw, Eye, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,7 +14,7 @@ import { VideoUpload } from "@/components/ui/video-upload";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { toast } from "@/components/ui/toast";
-import { fetchRecords, saveRecord } from "@/lib/crud";
+import { fetchRecords } from "@/lib/crud";
 import { ActivityItem, CATEGORY_OPTIONS, formatThaiDate, getActivityVideoEmbedUrl, getActivityVideoThumbnailUrl } from "@/lib/activities";
 
 const DEFAULT_CATEGORY_OPTIONS = CATEGORY_OPTIONS.filter(option => option.value !== "all");
@@ -149,6 +129,7 @@ export default function AdminActivitiesPage() {
 
   useEffect(() => {
     loadData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount
   }, []);
 
   // Filter Categories for Select Component
@@ -1062,7 +1043,7 @@ export default function AdminActivitiesPage() {
                       allowFullScreen
                     />
                   ) : (
-                    <video src={viewActivity.video_url} controls playsInline className="h-full w-full" />
+                    <video src={viewActivity.video_url} preload="metadata" controls playsInline className="h-full w-full" />
                   )}
                 </div>
               );

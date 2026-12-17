@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { UploadCloud, X, RefreshCw, Link as LinkIcon, Image as ImageIcon, Download } from "lucide-react";
+import { UploadCloud, X, RefreshCw, Link as LinkIcon, Download } from "lucide-react";
 import { cn } from "cn";
 
 interface ImageUploadProps {

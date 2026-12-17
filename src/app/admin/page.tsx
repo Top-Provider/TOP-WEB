@@ -4,16 +4,7 @@ import { Card } from "@/components/ui/card";
 import { query } from "@/lib/db";
 import { HOSPITAL_VIDEO_CATEGORY } from "@/lib/hospital-videos";
 import { isDbConnectionError } from "@/lib/api-error";
-import {
-  Package,
-  Layers,
-  FolderTree,
-  ArrowUpRight,
-  LayoutGrid,
-  Users,
-  Calendar,
-  Building2,
-} from "lucide-react";
+import { Package, FolderTree, ArrowUpRight, LayoutGrid, Users, Calendar, Building2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -119,14 +110,6 @@ export default async function AdminDashboardPage() {
       color: "bg-blue-50 text-blue-600 border-blue-100",
     },
     {
-      title: "จัดการโปรแกรม (Programs)",
-      count: stats.programs.toLocaleString("th-TH"),
-      desc: "Vitanix Claim, Panacea Plus HIS ฯลฯ",
-      href: "/admin/programs",
-      icon: Layers,
-      color: "bg-emerald-50 text-emerald-600 border-emerald-100",
-    },
-    {
       title: "การ์ดภาพรวมโซลูชัน",
       count: stats.solutionTopics.toLocaleString("th-TH"),
       desc: "Printer, Supply, Hardware, Network",
@@ -204,7 +187,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Quick Action Tables Guide using UI Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {/* Master Products Guide */}
         <Card className="p-6 space-y-4">
           <div className="flex items-center justify-between">
@@ -240,48 +223,6 @@ export default async function AdminDashboardPage() {
                     }`}
                   >
                     {p.is_active ? "พร้อมแสดงผล" : "ปิดใช้งาน"}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-
-        {/* Programs Guide */}
-        <Card className="p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-emerald-600" />
-              <span>ซอฟต์แวร์โรงพยาบาล (Programs)</span>
-            </h3>
-            <Link
-              href="/admin/programs"
-              className="text-xs text-blue-600 hover:underline font-medium"
-            >
-              ดูทั้งหมด →
-            </Link>
-          </div>
-          <div className="divide-y divide-slate-100 text-xs">
-            {stats.recentPrograms.length === 0 ? (
-              <div className="py-4 text-slate-400">ยังไม่มีข้อมูลโปรแกรม</div>
-            ) : (
-              stats.recentPrograms.map((prog) => (
-                <div key={prog.id} className="py-3 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-bold text-slate-800 truncate">{prog.name}</p>
-                    <p className="text-slate-400 truncate">
-                      {prog.category_id || "Software"}
-                      {prog.video_url ? " • มีคลิปวิดีโอสาธิต" : ""}
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 px-2.5 py-1 rounded-full font-medium ${
-                      prog.is_active
-                        ? "bg-emerald-50 text-emerald-600"
-                        : "bg-slate-100 text-slate-500"
-                    }`}
-                  >
-                    {prog.is_active ? "พร้อมแสดงผล" : "ปิดใช้งาน"}
                   </span>
                 </div>
               ))

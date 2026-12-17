@@ -1,23 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import Image from "next/image";
-import Link from "next/link";
+
+
 import { useSearchParams } from "next/navigation";
 import { openContactSocialModal } from "@/components/contact-social-modal";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { SolutionCategoryTabs } from "@/components/solution-category-tabs";
-import {
-  Search,
-  PhoneCall,
-  FileText,
-  X,
-  ArrowRight,
-  ExternalLink,
-  Loader2,
-  Image as ImageIcon,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Search, PhoneCall, FileText, X, Image as ImageIcon } from "lucide-react";
+
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { MedicalCrossLoader } from "@/components/ui/medical-cross-loader";
@@ -95,7 +86,6 @@ export function PrintingSolutionView({
   // Dedup guards to prevent double-fetching on mount/refresh
   const hasLoadedOptionsRef = useRef(false);
   const hasLoadedProductsRef = useRef(false);
-  const hasLoadedCategoriesRef = useRef(false);
 
   // Fetch program options for Printer & Supply categories (only once)
   useEffect(() => {

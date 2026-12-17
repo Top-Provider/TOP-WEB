@@ -56,10 +56,6 @@ const defaultFormState: ProductFormState = {
   is_active: true,
 };
 
-const CATEGORY_OPTIONS = [
-  { value: "Printing", label: "Printing & Supply" },
-  { value: "Network", label: "Network & Server Solution" },
-];
 
 const FILTER_CATEGORY_OPTIONS = [
   { value: "all", label: "ทุกหมวดหมู่ (All Categories)" },

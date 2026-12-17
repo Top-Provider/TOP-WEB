@@ -51,7 +51,7 @@ export function ActivityDetail({ activity, onClose }: { activity: ActivityItem; 
                 allowFullScreen
               />
             ) : (
-              <video src={detail.video_url} controls playsInline className="h-full w-full" />
+              <video src={detail.video_url} preload="metadata" controls playsInline className="h-full w-full" />
             )}
           </div>
         );

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdmin, requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
 import { recordId } from "@/lib/data-validation";
 import { query } from "@/lib/db";
@@ -73,7 +73,7 @@ async function listCustomers(activeOnly = false) {
 
 export async function GET(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    await requireHrOrAdmin(req);
     const data = await listCustomers(req.nextUrl.searchParams.get("activeOnly") === "true");
     return NextResponse.json(
       { success: true, data },
