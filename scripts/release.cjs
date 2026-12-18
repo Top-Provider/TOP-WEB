@@ -3,7 +3,7 @@
  * npm run deploy — commit งานที่ค้าง, เช็คโค้ด, push ขึ้น main แล้วติด tag เวอร์ชันใหม่
  * server (deploy/auto-deploy.sh) จะเห็น tag แล้ว deploy เองหลัง GitHub Checks ผ่าน
  *
- *   npm run deploy                          ถามข้อความ commit, ขึ้นเลข patch (v1.0.0 -> v1.0.1)
+ *   npm run deploy                          คิดข้อความ commit ให้ (กด Enter ใช้ได้เลย), ขึ้นเลข patch (v1.0.0 -> v1.0.1)
  *   npm run deploy -- "แก้หน้าแรกโหลดช้า"     ใส่ข้อความ commit มาเลย
  *   npm run deploy -- minor "เพิ่มหน้า SEO"   ขึ้นเลข minor (v1.0.1 -> v1.1.0); major ก็ได้
  *   npm run deploy -- v2.0.0 "..."          กำหนดเลขเอง
@@ -17,9 +17,10 @@ const readline = require("node:readline/promises");
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith("-")));
 const positional = args.filter((a) => !a.startsWith("-"));
-const DRY = flags.has("--dry-run");
-const SKIP_CHECKS = flags.has("--skip-checks");
-const YES = flags.has("-y") || flags.has("--yes");
+// PowerShell กิน "--" ของ npm run ทำให้ npm เก็บ --dry-run / -y เป็น config ของตัวเอง (npm_config_*) จึงต้องอ่านทั้งสองทาง
+const DRY = flags.has("--dry-run") || process.env.npm_config_dry_run === "true";
+const SKIP_CHECKS = flags.has("--skip-checks") || process.env.npm_config_skip_checks === "true";
+const YES = flags.has("-y") || flags.has("--yes") || process.env.npm_config_yes === "true";
 
 let bump = "patch";
 let explicitVersion = null;
@@ -74,6 +75,39 @@ function nextVersion(latest) {
   return `v${maj}.${min}.${pat}`;
 }
 
+/** ชื่อไฟล์แบบสั้น: route.ts / page.tsx ใส่ชื่อโฟลเดอร์ด้วยให้รู้ว่าอันไหน ([id] ตัดทิ้ง) */
+function shortName(filePath) {
+  const segs = filePath.split("/").filter((s) => s && !/^\[.*\]$/.test(s));
+  const base = segs[segs.length - 1] || filePath;
+  return /^(route|page|layout|index|loading|error)\.[cm]?[jt]sx?$/.test(base) && segs.length > 1
+    ? `${segs[segs.length - 2]}/${base}`
+    : base;
+}
+
+/** สร้างข้อความ commit จาก git status เช่น "v1.0.2: แก้ footer.tsx, software/route.ts · เพิ่ม video-response.ts +2" */
+function autoMessage(version, statusLines) {
+  const groups = { "เพิ่ม": [], "แก้": [], "ลบ": [] };
+  for (const line of statusLines) {
+    if (!line.trim()) continue;
+    const code = line.slice(0, 2);
+    const file = line.slice(3).replace(/^"|"$/g, "").split(" -> ").pop();
+    const verb = code.includes("?") || code.includes("A") ? "เพิ่ม" : code.includes("D") ? "ลบ" : "แก้";
+    const name = shortName(file);
+    if (!groups[verb].includes(name)) groups[verb].push(name);
+  }
+  const MAX_NAMES = 4;
+  let shown = 0;
+  const parts = [];
+  for (const [verb, names] of Object.entries(groups)) {
+    if (!names.length) continue;
+    const take = names.slice(0, Math.max(0, MAX_NAMES - shown));
+    shown += take.length;
+    const rest = names.length - take.length;
+    parts.push(take.length ? `${verb} ${take.join(", ")}${rest ? ` +${rest}` : ""}` : `${verb} ${names.length} ไฟล์`);
+  }
+  return `${version}: ${parts.join(" · ")}`;
+}
+
 function versionGreater(a, b) {
   const pa = a.slice(1).split(".").map(Number);
   const pb = b.slice(1).split(".").map(Number);
@@ -101,11 +135,6 @@ async function main() {
   if (files.length) {
     console.log(`\nไฟล์ที่จะ commit (${files.length}):`);
     console.log(status.split("\n").map((l) => `  ${l}`).join("\n"));
-    if (!message) {
-      if (YES || !process.stdin.isTTY) fail('ใส่ข้อความ commit ด้วย เช่น npm run deploy -- "แก้หน้าแรกโหลดช้า"');
-      message = await ask("\nข้อความ commit: ");
-      if (!message) fail("ยกเลิก: ไม่มีข้อความ commit");
-    }
   } else {
     console.log("\nไม่มีไฟล์ค้าง commit");
   }
@@ -126,9 +155,21 @@ async function main() {
     return;
   }
 
+  // ไม่ได้ใส่ข้อความ commit มา: คิดให้จากไฟล์ที่เปลี่ยน แล้วให้กด Enter ใช้ได้เลย หรือพิมพ์ใหม่
+  if (files.length && !message) {
+    const suggested = autoMessage(version, status.split("\n"));
+    if (!YES && !DRY && process.stdin.isTTY) {
+      message = (await ask(`\nข้อความ commit [Enter = "${suggested}"]: `)) || suggested;
+    } else {
+      message = suggested;
+    }
+  }
+
   console.log(`\nสรุป: ${latest || "(ยังไม่มี tag)"} → ${version}${message ? `  "${message}"` : ""}`);
   if (behind > 0) console.log(`main บน GitHub มี ${behind} commit ใหม่ จะ pull --rebase ก่อน push`);
-  if (!YES && !DRY && process.stdin.isTTY) {
+  if (!YES && !DRY) {
+    // ไม่มีคีย์บอร์ดให้ตอบ (เช่นรันจากสคริปต์อื่น) = หยุด ไม่ push เอง ต้องใส่ -y ชัดๆ
+    if (!process.stdin.isTTY) fail("ไม่มีคนยืนยัน: ถ้าตั้งใจให้รันเลยให้ใส่ -y");
     const ok = await ask("ดำเนินการต่อ? (y/N) ");
     if (!/^y(es)?$/i.test(ok)) fail("ยกเลิก");
   }
