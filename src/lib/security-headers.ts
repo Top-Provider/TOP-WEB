@@ -7,7 +7,9 @@ export interface SecurityHeaderEntry {
  * Builds Content-Security-Policy tailored to TOP-WEB (Next.js, Google Fonts, YouTube embeds, base64/external images).
  */
 export function buildContentSecurityPolicy(isDev: boolean): string {
-  const scriptSrc = isDev ? "'self' 'unsafe-inline' 'unsafe-eval'" : "'self' 'unsafe-inline'";
+  // challenges.cloudflare.com: Turnstile human check on the job application form (script + its iframe).
+  const turnstile = "https://challenges.cloudflare.com";
+  const scriptSrc = isDev ? `'self' 'unsafe-inline' 'unsafe-eval' ${turnstile}` : `'self' 'unsafe-inline' ${turnstile}`;
   const connectSrc = isDev ? "'self' ws: wss:" : "'self'";
 
   return [
@@ -21,7 +23,7 @@ export function buildContentSecurityPolicy(isDev: boolean): string {
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
-    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+    `frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com ${turnstile}`,
     `connect-src ${connectSrc}`,
   ].join("; ");
 }

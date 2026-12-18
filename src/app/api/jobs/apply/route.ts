@@ -6,6 +6,7 @@ import { sendMail, type MailAttachment } from "@/lib/mailer";
 import { hashToken } from "@/lib/password";
 import { readFormDataLimited } from "@/lib/request-body";
 import { attachmentFilename } from "@/lib/job-attachments";
+import { requireTurnstile, TURNSTILE_FIELD } from "@/lib/turnstile";
 
 const MAX_FILES = 3;
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB per file
@@ -49,10 +50,13 @@ function isRateLimited(bucketKey: string, limit: number, now: number): boolean {
  * The first X-Forwarded-For entry is whatever the client sent, so keying on it let anyone skip the per-IP limit.
  * Without a trusted header every request shares one bucket (fine for local dev; production sets the header).
  */
-function getClientIpKey(req: NextRequest): string {
+function getClientIp(req: NextRequest): string {
   const ipHeader = process.env.TRUSTED_IP_HEADER?.trim().toLowerCase();
-  const ip = ipHeader ? req.headers.get(ipHeader)?.split(",")[0]?.trim() : "";
-  return hashToken(`ip:${ip || "unknown"}`);
+  return (ipHeader ? req.headers.get(ipHeader)?.split(",")[0]?.trim() : "") || "";
+}
+
+function getClientIpKey(req: NextRequest): string {
+  return hashToken(`ip:${getClientIp(req) || "unknown"}`);
 }
 
 const applySchema = z.object({
@@ -126,6 +130,9 @@ export async function POST(req: NextRequest) {
       position: String(formData.get("position") ?? ""),
       notes: String(formData.get("notes") ?? ""),
     });
+
+    // Human check (Cloudflare Turnstile). No-op until TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are set.
+    await requireTurnstile(formData.get(TURNSTILE_FIELD), getClientIp(req) || null);
 
     const emailKey = hashToken(`email:${parsed.email.toLowerCase()}`);
     if (isRateLimited(emailKey, MAX_REQUESTS_PER_EMAIL, now)) {

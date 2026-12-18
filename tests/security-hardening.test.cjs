@@ -226,3 +226,57 @@ test("catalog topics and public software-details send links instead of base64", 
   assert.equal(pub.data.architecture_image, "/api/software-image/3?field=architecture_image");
   assert.doesNotMatch(JSON.stringify(pub), /base64/);
 });
+
+test("Turnstile stays off until both keys are set, then the job form needs a valid token", async () => {
+  const { turnstileSiteKey } = require("../src/lib/turnstile.ts");
+  const realFetch = globalThis.fetch;
+  const saved = { site: process.env.TURNSTILE_SITE_KEY, secret: process.env.TURNSTILE_SECRET_KEY, smtp: process.env.SMTP_HOST };
+  delete process.env.SMTP_HOST; // never send a real email from a test
+  process.env.HR_EMAIL = "hr@example.com";
+  process.env.TRUSTED_IP_HEADER = "cf-connecting-ip";
+  let ipN = 10;
+  const send = (token) => {
+    const req = applyRequest({ ip: `198.51.100.${ipN++}` });
+    return req.formData().then((fd) => {
+      if (token !== undefined) fd.append("cf-turnstile-response", token);
+      return jobsApply.POST(new NextRequest(`${origin}/api/jobs/apply`, { method: "POST", headers: { origin, "cf-connecting-ip": `203.0.113.${ipN}` }, body: fd }));
+    });
+  };
+  try {
+    delete process.env.TURNSTILE_SITE_KEY;
+    process.env.TURNSTILE_SECRET_KEY = "secret-only";
+    assert.equal(turnstileSiteKey(), null, "one key alone keeps it off");
+
+    process.env.TURNSTILE_SITE_KEY = "site-key";
+    assert.equal(turnstileSiteKey(), "site-key");
+
+    const missing = await send(undefined);
+    assert.equal(missing.status, 400);
+
+    const calls = [];
+    globalThis.fetch = async (url, init) => {
+      calls.push({ url: String(url), body: String(init.body) });
+      return new Response(JSON.stringify({ success: false, "error-codes": ["invalid-input-response"] }));
+    };
+    const rejected = await send("bad-token");
+    assert.equal(rejected.status, 400);
+    assert.match(calls[0].url, /challenges\.cloudflare\.com\/turnstile\/v0\/siteverify/);
+    assert.match(calls[0].body, /secret=secret-only/);
+    assert.match(calls[0].body, /response=bad-token/);
+    assert.match(calls[0].body, /remoteip=203\.0\.113\./);
+
+    globalThis.fetch = async () => { throw new Error("network down"); };
+    assert.equal((await send("any")).status, 503);
+
+    // A valid token passes verification; the request then fails only because SMTP is not configured in tests.
+    globalThis.fetch = async () => new Response(JSON.stringify({ success: true }));
+    const ok = await send("good-token");
+    assert.equal(ok.status, 503);
+    assert.match((await ok.json()).error, /hr@topprovider\.co\.th/);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (saved.site === undefined) delete process.env.TURNSTILE_SITE_KEY; else process.env.TURNSTILE_SITE_KEY = saved.site;
+    if (saved.secret === undefined) delete process.env.TURNSTILE_SECRET_KEY; else process.env.TURNSTILE_SECRET_KEY = saved.secret;
+    if (saved.smtp !== undefined) process.env.SMTP_HOST = saved.smtp;
+  }
+});

@@ -4,6 +4,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { JobsView } from "@/components/jobs-view";
 import { listPublicJobs } from "@/lib/public-jobs";
+import { turnstileSiteKey } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,8 @@ export default async function JobsPage() {
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] selection:bg-blue-600 selection:text-white">
       <Navbar />
       <main className="flex-1">
-        <JobsView initialJobs={jobs} />
+        {/* Read at request time (page is force-dynamic), so the key comes from deploy.env, not the build. */}
+        <JobsView initialJobs={jobs} turnstileSiteKey={turnstileSiteKey()} />
       </main>
       <Footer />
     </div>

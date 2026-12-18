@@ -29,6 +29,7 @@ import {
   JOB_DEPARTMENTS,
   type PublicJob,
 } from "@/lib/jobs-shared";
+import { TurnstileWidget, type TurnstileHandle } from "@/components/turnstile-widget";
 
 const APPLICATION_FORM_URL =
   "https://drive.google.com/file/d/1OpoQ1FpBXSR97lpl88wCnsSfchJIGh9X/view";
@@ -37,7 +38,7 @@ const DEPARTMENTS = ["ด่วน", ...JOB_DEPARTMENTS] as const;
 
 type DepartmentTab = (typeof DEPARTMENTS)[number];
 
-export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
+export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: PublicJob[]; turnstileSiteKey?: string | null }) {
   const jobs = initialJobs ?? DEFAULT_JOB_POSTINGS;
   const [activeTab, setActiveTab] = useState<DepartmentTab>("ด่วน");
   const [searchQuery, setSearchQuery] = useState("");
@@ -56,6 +57,8 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef<TurnstileHandle>(null);
 
   const deptCounts = useMemo(() => {
     const counts: Record<string, number> = { ด่วน: 0 };
@@ -137,6 +140,10 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
     if (fileError) {
       return;
     }
+    if (turnstileSiteKey && !turnstileToken) {
+      setSubmitError("กรุณายืนยันว่าคุณไม่ใช่โปรแกรมอัตโนมัติก่อนส่งใบสมัคร");
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -151,6 +158,7 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
       formData.append("notes", notes.trim());
       formData.append("website", website);
       formData.append("formLoadedAt", String(formLoadedAtRef.current));
+      if (turnstileSiteKey) formData.append("cf-turnstile-response", turnstileToken);
       for (const file of files) {
         formData.append("files", file);
       }
@@ -172,6 +180,8 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
       setSubmitError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");
     } finally {
       setIsSubmitting(false);
+      // A Turnstile token works once; get a fresh one for any retry.
+      turnstileRef.current?.reset();
     }
   };
 
@@ -695,6 +705,10 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
                       </p>
                     </div>
                   </div>
+                )}
+
+                {turnstileSiteKey && (
+                  <TurnstileWidget ref={turnstileRef} siteKey={turnstileSiteKey} onToken={setTurnstileToken} />
                 )}
 
                 <div className="pt-2">
