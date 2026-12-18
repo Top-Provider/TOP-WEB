@@ -55,48 +55,120 @@ const HIS_WHY_CHOOSE = [
 
 const HIS_MODULE_SLIDES = [
   {
-    src: "/images/software-solution/His/modules/module-01-opd-pharmacy.jpg",
-    title: "ระบบงานห้องยาผู้ป่วยนอก",
+    src: "/images/software-solution/His/01.jpg",
+    title: "ระบบประชาสัมพันธ์",
   },
   {
-    src: "/images/software-solution/His/modules/module-02-medical-records.jpg",
+    src: "/images/software-solution/His/02.jpg",
     title: "ระบบงานเวชระเบียน",
   },
   {
-    src: "/images/software-solution/His/modules/module-03-opd.jpg",
+    src: "/images/software-solution/His/03.jpg",
+    title: "ระบบศูนย์ตรวจสอบสิทธิ",
+  },
+  {
+    src: "/images/software-solution/His/04.jpg",
+    title: "ระบบศูนย์รับผู้ป่วยใน",
+  },
+  {
+    src: "/images/software-solution/His/05.jpg",
+    title: "ระบบศูนย์รับ-ส่งตัวผู้ป่วย",
+  },
+  {
+    src: "/images/software-solution/His/06.jpeg",
+    title: "ระบบงานเวชสถิติ",
+  },
+  {
+    src: "/images/software-solution/His/07.jpg",
     title: "ระบบงานผู้ป่วยนอก",
   },
   {
-    src: "/images/software-solution/His/modules/module-04-doctor-room.jpg",
+    src: "/images/software-solution/His/08.jpg",
+    title: "ระบบงานนัดหมาย",
+  },
+  {
+    src: "/images/software-solution/His/09.jpg",
+    title: "ระบบทันตกรรม",
+  },
+  {
+    src: "/images/software-solution/His/10.jpg",
     title: "ระบบงานห้องตรวจแพทย์",
   },
   {
-    src: "/images/software-solution/His/modules/module-05-lab.jpg",
+    src: "/images/software-solution/His/11.jpg",
+    title: "ระบบหอผู้ป่วย",
+  },
+  {
+    src: "/images/software-solution/His/12.jpg",
     title: "ระบบงานห้องปฏิบัติการ",
   },
   {
-    src: "/images/software-solution/His/modules/module-06-xray.jpg",
+    src: "/images/software-solution/His/13.jpg",
     title: "ระบบงานห้องเอ็กซเรย์",
   },
   {
-    src: "/images/software-solution/His/modules/module-07-opd-finance.jpg",
-    title: "ระบบการเงินผู้ป่วยนอก",
+    src: "/images/software-solution/His/14.jpg",
+    title: "ระบบงานห้องยาผู้ป่วยนอก",
   },
   {
-    src: "/images/software-solution/His/modules/module-08-ipd-finance.jpg",
-    title: "ระบบการเงินผู้ป่วยใน",
-  },
-  {
-    src: "/images/software-solution/His/modules/module-09-community.jpg",
-    title: "ระบบงานเวชกรรมสังคม และการดูแลในชุมชน",
-  },
-  {
-    src: "/images/software-solution/His/modules/module-10-ipd-pharmacy.jpg",
+    src: "/images/software-solution/His/15.jpg",
     title: "ระบบงานห้องยาผู้ป่วยใน",
   },
   {
-    src: "/images/software-solution/His/modules/module-11-inventory.jpg",
+    src: "/images/software-solution/His/16.jpg",
+    title: "ระบบงานทะเบียนยา",
+  },
+  {
+    src: "/images/software-solution/His/17.jpg",
+    title: "ระบบงานแพ้ยา",
+  },
+  {
+    src: "/images/software-solution/His/18.jpg",
+    title: "ระบบห้องผ่าตัด",
+  },
+  {
+    src: "/images/software-solution/His/20.jpg",
+    title: "ระบบการเงินผู้ป่วยนอก",
+  },
+  {
+    src: "/images/software-solution/His/21.jpg",
+    title: "ระบบการเงินผู้ป่วยใน",
+  },
+  {
+    src: "/images/software-solution/His/22.jpg",
+    title: "ระบบงานเรียกเก็บ",
+  },
+  {
+    src: "/images/software-solution/His/23.jpg",
+    title: "ระบบสังคมสงเคราะห์",
+  },
+  {
+    src: "/images/software-solution/His/24.jpg",
+    title: "ระบบงานผู้ดูแลระบบ",
+  },
+  {
+    src: "/images/software-solution/His/25.jpg",
     title: "ระบบคลังยาและเวชภัณฑ์",
+  },
+  {
+    src: "/images/software-solution/His/26.jpg",
+    title: "ระบบเวชศาสตร์นิวเคลียร์",
+  },
+  {
+    src: "/images/software-solution/His/38.jpeg",
+    title: "ระบบคัดกรอง",
+  },
+  {
+    src: "/images/software-solution/His/42.jpg",
+    title: "ระบบงานเวชกรรมสังคม และการดูแลในชุมชน",
+  },
+  {
+    src: "/images/software-solution/His/80.jpg",
+    title: "ระบบงานจิตเวช",
+  },
+  {
+    src: "/images/software-solution/His/81.jpg",
+    title: "ระบบงานเยี่ยมบ้าน",
   },
 ];
 
@@ -369,7 +441,7 @@ export function HisSolutionDetail() {
             </div>
 
             {/* Compact Pagination Dots */}
-            <div className="flex items-center justify-center gap-1.5 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
               {HIS_MODULE_SLIDES.map((slide, idx) => {
                 const isActive = idx === activeSlide;
                 return (
