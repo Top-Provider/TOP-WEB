@@ -88,10 +88,12 @@ export async function listPublicSoftware(limit = 30): Promise<Record<string, unk
   const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
   const sql = `SELECT
     id, category_id, program_code, name, slug, client_subtitle, short_description, full_description,
-    video_url, key_features, metric_label, metric_value, is_active, display_order,
+    key_features, metric_label, metric_value, is_active, display_order,
     feature_1_badge, feature_1_title, feature_1_desc, feature_1_bullets,
     feature_2_badge, feature_2_title, feature_2_desc, feature_2_highlights, feature_2_tags,
-    architecture_badge, architecture_title, architecture_description, architecture_image, architecture_cards,
+    architecture_badge, architecture_title, architecture_description, architecture_cards,
+    CASE WHEN video_url LIKE 'data:%' THEN '/api/software-video/' || id ELSE video_url END AS video_url,
+    CASE WHEN architecture_image LIKE 'data:%' THEN '/api/software-image/' || id || '?field=architecture_image' ELSE architecture_image END AS architecture_image,
     module_badge, module_title, module_description, module_cards,
     technology_badge, technology_title, technology_description, technology_cards,
     cta_badge, cta_title, cta_description, cta_button_text, cta_link, cta_secondary_text, cta_secondary_link,
@@ -114,7 +116,8 @@ export async function listPublicSoftware(limit = 30): Promise<Record<string, unk
 
     const legacySql = `SELECT
       id, category_id, program_code, name, slug, client_subtitle, short_description, full_description,
-      video_url, key_features, metric_label, metric_value, is_active, display_order,
+      CASE WHEN video_url LIKE 'data:%' THEN '/api/software-video/' || id ELSE video_url END AS video_url,
+      key_features, metric_label, metric_value, is_active, display_order,
       feature_1_badge, feature_1_title, feature_1_desc, feature_1_bullets,
       feature_2_badge, feature_2_title, feature_2_desc, feature_2_highlights, feature_2_tags,
       CASE WHEN cover_image_url LIKE 'data:%' THEN '/api/software-image/' || id ELSE cover_image_url END AS cover_image_url,

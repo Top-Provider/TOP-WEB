@@ -10,6 +10,7 @@
         "typecheck": "tsc --noEmit",
         "test": "node --require ./scripts/register-ts.cjs --test tests/*.test.cjs",
         "check": "npm run typecheck && npm test",
+        "deploy": "node scripts/release.cjs",
         "db:migrate": "node scripts/admin-setup.cjs --migrate",
         "admin:create": "node scripts/admin-setup.cjs",
         "user:create": "node scripts/admin-setup.cjs --viewer",

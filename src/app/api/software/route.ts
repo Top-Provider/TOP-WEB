@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pgSelect } from "@/lib/db";
 import { apiError } from "@/lib/api-error";
+import { linkSoftwareMedia } from "@/lib/software-media";
 
 /**
  * Public Software Solution catalog.
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
         success: true,
         table: "TB_PRODUCT_SOFTWARE",
         count: data.length,
-        data,
+        data: data.map(linkSoftwareMedia),
       },
       {
         headers: {
