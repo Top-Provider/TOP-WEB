@@ -11,6 +11,7 @@ export function HeroShowcase() {
             fill
             priority
             fetchPriority="high"
+            quality={85}
             sizes="(max-width: 768px) 94vw, (max-width: 1500px) 94vw, 1440px"
             className="object-cover"
           />
