@@ -53,17 +53,16 @@ export const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     fullDesc: "บริหารจัดการเอกสารทางการแพทย์ ใบยินยอม และแบบฟอร์มคลินิกแบบดิจิทัล ลดการใช้กระดาษและค้นหาข้อมูลย้อนหลังได้ทันที",
     coverImage: "/images/software-solution/EMR Smart Document/emr-scan-1.png",
   },
-  // ซ่อนไว้ชั่วคราวตามคำขอ
-  // {
-  //   id: "back-office-sap-erp",
-  //   name: "Back Office (SAP - ERP)",
-  //   category: "Software Solution",
-  //   subCategory: "Enterprise Resource Planning",
-  //   clientSubtitle: "Back Office (SAP - ERP)",
-  //   shortDesc: "ระบบบริหารจัดการหลังบ้านสำหรับองค์กร เชื่อมต่อระบบบัญชี การเงิน และ ERP มาตรฐานสากล",
-  //   fullDesc: "เชื่อมต่อข้อมูลรายได้ ลูกหนี้ค่ารักษาพยาบาล และคลังเวชภัณฑ์จากระบบโรงพยาบาลเข้าสู่ SAP / ERP ได้อย่างเป็นระบบ",
-  //   coverImage: "/images/software-solution/ERP/erp-5.png",
-  // },
+  {
+    id: "back-office-sap-erp",
+    name: "Back Office (SAP - ERP)",
+    category: "Software Solution",
+    subCategory: "Enterprise Resource Planning",
+    clientSubtitle: "Back Office (SAP - ERP)",
+    shortDesc: "ระบบบริหารจัดการหลังบ้านสำหรับองค์กร เชื่อมต่อระบบบัญชี การเงิน และ ERP มาตรฐานสากล",
+    fullDesc: "เชื่อมต่อข้อมูลรายได้ ลูกหนี้ค่ารักษาพยาบาล และคลังเวชภัณฑ์จากระบบโรงพยาบาลเข้าสู่ SAP / ERP ได้อย่างเป็นระบบ",
+    coverImage: "/images/software-solution/ERP/erp-5.png",
+  },
   {
     id: "ipd-round-ward",
     name: "IPD Round Ward",

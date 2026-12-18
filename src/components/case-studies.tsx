@@ -486,7 +486,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                           </Link>
                         ) : cardItem.tabCategory === 'software' ? (
                           <Link
-                            href="/solutions/software"
+                            href={cardItem.ctaLink || '/solutions/software'}
                             prefetch={true}
                             className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
