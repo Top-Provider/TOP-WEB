@@ -6,6 +6,8 @@ const { NextRequest } = require("next/server");
 const { SESSION_COOKIE } = require("../src/lib/admin-auth.ts");
 const { pgWrite } = require("../src/lib/db.ts");
 const { auditContent } = require("../src/lib/audit.ts");
+// revalidatePath needs a running Next server; outside one it throws, so the routes under test get a no-op.
+require("next/cache").revalidatePath = () => {};
 const save = require("../src/app/api/admin/save/route.ts");
 const adminJobs = require("../src/app/api/admin/jobs/route.ts");
 

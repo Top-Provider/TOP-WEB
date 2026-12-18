@@ -218,7 +218,8 @@ test("catalog topics and public software-details send links instead of base64", 
     },
   };
   const topics = await (await catalog.GET(new NextRequest(`${origin}/api/catalog?table=TB_SOLUTION_TOPICS`))).json();
-  assert.equal(topics.data[0].cover_image_url, "/api/topic-image/2");
+  // A short content hash is appended as a cache-buster, so a replaced image is never served stale.
+  assert.match(topics.data[0].cover_image_url, /^\/api\/topic-image\/2\?v=[0-9a-f]{8}$/);
   assert.equal(topics.data[1].cover_image_url, "/images/x.png");
 
   const pub = await (await details.GET(new NextRequest(`${origin}/api/software-details?id=3`))).json();
