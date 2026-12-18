@@ -29,6 +29,18 @@ services:
       NODE_ENV: production
       HOSTNAME: 127.0.0.1
       PORT: "3100"
+    # เครื่องนี้มี claim-db อยู่ด้วย: จำกัดหน่วยความจำไว้ ถ้าเว็บโดนยิงหนักจะ restart แค่เว็บ ไม่ลาก DB ล่มไปด้วย
+    mem_limit: 1g
+    pids_limit: 256
+    # แอปฟังพอร์ต 3100 ด้วย user node ไม่ต้องใช้ Linux capabilities ใดๆ
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/').then((r)=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
 
   tunnel:
     image: cloudflare/cloudflared:latest
@@ -38,5 +50,8 @@ services:
     # cloudflared อ่าน token จากตัวแปร TUNNEL_TOKEN ใน tunnel.env
     env_file: tunnel.env
     command: tunnel --no-autoupdate run
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     depends_on:
       - web

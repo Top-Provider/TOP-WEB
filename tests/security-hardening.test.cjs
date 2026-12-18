@@ -178,3 +178,51 @@ test("next.config gives every uploaded-image route the sandboxed CSP, after the 
   assert.deepEqual([...imageRoutes].sort(), [...UPLOADED_IMAGE_ROUTES].sort());
   for (const route of imageRoutes) assert.ok(rules[imageRule].source.includes(route));
 });
+
+test("public video requests share one DB read and decode; admins always read fresh", async () => {
+  const { clearVideoCache } = require("../src/lib/video-response.ts");
+  const softwareVideo = require("../src/app/api/software-video/[id]/route.ts");
+  clearVideoCache();
+  let reads = 0;
+  const bytes = Buffer.from("0123456789");
+  globalThis.topDbPool = {
+    query: async (sql) => {
+      if (/admin_sessions/.test(sql)) return { rows: [] };
+      reads += 1;
+      await new Promise((r) => setTimeout(r, 5));
+      return { rows: [{ video_url: `data:video/mp4;base64,${bytes.toString("base64")}` }] };
+    },
+  };
+  const get = (range) => softwareVideo.GET(
+    new NextRequest(`${origin}/api/software-video/3`, { headers: range ? { range } : {} }),
+    { params: Promise.resolve({ id: "3" }) },
+  );
+  const results = await Promise.all([get("bytes=0-0"), get("bytes=2-4"), get(), get("bytes=0-")]);
+  assert.equal(reads, 1, "concurrent requests must share one DB read");
+  assert.equal(results[0].status, 206);
+  assert.equal(Buffer.from(await results[1].arrayBuffer()).toString(), "234");
+  assert.equal(results[2].status, 200);
+  await get("bytes=0-0");
+  assert.equal(reads, 1, "later requests are served from the cache");
+  clearVideoCache();
+});
+
+test("catalog topics and public software-details send links instead of base64", async () => {
+  const catalog = require("../src/app/api/catalog/route.ts");
+  const details = require("../src/app/api/software-details/route.ts");
+  globalThis.topDbPool = {
+    query: async (sql) => {
+      if (/TB_SOLUTION_TOPICS/.test(sql)) return { rows: [{ id: 2, cover_image_url: "data:image/png;base64,AAAA" }, { id: 3, cover_image_url: "/images/x.png" }] };
+      if (/TB_PRODUCT_SOFTWARE/.test(sql)) return { rows: [{ id: 3, video_url: "data:video/mp4;base64,AAAA", architecture_image: "data:image/webp;base64,BBBB" }] };
+      return { rows: [] };
+    },
+  };
+  const topics = await (await catalog.GET(new NextRequest(`${origin}/api/catalog?table=TB_SOLUTION_TOPICS`))).json();
+  assert.equal(topics.data[0].cover_image_url, "/api/topic-image/2");
+  assert.equal(topics.data[1].cover_image_url, "/images/x.png");
+
+  const pub = await (await details.GET(new NextRequest(`${origin}/api/software-details?id=3`))).json();
+  assert.equal(pub.data.video_url, "/api/software-video/3");
+  assert.equal(pub.data.architecture_image, "/api/software-image/3?field=architecture_image");
+  assert.doesNotMatch(JSON.stringify(pub), /base64/);
+});
