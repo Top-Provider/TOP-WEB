@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import Image from "next/image";
 import { Modal } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -12,171 +11,27 @@ import { Select } from "@/components/ui/select";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { PdfUpload } from "@/components/ui/pdf-upload";
 import { toast } from "@/components/ui/toast";
-import { AdminLoadingState } from "@/components/admin/admin-loading-state";
 import { saveRecord, fetchRecords } from "@/lib/crud";
-import { Plus, Search, FileText, Edit, Trash2, Loader2, Sparkles, Layers, X, UploadCloud, Link as LinkIcon, Image as ImageIcon, CheckCircle2, AlertCircle, ChevronLeft, ChevronRight, GripVertical, ChevronUp, ChevronDown } from "lucide-react";
+import { Plus, Search, FileText, Loader2, Sparkles, Image as ImageIcon, CheckCircle2, AlertCircle } from "lucide-react";
 
-interface ProductFormState {
-  name: string;
-  sku: string;
-  category_id: string;
-  sub_category: string;
-  brand: string;
-  product_type: string;
-  short_description: string;
-  full_description: string;
-  specifications: { label: string; value: string }[];
-  bullet_points: string;
-  cover_image_url: string;
-  gallery_images: string[];
-  compatible_products: string[];
-  datasheet_en_url: string;
-  tor_th_url: string;
-  is_featured: boolean;
-  is_active: boolean;
-}
-
-const defaultFormState: ProductFormState = {
-  name: "",
-  sku: "",
-  category_id: "Printing",
-  sub_category: "Color Laser Printer",
-  brand: "",
-  product_type: "printer",
-  short_description: "",
-  full_description: "",
-  specifications: [],
-  bullet_points: "",
-  cover_image_url: "",
-  gallery_images: [],
-  compatible_products: [],
-  datasheet_en_url: "",
-  tor_th_url: "",
-  is_featured: false,
-  is_active: true,
-};
-
-
-const FILTER_CATEGORY_OPTIONS = [
-  { value: "all", label: "ทุกหมวดหมู่ (All Categories)" },
-  { value: "Printing", label: "หมวดหมู่: Printing & Supply" },
-  { value: "Network", label: "หมวดหมู่: Network & Server" },
-];
-
-const PRODUCT_TYPE_OPTIONS = [
-  { value: "printer", label: "Printer (เครื่องพิมพ์)" },
-  { value: "supply", label: "Supply (หมึกพิมพ์ / วัสดุสิ้นเปลือง)" },
-  { value: "hardware", label: "Hardware (อุปกรณ์ฮาร์ดแวร์ทั่วไป)" },
-  { value: "network", label: "Network (ระบบเครือข่าย)" },
-];
-
-const FILTER_TYPE_OPTIONS = [
-  { value: "all", label: "ทุกประเภท (All Products)" },
-  { value: "printer", label: "เฉพาะ Printer (เครื่องพิมพ์)" },
-  { value: "supply", label: "เฉพาะ Supply (หมึกพิมพ์)" },
-  { value: "hardware", label: "เฉพาะ Hardware (ฮาร์ดแวร์)" },
-  { value: "network", label: "เฉพาะ Network (เครือข่าย)" },
-];
-
-const SUB_CATEGORY_PRINTER_OPTIONS = [
-  { value: "Black & White Laser Printer", label: "Black & White Laser Printer" },
-  { value: "Color Laser Printer", label: "Color Laser Printer" },
-  { value: "Inkjet Printer", label: "Inkjet Printer" },
-  { value: "Large Format Printer", label: "Large Format Printer" },
-  { value: "Thermal Printer", label: "Thermal Printer" },
-  { value: "Thermal Wristband Printer", label: "Thermal Wristband Printer" },
-  { value: "Dot Matrix Printer", label: "Dot Matrix Printer" },
-  { value: "Other", label: "อื่นๆ (กำหนดเอง)" },
-];
-
-const SUB_CATEGORY_SUPPLY_OPTIONS = [
-  { value: "Toner", label: "Toner" },
-  { value: "Sticker", label: "Sticker" },
-  { value: "Wristband", label: "Wristband" },
-  { value: "Ribbon", label: "Ribbon" },
-  { value: "Form", label: "Form" },
-  { value: "Other", label: "อื่นๆ (กำหนดเอง)" },
-];
-
-const SUB_CATEGORY_HARDWARE_OPTIONS = [
-  { value: "Handheld Barcode Scanner", label: "Handheld Barcode Scanner" },
-  { value: "Barcode Scanner", label: "Barcode Scanner" },
-  { value: "Scanner", label: "Scanner" },
-  { value: "UPS", label: "UPS" },
-  { value: "Computer", label: "Computer" },
-  { value: "Display", label: "Display" },
-  { value: "Projector", label: "Projector" },
-  { value: "Camera", label: "Camera" },
-  { value: "Mobile", label: "Mobile" },
-  { value: "Other", label: "อื่นๆ (กำหนดเอง)" },
-];
-
-const SUB_CATEGORY_NETWORK_OPTIONS = [
-  { value: "Server", label: "Server" },
-  { value: "Storage", label: "Storage" },
-  { value: "Other", label: "อื่นๆ (กำหนดเอง)" },
-];
-
-const DEFAULT_BRAND_OPTIONS = [
-  { value: "", label: "-- ไม่ระบุแบรนด์ (None / Generic) --" },
-  { value: "Canon", label: "Canon" },
-  { value: "HP", label: "HP" },
-  { value: "Epson", label: "Epson" },
-  { value: "Brother", label: "Brother" },
-  { value: "Zebra", label: "Zebra" },
-  { value: "TSC", label: "TSC" },
-  { value: "Bixolon", label: "Bixolon" },
-  { value: "Ricoh", label: "Ricoh" },
-  { value: "Fujifilm", label: "Fujifilm" },
-  { value: "Kyocera", label: "Kyocera" },
-  { value: "Other", label: "อื่นๆ (กำหนดเอง)" },
-];
-
-interface ProductItem {
-  id: number;
-  name: string;
-  sku: string;
-  category_id: string;
-  sub_category: string;
-  brand: string;
-  product_type: string;
-  cover_image_url: string;
-  gallery_images?: string[];
-  compatible_products?: string[];
-  short_description?: string;
-  full_description?: string;
-  specifications?: { label: string; value: string }[];
-  datasheet_en_url: string;
-  tor_th_url: string;
-  hasDatasheet: boolean;
-  hasTor: boolean;
-  is_active: boolean;
-}
-
-function getFriendlyErrorMessage(err: unknown, fallback: string = "เกิดข้อผิดพลาดในการบันทึกข้อมูล"): string {
-  if (!err) return fallback;
-  const msg = err instanceof Error ? err.message : String(err);
-  if (!msg) return fallback;
-
-  const lower = msg.toLowerCase();
-  if (lower.includes("value too long") || lower.includes("character varying")) {
-    return "ข้อมูลที่ระบุมีความยาวเกินกำหนด กรุณาตรวจสอบหรือลดขนาดข้อความ";
-  }
-  if (lower.includes("duplicate key") || lower.includes("23505")) {
-    return "มีข้อมูลนี้อยู่ในระบบแล้ว (ข้อมูลซ้ำ)";
-  }
-  if (lower.includes("could not find") || lower.includes("pgrst")) {
-    return "ไม่พบข้อมูลในระบบ หรือตารางข้อมูลยังไม่พร้อมใช้งาน";
-  }
-  if (lower.includes("failed to fetch") || lower.includes("networkerror")) {
-    return "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ต";
-  }
-  // ซ่อนข้อความภาษาอังกฤษทางเทคนิค ให้แสดงภาษาไทยสุภาพ
-  if (/^[a-zA-Z0-9_\s:,()."'{}\[\]-]+$/.test(msg) && msg.length > 20) {
-    return fallback;
-  }
-  return msg;
-}
+import {
+  type ProductFormState,
+  type ProductItem,
+  defaultFormState,
+  FILTER_CATEGORY_OPTIONS,
+  PRODUCT_TYPE_OPTIONS,
+  FILTER_TYPE_OPTIONS,
+  SUB_CATEGORY_PRINTER_OPTIONS,
+  SUB_CATEGORY_SUPPLY_OPTIONS,
+  SUB_CATEGORY_HARDWARE_OPTIONS,
+  SUB_CATEGORY_NETWORK_OPTIONS,
+  DEFAULT_BRAND_OPTIONS,
+  getFriendlyErrorMessage,
+} from "./product-constants";
+import { ProductsTable } from "./products-table";
+import { SpecificationsEditor } from "./specifications-editor";
+import { GalleryEditor } from "./gallery-editor";
+import { CompatibleProductsPicker } from "./compatible-products-picker";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductItem[]>([]);
@@ -653,6 +508,54 @@ export default function AdminProductsPage() {
   const endIndex = Math.min(startIndex + pageSize, totalItems);
   const paginatedProducts = filtered.slice(startIndex, endIndex);
 
+  const handleOpenEdit = async (product: ProductItem) => {
+    setEditingId(product.id);
+    const isCustom = !!product.brand && product.brand !== "-" && !brandOptions.some(o => o.value === product.brand && o.value !== "Other");
+    setIsCustomBrand(isCustom);
+    setFormData({
+      ...defaultFormState,
+      name: product.name,
+      sku: product.sku === "-" ? "" : (product.sku || ""),
+      category_id: product.category_id,
+      sub_category: product.sub_category,
+      brand: product.brand === "-" ? "" : (product.brand || ""),
+      product_type: product.product_type || "printer",
+      short_description: product.short_description || "",
+      full_description: product.full_description || "",
+      specifications: product.specifications || [],
+      cover_image_url: product.cover_image_url,
+      gallery_images: product.gallery_images || [],
+      compatible_products: product.compatible_products || [],
+      datasheet_en_url: product.datasheet_en_url || "",
+      tor_th_url: product.tor_th_url || "",
+    });
+    setCompatInput("");
+    setNewGalleryUrl("");
+    setFormErrors({});
+    setIsModalOpen(true);
+
+    // โหลดรายละเอียดเต็มเฉพาะตอนกดแก้ไข (On-demand)
+    try {
+      const fullItems = await fetchRecords<Record<string, unknown>>({
+        table: "TB_PRODUCTS",
+        id: product.id,
+      });
+      if (fullItems && fullItems[0]) {
+        const fi = fullItems[0];
+        setFormData((prev) => ({
+          ...prev,
+          short_description: typeof fi.short_description === "string" ? fi.short_description : "",
+          full_description: typeof fi.full_description === "string" ? fi.full_description : "",
+          specifications: Array.isArray(fi.specifications) ? (fi.specifications as { label: string; value: string }[]) : [],
+          gallery_images: Array.isArray(fi.gallery_images) ? (fi.gallery_images as string[]) : [],
+          cover_image_url: typeof fi.cover_image_url === "string" && fi.cover_image_url ? fi.cover_image_url : prev.cover_image_url,
+        }));
+      }
+    } catch (e) {
+      console.log("Could not fetch full details:", e);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Header */}
@@ -706,270 +609,18 @@ export default function AdminProductsPage() {
         </div>
       </Card>
 
-      {/* Products Table */}
-      <Card className="rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
-              <tr>
-                <th className="py-3.5 px-4">รูปภาพ</th>
-                <th className="py-3.5 px-4">ชื่อสินค้า & SKU</th>
-                <th className="py-3.5 px-4">หมวดหมู่</th>
-                <th className="py-3.5 px-4">ไฟล์เอกสาร</th>
-                <th className="py-3.5 px-4">สถานะ</th>
-                <th className="py-3.5 px-4 text-right sticky right-0 z-10 bg-slate-50 border-l border-slate-200/70 whitespace-nowrap">การจัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={6}>
-                    <AdminLoadingState label="กำลังโหลดข้อมูลสินค้า..." />
-                  </td>
-                </tr>
-              ) : paginatedProducts.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
-                    ไม่พบข้อมูลสินค้า
-                  </td>
-                </tr>
-              ) : (
-                paginatedProducts.map((product) => (
-                  <tr key={product.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4">
-                      <div className="relative w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
-                        <Image
-                          src={
-                            product.cover_image_url &&
-                              product.cover_image_url !== "/images/printer-product.png"
-                              ? product.cover_image_url
-                              : "/images/logo.png"
-                          }
-                          alt={product.name}
-                          fill
-                          unoptimized
-                          className="object-contain p-1"
-                        />
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <p className="font-bold text-slate-900 text-sm">{product.name}</p>
-                      <p className="text-slate-400 mt-0.5 text-xs">
-                        {product.sku && product.sku !== "-" ? `SKU: ${product.sku}` : "ไม่มีรหัส"}
-                        {" • "}
-                        {product.brand && product.brand !== "-" ? `แบรนด์: ${product.brand}` : "ไม่ระบุแบรนด์"}
-                      </p>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${product.product_type === "supply"
-                              ? "bg-amber-50 text-amber-700 border-amber-200"
-                              : product.product_type === "hardware"
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : product.product_type === "network"
-                                  ? "bg-sky-50 text-sky-700 border-sky-200"
-                                  : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                            }`}
-                        >
-                          {product.product_type === "supply"
-                            ? "Supply"
-                            : product.product_type === "hardware"
-                              ? "Hardware"
-                              : product.product_type === "network"
-                                ? "Network"
-                                : "Printer"}
-                        </span>
-                        {product.sub_category && (
-                          <span className="text-xs font-semibold text-slate-800">
-                            {product.sub_category}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex flex-col gap-1">
-                        {product.hasDatasheet && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-blue-600">
-                            <FileText className="w-3 h-3" />
-                            <span>Datasheet (EN)</span>
-                          </span>
-                        )}
-                        {product.hasTor && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600">
-                            <FileText className="w-3 h-3" />
-                            <span>TOR (TH)</span>
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        เปิดแสดงผล
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-right sticky right-0 z-10 bg-white border-l border-slate-100">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          className="bg-amber-50 text-amber-600 hover:bg-amber-100 hover:text-amber-700 border border-amber-200/70 rounded-lg"
-                          onClick={async () => {
-                            setEditingId(product.id);
-                            const isCustom = !!product.brand && product.brand !== "-" && !brandOptions.some(o => o.value === product.brand && o.value !== "Other");
-                            setIsCustomBrand(isCustom);
-                            setFormData({
-                              ...defaultFormState,
-                              name: product.name,
-                              sku: product.sku === "-" ? "" : (product.sku || ""),
-                              category_id: product.category_id,
-                              sub_category: product.sub_category,
-                              brand: product.brand === "-" ? "" : (product.brand || ""),
-                              product_type: product.product_type || "printer",
-                              short_description: product.short_description || "",
-                              full_description: product.full_description || "",
-                              specifications: product.specifications || [],
-                              cover_image_url: product.cover_image_url,
-                              gallery_images: product.gallery_images || [],
-                              compatible_products: product.compatible_products || [],
-                              datasheet_en_url: product.datasheet_en_url || "",
-                              tor_th_url: product.tor_th_url || "",
-                            });
-                            setCompatInput("");
-                            setNewGalleryUrl("");
-                            setFormErrors({});
-                            setIsModalOpen(true);
-
-                            // โหลดรายละเอียดเต็มเฉพาะตอนกดแก้ไข (On-demand)
-                            try {
-                              const fullItems = await fetchRecords<Record<string, unknown>>({
-                                table: "TB_PRODUCTS",
-                                id: product.id,
-                              });
-                              if (fullItems && fullItems[0]) {
-                                const fi = fullItems[0];
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  short_description: typeof fi.short_description === "string" ? fi.short_description : "",
-                                  full_description: typeof fi.full_description === "string" ? fi.full_description : "",
-                                  specifications: Array.isArray(fi.specifications) ? (fi.specifications as { label: string; value: string }[]) : [],
-                                  gallery_images: Array.isArray(fi.gallery_images) ? (fi.gallery_images as string[]) : [],
-                                  cover_image_url: typeof fi.cover_image_url === "string" && fi.cover_image_url ? fi.cover_image_url : prev.cover_image_url,
-                                }));
-                              }
-                            } catch (e) {
-                              console.log("Could not fetch full details:", e);
-                            }
-                          }}
-                          title="แก้ไข"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => setDeleteTarget({ id: product.id, name: product.name })}
-                          className="bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 border border-rose-200/70 rounded-lg"
-                          title="ลบ"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination Footer (แสดงผลทีละ 10 รายการ) */}
-        {!isLoading && totalItems > 0 && (
-          <div className="py-3.5 px-4 sm:px-6 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-            <div>
-              <span>
-                แสดง{" "}
-                <strong className="font-semibold text-slate-800">
-                  {totalItems === 0 ? 0 : startIndex + 1}
-                </strong>{" "}
-                ถึง{" "}
-                <strong className="font-semibold text-slate-800">{endIndex}</strong>{" "}
-                จากทั้งหมด{" "}
-                <strong className="font-semibold text-slate-800">{totalItems}</strong>{" "}
-                รายการ (หน้าละ 10 รายการ)
-              </span>
-            </div>
-
-            {totalPages > 1 && (
-              <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={safeCurrentPage <= 1}
-                  className="h-8 px-2.5 rounded-lg text-xs font-medium border-slate-200 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5 mr-0.5" />
-                  <span>ก่อนหน้า</span>
-                </Button>
-
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1)
-                    .filter((p) => {
-                      return (
-                        p === 1 ||
-                        p === totalPages ||
-                        Math.abs(p - safeCurrentPage) <= 1
-                      );
-                    })
-                    .reduce<(number | string)[]>((acc, p, idx, arr) => {
-                      if (idx > 0 && p - (arr[idx - 1] as number) > 1) {
-                        acc.push("...");
-                      }
-                      acc.push(p);
-                      return acc;
-                    }, [])
-                    .map((item, idx) =>
-                      typeof item === "string" ? (
-                        <span key={`ellipsis-${idx}`} className="px-1 text-slate-400">
-                          ...
-                        </span>
-                      ) : (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => setCurrentPage(item)}
-                          className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer ${safeCurrentPage === item
-                              ? "bg-[#0062FF] text-white shadow-xs shadow-blue-500/30"
-                              : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200"
-                            }`}
-                        >
-                          {item}
-                        </button>
-                      )
-                    )}
-                </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={safeCurrentPage >= totalPages}
-                  className="h-8 px-2.5 rounded-lg text-xs font-medium border-slate-200 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white"
-                >
-                  <span>ถัดไป</span>
-                  <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-      </Card>
+      <ProductsTable
+        isLoading={isLoading}
+        paginatedProducts={paginatedProducts}
+        safeCurrentPage={safeCurrentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        startIndex={startIndex}
+        endIndex={endIndex}
+        setCurrentPage={setCurrentPage}
+        onEdit={handleOpenEdit}
+        onDelete={setDeleteTarget}
+      />
 
       {/* ========================================================================= */}
       {/* POPUP MODAL: ฟอร์มเพิ่ม / แก้ไขสินค้า Master Product                        */}
@@ -1197,141 +848,20 @@ export default function AdminProductsPage() {
             </div>
           </div>
 
-          {/* 5. รายการสเปกสินค้า (list) */}
-          <div className="space-y-3 pt-3 border-t border-slate-100">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-blue-600" />
-                <span>รายการสเปกสินค้า (SPECIFICATIONS)</span>
-              </h4>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={handleAddSpecRow}
-                className="text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
-              >
-                + เพิ่มแถวสเปก
-              </Button>
-            </div>
-
-            <div className="space-y-2 max-h-60 sm:max-h-72 overflow-y-auto pr-1">
-              {formData.specifications.length === 0 ? (
-                <div className="py-3 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                  <p className="text-xs text-slate-400">ยังไม่มีรายการสเปก</p>
-                </div>
-              ) : (
-                formData.specifications.map((spec, index) => {
-                  const isDragging = draggedSpecIndex === index;
-                  const isDragOver = dragOverSpecIndex === index && draggedSpecIndex !== index;
-
-                  return (
-                    <div
-                      key={index}
-                      draggable={draggableIndex === index}
-                      onDragStart={(e) => {
-                        setDraggedSpecIndex(index);
-                        e.dataTransfer.effectAllowed = "move";
-                        e.dataTransfer.setData("text/plain", String(index));
-                      }}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        e.dataTransfer.dropEffect = "move";
-                        if (dragOverSpecIndex !== index) {
-                          setDragOverSpecIndex(index);
-                        }
-                      }}
-                      onDragLeave={() => {
-                        if (dragOverSpecIndex === index) {
-                          setDragOverSpecIndex(null);
-                        }
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        if (draggedSpecIndex !== null && draggedSpecIndex !== index) {
-                          handleReorderSpec(draggedSpecIndex, index);
-                        }
-                        setDraggedSpecIndex(null);
-                        setDragOverSpecIndex(null);
-                        setDraggableIndex(null);
-                      }}
-                      onDragEnd={() => {
-                        setDraggedSpecIndex(null);
-                        setDragOverSpecIndex(null);
-                        setDraggableIndex(null);
-                      }}
-                      className={`group flex items-start gap-1.5 p-1.5 rounded-xl transition-all border ${isDragging
-                          ? "opacity-35 bg-blue-50/70 border-dashed border-blue-400 scale-[0.98]"
-                          : isDragOver
-                            ? "bg-blue-50/90 border-blue-500 shadow-sm"
-                            : "border-transparent hover:bg-slate-50/80 hover:border-slate-200/60"
-                        }`}
-                    >
-                      {/* Drag Handle */}
-                      <div
-                        onMouseDown={() => setDraggableIndex(index)}
-                        onMouseUp={() => setDraggableIndex(null)}
-                        onTouchStart={() => setDraggableIndex(index)}
-                        onTouchEnd={() => setDraggableIndex(null)}
-                        className="w-6 h-9 flex items-center justify-center text-slate-300 group-hover:text-slate-600 cursor-grab active:cursor-grabbing shrink-0 select-none touch-none rounded-lg hover:bg-slate-100 transition-colors mt-0.5"
-                        title="คลิกค้างแล้วลากเพื่อย้ายลำดับ"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </div>
-
-                      <Input
-                        type="text"
-                        placeholder="หัวข้อ (เว้นว่างได้)"
-                        value={spec.label}
-                        onChange={(e) => handleSpecChange(index, "label", e.target.value)}
-                        className="w-1/3 min-h-[36px] h-9 text-xs rounded-lg bg-white"
-                      />
-                      <Textarea
-                        rows={spec.value.includes("\n") ? Math.min(6, Math.max(2, spec.value.split("\n").length)) : 1}
-                        placeholder="ค่าสเปก หรือกด Enter เพื่อขึ้นบรรทัดใหม่..."
-                        value={spec.value}
-                        onChange={(e) => handleSpecChange(index, "value", e.target.value)}
-                        className="flex-1 min-h-[36px] text-xs rounded-lg bg-white py-2 px-3 leading-snug resize-y"
-                      />
-
-                      {/* Quick Move Up/Down buttons */}
-                      <div className="flex items-center shrink-0 opacity-40 group-hover:opacity-100 transition-opacity mt-1">
-                        <button
-                          type="button"
-                          disabled={index === 0}
-                          onClick={() => handleMoveSpec(index, "up")}
-                          className="w-6 h-7 flex items-center justify-center text-slate-400 hover:text-blue-600 disabled:opacity-20 disabled:cursor-not-allowed hover:bg-slate-100 rounded cursor-pointer"
-                          title="ย้ายขึ้น"
-                        >
-                          <ChevronUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={index === formData.specifications.length - 1}
-                          onClick={() => handleMoveSpec(index, "down")}
-                          className="w-6 h-7 flex items-center justify-center text-slate-400 hover:text-blue-600 disabled:opacity-20 disabled:cursor-not-allowed hover:bg-slate-100 rounded cursor-pointer"
-                          title="ย้ายลง"
-                        >
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => handleRemoveSpecRow(index)}
-                        className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0 mt-0.5"
-                        title="ลบแถวสเปกนี้"
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
+          <SpecificationsEditor
+            formData={formData}
+            draggableIndex={draggableIndex}
+            setDraggableIndex={setDraggableIndex}
+            draggedSpecIndex={draggedSpecIndex}
+            setDraggedSpecIndex={setDraggedSpecIndex}
+            dragOverSpecIndex={dragOverSpecIndex}
+            setDragOverSpecIndex={setDragOverSpecIndex}
+            handleAddSpecRow={handleAddSpecRow}
+            handleRemoveSpecRow={handleRemoveSpecRow}
+            handleSpecChange={handleSpecChange}
+            handleReorderSpec={handleReorderSpec}
+            handleMoveSpec={handleMoveSpec}
+          />
 
           {/* 6. รูปภาพ (เพิ่มกี่รูปก็ได้) */}
           <div className="space-y-4 pt-3 border-t border-slate-100">
@@ -1348,90 +878,14 @@ export default function AdminProductsPage() {
               description="เลือกไฟล์จากเครื่อง (PNG, JPG, WebP) หรือใส่ URL"
             />
 
-            {/* รูปภาพเพิ่มเติม (Gallery Images) */}
-            <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <label className="block text-xs font-bold text-slate-800">
-                    รูปภาพเพิ่มเติม (เพิ่มกี่รูปก็ได้)
-                  </label>
-                  <p className="text-[11px] text-slate-500">
-                    อัปโหลดรูปภาพจากเครื่องหลายรูปพร้อมกัน หรือวาง URL รูปภาพ
-                  </p>
-                </div>
-                <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100 shrink-0">
-                  {formData.gallery_images.length} รูปภาพ
-                </span>
-              </div>
-
-              {/* Upload Controls */}
-              <div className="flex flex-col sm:flex-row items-center gap-2.5">
-                <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 shadow-2xs transition-colors shrink-0">
-                  <UploadCloud className="w-4 h-4 text-blue-600" />
-                  <span>เลือกรูปจากเครื่อง (หลายรูป)</span>
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => handleAddGalleryImages(e.target.files)}
-                  />
-                </label>
-
-                <div className="flex items-center gap-2 w-full">
-                  <Input
-                    type="text"
-                    placeholder="หรือวาง URL รูปภาพ..."
-                    value={newGalleryUrl}
-                    onChange={(e) => setNewGalleryUrl(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddGalleryUrl();
-                      }
-                    }}
-                    className="h-9 text-xs rounded-xl bg-white"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={handleAddGalleryUrl}
-                    className="h-9 text-xs rounded-xl shrink-0 bg-white hover:bg-blue-50 text-blue-700 border-blue-200 cursor-pointer"
-                  >
-                    + เพิ่ม URL
-                  </Button>
-                </div>
-              </div>
-
-              {/* Gallery Thumbnails Grid */}
-              {formData.gallery_images.length > 0 && (
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 pt-2">
-                  {formData.gallery_images.map((imgUrl, idx) => (
-                    <div
-                      key={idx}
-                      className="group relative aspect-square rounded-xl bg-white border border-slate-200 overflow-hidden shadow-2xs"
-                    >
-                      <Image
-                        src={imgUrl}
-                        alt={`Gallery ${idx + 1}`}
-                        fill
-                        unoptimized
-                        className="object-contain p-1"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveGalleryImage(idx)}
-                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center opacity-90 group-hover:opacity-100 transition-opacity hover:scale-110 shadow-xs cursor-pointer"
-                        title="ลบรูปภาพนี้"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <GalleryEditor
+              formData={formData}
+              newGalleryUrl={newGalleryUrl}
+              setNewGalleryUrl={setNewGalleryUrl}
+              handleAddGalleryImages={handleAddGalleryImages}
+              handleAddGalleryUrl={handleAddGalleryUrl}
+              handleRemoveGalleryImage={handleRemoveGalleryImage}
+            />
           </div>
 
           {/* 7. เอกสาร Datasheet (EN) เพิ่มไฟล์ & 8. เอกสารคุณสมบัติเฉพาะ TOR (TH) เพิ่มไฟล์ */}
@@ -1458,221 +912,18 @@ export default function AdminProductsPage() {
             </div>
           </div>
 
-          {/* 9. ใช้กับ Product ตัวอื่นได้ไหม (list) */}
-          <div className="space-y-3 pt-3 border-t border-slate-100">
-            <div>
-              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                <LinkIcon className="w-3.5 h-3.5 text-blue-600" />
-                <span>ใช้กับ Product ตัวอื่นได้ไหม (Compatible Products)</span>
-              </h4>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                {formData.product_type === "printer"
-                  ? "เลือกหมึกพิมพ์ที่เข้ากับรุ่นนี้ (เพิ่มได้หลายอัน หรือพิมพ์ระบุรุ่นเพิ่ม)"
-                  : "เลือกเครื่องพิมพ์ที่เข้ากับหมึกพิมพ์รุ่นนี้ (เพิ่มได้หลายอัน หรือพิมพ์ระบุรุ่นเพิ่ม)"}
-              </p>
-            </div>
-
-            {/* Searchable Picker for Compatible Products */}
-            <div className="relative z-40" ref={compatDropdownRef}>
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <Input
-                    type="text"
-                    placeholder={
-                      formData.product_type === "printer"
-                        ? "พิมพ์ค้นหาหมึกพิมพ์ (Supply) ในระบบ เช่น ชื่อ, รุ่น, SKU หรือพิมพ์ระบุเอง..."
-                        : "พิมพ์ค้นหาเครื่องพิมพ์ (Printer) ในระบบ เช่น ชื่อ, รุ่น, SKU หรือพิมพ์ระบุเอง..."
-                    }
-                    value={compatInput}
-                    onChange={(e) => {
-                      setCompatInput(e.target.value);
-                      setIsCompatDropdownOpen(true);
-                    }}
-                    onFocus={() => setIsCompatDropdownOpen(true)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        if (compatInput.trim()) {
-                          handleAddCompatible(compatInput.trim());
-                        }
-                      }
-                    }}
-                    className="pl-9.5 pr-8 h-10 text-xs rounded-xl"
-                  />
-                  {compatInput && (
-                    <button
-                      type="button"
-                      onClick={() => setCompatInput("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                      title="ล้างข้อความ"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    if (compatInput.trim()) {
-                      handleAddCompatible(compatInput.trim());
-                    }
-                  }}
-                  disabled={!compatInput.trim()}
-                  className="h-10 px-4 text-xs rounded-xl shrink-0 cursor-pointer disabled:opacity-50"
-                >
-                  + เพิ่ม
-                </Button>
-              </div>
-
-              {/* Dropdown Popover */}
-              {isCompatDropdownOpen && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 animate-in fade-in-50 zoom-in-95 duration-150">
-                  <div className="px-3.5 py-2 bg-slate-50/95 flex items-center justify-between text-[11px] text-slate-500 font-semibold sticky top-0 backdrop-blur-xs z-10 border-b border-slate-100">
-                    <span>
-                      {formData.product_type === "printer"
-                        ? "รายการหมึกพิมพ์ (Supply) ในระบบ"
-                        : "รายการเครื่องพิมพ์ (Printer) ในระบบ"}
-                      {" ("}
-                      {filteredCompatProducts.length} รายการ{")"}
-                    </span>
-                    <span className="text-[10px] text-slate-400">คลิกที่รายการเพื่อเพิ่มทันที</span>
-                  </div>
-
-                  {filteredCompatProducts.length > 0 ? (
-                    <div className="divide-y divide-slate-100/70">
-                      {filteredCompatProducts.map((p) => {
-                        const itemLabel = p.name;
-                        const isAdded =
-                          formData.compatible_products.includes(itemLabel) ||
-                          formData.compatible_products.includes(p.name);
-
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => {
-                              if (!isAdded) {
-                                handleAddCompatible(itemLabel);
-                              }
-                            }}
-                            disabled={isAdded}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer ${isAdded
-                                ? "bg-slate-50/70 opacity-50 cursor-not-allowed"
-                                : "hover:bg-blue-50/70"
-                              }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                              <div className="w-8 h-8 rounded-lg border border-slate-200 bg-white p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
-                                <img
-                                  src={p.cover_image_url || "/images/logo.png"}
-                                  alt={p.name}
-                                  className="w-full h-full object-contain"
-                                  onError={(e) => {
-                                    (e.currentTarget as HTMLImageElement).src = "/images/logo.png";
-                                  }}
-                                />
-                              </div>
-                              <p className="font-medium text-slate-800 leading-snug line-clamp-2">
-                                {p.name}
-                              </p>
-                            </div>
-
-                            <span
-                              className={`text-[11px] font-semibold shrink-0 ${isAdded ? "text-slate-400" : "text-blue-600"
-                                }`}
-                            >
-                              {isAdded ? "เลือกแล้ว" : "+ เพิ่ม"}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="py-6 text-center text-xs text-slate-400">
-                      ไม่พบข้อมูลสินค้าที่ตรงกับคำค้นหา
-                    </div>
-                  )}
-
-                  {/* Option to add custom text if user typed something */}
-                  {compatInput.trim() && (
-                    <div className="p-2 bg-slate-50 border-t border-slate-100 sticky bottom-0">
-                      <button
-                        type="button"
-                        onClick={() => handleAddCompatible(compatInput.trim())}
-                        className="w-full py-2 px-3 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>เพิ่มข้อความ &ldquo;{compatInput.trim()}&rdquo; เป็นรุ่นที่ใช้ร่วมกัน</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Badges / Chips list */}
-            {formData.compatible_products.length > 0 ? (
-              <div className="flex flex-wrap gap-2 p-3 bg-slate-50/80 rounded-xl border border-slate-200/70">
-                {formData.compatible_products.map((item, idx) => {
-                  const rawCP = item.trim().toLowerCase();
-                  const cleanCP = rawCP.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, "").trim();
-                  const bracketMatches = Array.from(rawCP.matchAll(/[\(\[]([^\)\]]+)[\)\]]/g))
-                    .map((m) => m[1].trim().toLowerCase())
-                    .filter(Boolean);
-
-                  const matched = products.find((p) => {
-                    const pName = (p.name || "").trim().toLowerCase();
-                    const pSku = (p.sku || "").trim().toLowerCase();
-                    if (!pName && !pSku) return false;
-
-                    if (pName && (rawCP === pName || cleanCP === pName)) return true;
-                    if (pSku && (rawCP === pSku || cleanCP === pSku || bracketMatches.includes(pSku))) return true;
-                    if (pSku && pSku.length >= 3 && pSku !== "-" && rawCP.includes(pSku)) return true;
-                    if (pName && pName.length >= 3 && (rawCP.includes(pName) || (cleanCP.length >= 3 && pName.includes(cleanCP)))) return true;
-
-                    return false;
-                  });
-                  return (
-                    <span
-                      key={idx}
-                      className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white text-blue-800 border border-blue-200 shadow-2xs group"
-                    >
-                      <div className="w-6 h-6 rounded-md border border-slate-200 bg-white p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
-                        <img
-                          src={
-                            matched?.cover_image_url && matched.cover_image_url !== "/images/printer-product.png"
-                              ? matched.cover_image_url
-                              : "/images/logo.png"
-                          }
-                          alt={item}
-                          className="w-full h-full object-contain"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = "/images/logo.png";
-                          }}
-                        />
-                      </div>
-                      <span className="leading-snug">{item}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveCompatible(item)}
-                        className="text-slate-400 hover:text-rose-600 ml-1 transition-colors cursor-pointer"
-                        title="ลบรายการนี้"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </span>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-[11px] text-slate-400 italic py-1">
-                ยังไม่ได้ระบุสินค้าที่ใช้ร่วมกัน (สามารถเลือกจากรายการด้านบนหรือพิมพ์ระบุได้)
-              </div>
-            )}
-          </div>
+          <CompatibleProductsPicker
+            formData={formData}
+            products={products}
+            filteredCompatProducts={filteredCompatProducts}
+            compatDropdownRef={compatDropdownRef}
+            compatInput={compatInput}
+            setCompatInput={setCompatInput}
+            isCompatDropdownOpen={isCompatDropdownOpen}
+            setIsCompatDropdownOpen={setIsCompatDropdownOpen}
+            handleAddCompatible={handleAddCompatible}
+            handleRemoveCompatible={handleRemoveCompatible}
+          />
 
           {/* 10. คำอธิบายอื่นๆ (textarea) */}
           <div className="space-y-3 pt-3 border-t border-slate-100">
