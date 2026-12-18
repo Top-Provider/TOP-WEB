@@ -141,16 +141,6 @@ export const PROGRAM_CATEGORY_OPTIONS = [
   { value: "Financial & Billing", label: "Financial & Billing (การเงินและบัญชี)" },
 ];
 
-export const _FILTER_GROUP_OPTIONS = [
-  { value: "all", label: "ทุกกลุ่มโซลูชัน (All Groups)" },
-  ...SOLUTION_GROUP_OPTIONS,
-];
-
-export const _FILTER_CATEGORY_OPTIONS = [
-  { value: "all", label: "ทุกหมวดหมู่ซอฟต์แวร์ (All Categories)" },
-  ...PROGRAM_CATEGORY_OPTIONS,
-];
-
 export const PROGRAM_COLUMNS = { category: "program_code", subCategory: "client_subtitle" } as const;
 
 export function ProgramField({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
