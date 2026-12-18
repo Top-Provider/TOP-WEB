@@ -15,6 +15,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV SKIP_DB_AT_BUILD=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# เลขเวอร์ชันที่แสดงท้ายเว็บ: deploy/auto-deploy.sh ส่ง tag มา (เช่น v1.0.1) ถ้า build เองจะว่าง = ไม่แสดง
+ARG APP_VERSION=""
+ENV NEXT_PUBLIC_APP_VERSION=$APP_VERSION
 RUN npm run build
 
 # ---- 3) image สำหรับรันจริง (เล็ก ไม่มี source / devDependencies) ----

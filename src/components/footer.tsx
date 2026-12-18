@@ -6,6 +6,9 @@ import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { NAV_LINKS, SOCIAL_CHANNELS } from "@/lib/site-navigation";
 
+// ใส่ตอน build จาก git tag (ดู Dockerfile / deploy/auto-deploy.sh) ไม่มีค่า = ไม่แสดง
+const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
+
 export function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -126,7 +129,10 @@ export function Footer() {
 
         {/* Copyright */}
         <div className="border-t border-slate-100 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 gap-4">
-          <p>© 2026 TOP PROVIDER SYSTEM GROUP CO., LTD. All rights reserved.</p>
+          <p>
+            © 2026 TOP PROVIDER SYSTEM GROUP CO., LTD. All rights reserved.
+            {APP_VERSION && <span className="ml-2 text-slate-400">{APP_VERSION}</span>}
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-medium">
             <Link href="#overview" className="py-1 hover:text-slate-900">
               Privacy Policy

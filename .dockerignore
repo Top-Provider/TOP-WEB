@@ -21,3 +21,4 @@ docs
 tests
 Dockerfile
 docker-compose.yml
+deploy
