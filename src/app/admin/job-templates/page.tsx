@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FileText, Loader2, Pencil, Plus, Search, Trash2, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";

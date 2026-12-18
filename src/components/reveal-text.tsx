@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 const REVEAL_COLORS = ["#22D3EE", "#A78BFA", "#F9A8D4", "#FDE047", "#6EE7B7", "#FDBA74"];
 
@@ -38,7 +38,7 @@ export function RevealText({
     <Component className={className} style={{ color: finalColor }}>
       <span className="sr-only">{text}</span>
       {graphemes.map((character, index) => (
-        <motion.span
+        <m.span
           key={`${character}-${index}`}
           initial={{ opacity: 0, y: 8, color: finalColor }}
           animate={
@@ -65,7 +65,7 @@ export function RevealText({
           aria-hidden="true"
         >
           {character}
-        </motion.span>
+        </m.span>
       ))}
     </Component>
   );

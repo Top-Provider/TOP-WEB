@@ -1,18 +1,18 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 
 
 import { useSearchParams } from "next/navigation";
-import { openContactSocialModal } from "@/components/contact-social-modal";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { SolutionCategoryTabs } from "@/components/solution-category-tabs";
-import { Search, PhoneCall, FileText, X, Image as ImageIcon } from "lucide-react";
+import { Search, FileText, X, Image as ImageIcon } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { MedicalCrossLoader } from "@/components/ui/medical-cross-loader";
 import type { ProductItemResponse } from "@/app/api/products/route";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 export interface ExtendedProductItem extends ProductItemResponse {
   is_new?: boolean;
@@ -435,7 +435,7 @@ export function PrintingSolutionView({
                     {detailProduct.cover_image_url &&
                     detailProduct.cover_image_url.trim() !== "" &&
                     detailProduct.cover_image_url !== "/images/printer-product.png" ? (
-                      <img
+                      <OptimizedImg loading="lazy" decoding="async"
                         src={detailProduct.cover_image_url}
                         alt={detailProduct.name}
                         className="max-h-full max-w-full object-contain transition-transform duration-300 hover:scale-105"
@@ -456,7 +456,8 @@ export function PrintingSolutionView({
                           key={gIdx}
                           className="w-20 h-20 rounded-2xl border border-slate-200 bg-white p-1.5 shrink-0 overflow-hidden shadow-xs hover:border-blue-400 transition-colors"
                         >
-                          <img
+                          <OptimizedImg loading="lazy" decoding="async"
+                            sizes="96px"
                             src={gImg}
                             alt=""
                             className="w-full h-full object-contain"
@@ -715,7 +716,8 @@ export function PrintingSolutionView({
                             >
                               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-50 border border-slate-200/80 p-1.5 shrink-0 flex items-center justify-center overflow-hidden shadow-2xs group-hover:scale-105 transition-transform">
                                 {hasValidImg ? (
-                                  <img
+                                  <OptimizedImg loading="lazy" decoding="async"
+                                    sizes="96px"
                                     src={rawImg}
                                     alt={displayName}
                                     className="w-full h-full object-contain"
@@ -803,7 +805,8 @@ function CatalogProductCard({
           return (
             <div className="w-full h-44 sm:h-48 flex items-center justify-center p-3 mb-2 overflow-hidden bg-slate-50/80 rounded-xl">
               {hasValidImage ? (
-                <img
+                <OptimizedImg
+                  sizes="(max-width: 640px) 50vw, 300px"
                   src={product.cover_image_url}
                   alt={product.name}
                   width={300}

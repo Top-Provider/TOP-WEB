@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   BarChart3,
   Calendar,
@@ -24,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const BASE_PATH = "/images/software-solution/Health scheduling";
 
@@ -352,8 +352,7 @@ export function HealthSchedulingDetail() {
           {/* Overview Infographic */}
           <div className="rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
             <div className="relative bg-white p-3 sm:p-5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src={`${BASE_PATH}/health-scheduling-overview.jpg`}
                 alt="ภาพรวม 5 ขั้นตอนการจัดเวรหลัก และ 7 จุดเด่นของ Healthcare Scheduling System"
                 className="w-full h-auto rounded-2xl object-contain"

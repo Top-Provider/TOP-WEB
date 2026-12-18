@@ -1,10 +1,10 @@
 "use client";
 
-import React from "react";
 import { PhoneCall, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const BASE_PATH = "/images/software-solution/Program smart appoint mobile application patients";
 
@@ -141,8 +141,7 @@ export function MobileAppDetail() {
                 </div>
 
                 <div className="relative bg-white p-3 sm:p-6">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg
                     src={sec.image}
                     alt={sec.title}
                     className="w-full h-auto rounded-xl object-contain"

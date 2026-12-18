@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   BellRing,
   CheckCircle2,
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const KEY_PILLARS = [
   {
@@ -89,8 +89,7 @@ export function SmartAppointmentDetail() {
           {/* 1. Smart Appointment Overview Diagram */}
           <div className="rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
             <div className="relative bg-white p-3 sm:p-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src="/images/software-solution/Smart Appointment Online/appointment-1.png"
                 alt="Smart Appointment Online Mobile Management Workflow"
                 className="w-full h-auto rounded-xl object-contain"

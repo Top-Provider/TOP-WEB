@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { openContactSocialModal } from "@/components/contact-social-modal";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
-import { Search, FileText, Printer, Package, PhoneCall, ChevronRight, X, Sparkles, Image as ImageIcon, ArrowUpRight } from "lucide-react";
+import { Search, FileText, Printer, Package, ChevronRight, X, Sparkles, Image as ImageIcon, ArrowUpRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { MedicalCrossLoader } from "@/components/ui/medical-cross-loader";
 import type { ProductItemResponse } from "@/app/api/products/route";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 interface ProductCatalogViewProps {
   initialProducts?: ProductItemResponse[];
@@ -375,7 +375,7 @@ export function ProductCatalogView({
                     {detailProduct.cover_image_url &&
                     detailProduct.cover_image_url.trim() !== "" &&
                     detailProduct.cover_image_url !== "/images/printer-product.png" ? (
-                      <img
+                      <OptimizedImg loading="lazy" decoding="async"
                         src={detailProduct.cover_image_url}
                         alt={detailProduct.name}
                         className="max-h-full max-w-full object-contain transition-transform duration-300 hover:scale-105"
@@ -396,7 +396,8 @@ export function ProductCatalogView({
                           key={gIdx}
                           className="w-20 h-20 rounded-2xl border border-slate-200 bg-white p-1.5 shrink-0 overflow-hidden shadow-xs hover:border-blue-400 transition-colors"
                         >
-                          <img
+                          <OptimizedImg loading="lazy" decoding="async"
+                            sizes="96px"
                             src={gImg}
                             alt=""
                             className="w-full h-full object-contain"
@@ -655,7 +656,8 @@ export function ProductCatalogView({
                             >
                               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-50 border border-slate-200/80 p-1.5 shrink-0 flex items-center justify-center overflow-hidden shadow-2xs group-hover:scale-105 transition-transform">
                                 {hasValidImg ? (
-                                  <img
+                                  <OptimizedImg loading="lazy" decoding="async"
+                                    sizes="96px"
                                     src={rawImg}
                                     alt={displayName}
                                     className="w-full h-full object-contain"
@@ -746,7 +748,8 @@ function ProductCardItem({
 
         {/* Product Image */}
         {activeImage ? (
-          <img
+          <OptimizedImg
+            sizes="(max-width: 640px) 50vw, 300px"
             src={activeImage}
             alt={product.name}
             className="max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105 drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
@@ -776,7 +779,8 @@ function ProductCardItem({
                     : "border-slate-200 hover:border-slate-300 opacity-60 hover:opacity-100"
                 }`}
               >
-                <img
+                <OptimizedImg loading="lazy" decoding="async"
+                  sizes="96px"
                   src={img}
                   alt={`thumbnail-${idx}`}
                   className="w-full h-full object-contain"

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useInView } from "framer-motion";
+import { m, useInView } from "framer-motion";
 import { User } from "lucide-react";
 import type { TeamMember } from "@/lib/team";
 import { RevealText } from "./reveal-text";
@@ -43,7 +43,7 @@ export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
             <p className="text-[15px] sm:text-[14px] font-bold tracking-[0.2em] uppercase text-[#0066FF] mb-2">
               EXECUTIVE LEADERSHIP • MANAGEMENT TEAM
             </p>
-            <motion.div
+            <m.div
               initial={false}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
@@ -57,7 +57,7 @@ export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
                 maxSweep={0.9}
                 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#0F172A] tracking-tight"
               />
-            </motion.div>
+            </m.div>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 font-normal">
             คณะผู้บริหารและผู้นำองค์กรที่ขับเคลื่อนนวัตกรรมระบบสารสนเทศโรงพยาบาลครบวงจร
@@ -67,7 +67,7 @@ export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
         {/* Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {members.map((member, idx) => (
-            <motion.div
+            <m.div
               key={member.id ?? member.name}
               initial={false}
               whileInView={{ opacity: 1, y: 0 }}
@@ -110,7 +110,7 @@ export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>

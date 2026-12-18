@@ -28,6 +28,7 @@ import { Card } from "@/components/ui/card";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
 import type { StandardDetailConfig } from "@/lib/software-detail-config";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 /** Icons that content can reference by name. Add to this map to make a new icon selectable. */
 export const DETAIL_ICONS: Record<string, LucideIcon> = {
@@ -168,8 +169,7 @@ export function StandardSoftwareDetail({ config }: { config: StandardDetailConfi
           {intro?.image && (
             <div className="rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
               <div className="relative bg-white p-3 sm:p-5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={intro.image.src} alt={intro.image.alt} className="w-full h-auto rounded-2xl object-contain" />
+                <OptimizedImg loading="lazy" decoding="async" src={intro.image.src} alt={intro.image.alt} className="w-full h-auto rounded-2xl object-contain" />
                 <WatermarkOverlay />
               </div>
             </div>

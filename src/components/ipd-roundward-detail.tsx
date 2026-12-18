@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   CheckCircle2,
   ClipboardList,
@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const IPD_MODULES = [
   "1. Doctor Inpatient Care",
@@ -135,8 +136,7 @@ export function IpdRoundWardDetail() {
           {/* 1. IPD Management Project Overview Diagram */}
           <div className="rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
             <div className="relative bg-white p-3 sm:p-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src="/images/software-solution/IPD Round Ward/ipd-roundward-5.png"
                 alt="IPD Management Project - Before and After Digital Workflow"
                 className="w-full h-auto rounded-xl object-contain"
@@ -201,8 +201,7 @@ export function IpdRoundWardDetail() {
                   className="group rounded-2xl border border-slate-200/90 bg-white p-3 shadow-2xs hover:shadow-md hover:border-blue-300 transition-all flex flex-col items-center gap-2.5 cursor-pointer text-center"
                 >
                   <div className="w-full aspect-square rounded-xl bg-slate-50 border border-slate-100 p-2 flex items-center justify-center overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <OptimizedImg loading="lazy" decoding="async"
                       src={form.src}
                       alt={form.label}
                       className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
@@ -222,8 +221,7 @@ export function IpdRoundWardDetail() {
               {/* Left: Photo + Slide Dots */}
               <div className="lg:col-span-6 space-y-3">
                 <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-slate-200/90 bg-white shadow-md">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src={SHOWCASE_SLIDES[activeSlide].src}
                     alt={SHOWCASE_SLIDES[activeSlide].alt}
                     className="w-full h-full object-cover"
@@ -233,7 +231,7 @@ export function IpdRoundWardDetail() {
 
                 {/* Pagination Dots */}
                 <div className="flex items-center justify-center gap-2 pt-1">
-                  {SHOWCASE_SLIDES.map((slide, idx) => (
+                  {SHOWCASE_SLIDES.map((_slide, idx) => (
                     <button
                       key={idx}
                       type="button"
@@ -297,8 +295,7 @@ export function IpdRoundWardDetail() {
               </button>
             </div>
             <div className="p-6 bg-slate-50 flex items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src={previewForm.src}
                 alt={previewForm.label}
                 className="max-h-[70vh] w-auto object-contain rounded-xl bg-white p-2 border border-slate-200"

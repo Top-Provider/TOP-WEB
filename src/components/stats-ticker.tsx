@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { m } from "framer-motion";
 import { Building2 } from "lucide-react";
 import type { PublicCustomer } from "@/lib/public-customers";
 import type { PublicPartner } from "@/lib/public-partners";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const stats = [
   {
@@ -122,12 +123,12 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
                       className="flex h-16 w-40 shrink-0 items-center justify-center transition-transform hover:scale-105 sm:w-44"
                     >
                       {item.logoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <OptimizedImg
                           src={item.logoUrl}
                           alt={item.name}
                           width={160}
                           height={56}
+                          sizes="160px"
                           className="max-h-14 w-auto max-w-full object-contain"
                           loading="eager"
                           decoding="async"
@@ -146,7 +147,7 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
         <div className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
           {stats.map((stat, idx) => {
             return (
-              <motion.div
+              <m.div
                 key={stat.label}
                 initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -165,7 +166,7 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
                   {stat.subtext}
                 </div>
 
-              </motion.div>
+              </m.div>
             );
           })}
         </div>

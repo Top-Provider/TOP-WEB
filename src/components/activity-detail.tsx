@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Building2, Calendar, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { ActivityItem, formatThaiDate, getActivityVideoEmbedUrl, getCategoryLabel } from "@/lib/activities";
 import { Modal } from "@/components/ui/modal";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 export function ActivityGallery({ images, title }: { images: string[]; title: string }) {
   const [index, setIndex] = useState(0);
@@ -10,14 +11,14 @@ export function ActivityGallery({ images, title }: { images: string[]; title: st
   const activeIndex = Math.min(index, images.length - 1);
   return <div className="space-y-3">
     <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-950">
-      <img src={images[activeIndex]} alt={`${title} ภาพที่ ${activeIndex + 1}`} className="h-full w-full object-contain" />
+      <OptimizedImg loading="lazy" decoding="async" src={images[activeIndex]} alt={`${title} ภาพที่ ${activeIndex + 1}`} className="h-full w-full object-contain" />
       {images.length > 1 && <>
         <button type="button" aria-label="ภาพก่อนหน้า" onClick={() => setIndex((activeIndex + images.length - 1) % images.length)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-3 text-white focus-visible:ring-2 focus-visible:ring-white"><ChevronLeft className="h-5 w-5" /></button>
         <button type="button" aria-label="ภาพถัดไป" onClick={() => setIndex((activeIndex + 1) % images.length)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-3 text-white focus-visible:ring-2 focus-visible:ring-white"><ChevronRight className="h-5 w-5" /></button>
       </>}
       <span aria-live="polite" className="absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 text-xs text-white">{activeIndex + 1} / {images.length}</span>
     </div>
-    {images.length > 1 && <div className="flex gap-2 overflow-x-auto p-1">{images.map((src, i) => <button key={`${src.slice(0, 40)}-${i}`} type="button" aria-label={`ดูภาพที่ ${i + 1}`} aria-pressed={i === activeIndex} onClick={() => setIndex(i)} className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 focus-visible:ring-2 focus-visible:ring-blue-500 ${i === activeIndex ? "border-blue-600" : "border-transparent opacity-60"}`}><img src={src} loading="lazy" alt="" className="h-full w-full object-cover" /></button>)}</div>}
+    {images.length > 1 && <div className="flex gap-2 overflow-x-auto p-1">{images.map((src, i) => <button key={`${src.slice(0, 40)}-${i}`} type="button" aria-label={`ดูภาพที่ ${i + 1}`} aria-pressed={i === activeIndex} onClick={() => setIndex(i)} className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 focus-visible:ring-2 focus-visible:ring-blue-500 ${i === activeIndex ? "border-blue-600" : "border-transparent opacity-60"}`}><OptimizedImg src={src} loading="lazy" alt="" className="h-full w-full object-cover" /></button>)}</div>}
   </div>;
 }
 

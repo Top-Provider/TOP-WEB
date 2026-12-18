@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   BarChart3,
   BookOpen,
@@ -24,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const BACK_OFFICE_SYSTEMS = [
   {
@@ -217,8 +217,7 @@ export function SapErpDetail() {
           {/* 1. Back Office Management Project Overview Diagram */}
           <div className="rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
             <div className="relative bg-white p-3 sm:p-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src="/images/software-solution/ERP/erp-5.png"
                 alt="Back Office Management Project - SAP Business One & Panacea Plus"
                 className="w-full h-auto rounded-xl object-contain"
@@ -237,8 +236,7 @@ export function SapErpDetail() {
 
             <div className="rounded-3xl border border-slate-200/90 bg-slate-50/70 p-3 sm:p-5 shadow-xs">
               <div className="relative rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <OptimizedImg loading="lazy" decoding="async"
                   src="/images/software-solution/ERP/erp-6.png"
                   alt="Hospital Management Dashboard"
                   className="w-full h-auto object-contain"
@@ -301,8 +299,7 @@ export function SapErpDetail() {
                   className="rounded-2xl border border-slate-200/80 bg-white p-5 text-center space-y-3 shadow-2xs hover:shadow-md hover:border-blue-200 transition-all"
                 >
                   <div className="h-36 sm:h-40 flex items-center justify-center p-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <OptimizedImg loading="lazy" decoding="async"
                       src={pillar.image}
                       alt={pillar.title}
                       className="max-h-full max-w-full object-contain"
@@ -322,8 +319,7 @@ export function SapErpDetail() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               <div className="lg:col-span-6">
                 <div className="relative rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-sm overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src="/images/software-solution/ERP/erp-10.png"
                     alt="Workforce Profile Dashboard"
                     className="w-full h-auto rounded-xl object-contain"
@@ -352,8 +348,7 @@ export function SapErpDetail() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               <div className="lg:col-span-6">
                 <div className="relative rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-sm overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src="/images/software-solution/ERP/erp-11.png"
                     alt="HR & Payroll Analytics Dashboard"
                     className="w-full h-auto rounded-xl object-contain"
@@ -389,8 +384,7 @@ export function SapErpDetail() {
 
             <div className="flex flex-col items-center text-center space-y-3">
               <div className="px-8 py-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs inline-flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <OptimizedImg loading="lazy" decoding="async"
                   src="/images/software-solution/ERP/erp-12.png"
                   alt="SAP Business One"
                   className="h-12 sm:h-14 w-auto object-contain"
@@ -438,8 +432,7 @@ export function SapErpDetail() {
             />
             <div className="rounded-3xl border border-slate-200/90 bg-white p-3 sm:p-6 shadow-sm">
               <div className="relative rounded-2xl overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <OptimizedImg loading="lazy" decoding="async"
                   src="/images/software-solution/ERP/erp-13.png"
                   alt="กระบวนการเบิกค่ารักษาพยาบาลตามสิทธิและการบันทึกบัญชี SAP B1"
                   className="w-full h-auto object-contain"
@@ -458,8 +451,7 @@ export function SapErpDetail() {
             />
             <div className="rounded-3xl border border-slate-200/90 bg-white p-3 sm:p-6 shadow-sm">
               <div className="relative rounded-2xl overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <OptimizedImg loading="lazy" decoding="async"
                   src="/images/software-solution/ERP/erp-14.png"
                   alt="Flow ต้นทุนรายผู้ป่วยและต้นทุนรายหน่วยงาน"
                   className="w-full h-auto object-contain"
@@ -491,8 +483,7 @@ export function SapErpDetail() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               <div className="lg:col-span-6">
                 <div className="relative rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs overflow-hidden flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src="/images/software-solution/ERP/erp-15.png"
                     alt="ตัวอย่างการขอความยินยอมที่ถูกต้องตามมาตรฐาน PDPA"
                     className="w-full max-w-[460px] h-auto object-contain"
@@ -528,8 +519,7 @@ export function SapErpDetail() {
 
             <div className="rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-8 shadow-sm flex flex-col items-center gap-6">
               <div className="relative w-full max-w-[680px] rounded-2xl overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <OptimizedImg loading="lazy" decoding="async"
                   src="/images/software-solution/ERP/erp-16.png"
                   alt="การทำงานของระบบลายมือชื่ออิเล็กทรอนิกส์ (Electronic Signature)"
                   className="w-full h-auto object-contain mx-auto"

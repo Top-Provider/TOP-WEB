@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   CheckCircle2,
   Cpu,
@@ -12,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const BASE_PATH = "/images/software-solution/Mobile tracking management";
 
@@ -128,8 +128,7 @@ export function MobileTrackingDetail() {
           {/* 1. Overview Diagram: Program Inventory Management & Asset - Patient Tracking */}
           <div className="rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
             <div className="relative bg-white p-3 sm:p-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src={`${BASE_PATH}/Image (5).png`}
                 alt="Program Inventory Management & Asset - Patient Tracking"
                 className="w-full h-auto rounded-xl object-contain"
@@ -154,8 +153,7 @@ export function MobileTrackingDetail() {
 
             <div className="rounded-3xl border border-slate-200/90 bg-slate-50/60 p-3 sm:p-5 shadow-xs">
               <div className="relative rounded-2xl overflow-hidden border border-slate-200/80 bg-white p-2 sm:p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <OptimizedImg loading="lazy" decoding="async"
                   src={`${BASE_PATH}/Image (6).png`}
                   alt="ตัวอย่างหน้าจอระบบ Mobile Tracking และรายงานผล"
                   className="w-full h-auto object-contain rounded-xl"
@@ -204,8 +202,7 @@ export function MobileTrackingDetail() {
                         className="rounded-2xl border border-slate-200/80 bg-white p-3 flex flex-col items-center justify-between text-center gap-2 shadow-2xs hover:shadow-sm hover:border-blue-200 transition-all"
                       >
                         <div className="w-full h-20 flex items-center justify-center p-1">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
+                          <OptimizedImg
                             src={item.img}
                             alt={item.label}
                             className="max-h-full max-w-full object-contain"
@@ -236,8 +233,7 @@ export function MobileTrackingDetail() {
 
             <div className="rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-sm max-w-4xl mx-auto">
               <div className="relative rounded-2xl overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <OptimizedImg loading="lazy" decoding="async"
                   src={`${BASE_PATH}/Image (13).png`}
                   alt="ระบบบริหารครุภัณฑ์การแพทย์ ออนไลน์ (MES)"
                   className="w-full h-auto object-contain"

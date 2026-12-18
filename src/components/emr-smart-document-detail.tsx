@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   ArrowRight,
   BedDouble,
@@ -21,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const VIEW_DOC_STEPS = [
   "ค้นหาประวัติผู้ป่วยได้ทันทีด้วย HN หรือชื่อ-นามสกุล",
@@ -183,8 +183,7 @@ export function EmrSmartDocumentDetail() {
           {/* 1. Program Document Management Overview Diagram */}
           <div className="rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
             <div className="relative bg-white p-3 sm:p-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src="/images/software-solution/EMR Smart Document/emr-scan-6.png"
                 alt="Program Document Management - Before and After Paperless Workflow"
                 className="w-full h-auto rounded-xl object-contain"
@@ -205,8 +204,7 @@ export function EmrSmartDocumentDetail() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               <div className="lg:col-span-6 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3 sm:p-4 flex items-center justify-center">
                 <div className="relative w-full rounded-xl overflow-hidden bg-white border border-slate-200/70">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src="/images/software-solution/EMR Smart Document/emr-scan-7.png"
                     alt="การพัฒนาระบบเวชระเบียนอิเล็กทรอนิกส์ ภาพรวมของระบบ"
                     className="w-full h-auto object-contain"
@@ -218,8 +216,7 @@ export function EmrSmartDocumentDetail() {
               <div className="lg:col-span-6 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
                 <div className="sm:col-span-5 flex items-center justify-center">
                   <div className="relative rounded-xl border border-slate-200 bg-slate-50 p-1.5 overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <OptimizedImg loading="lazy" decoding="async"
                       src="/images/software-solution/EMR Smart Document/emr-scan-5.png"
                       alt="ตัวอย่างหน้าจอการดูภาพเอกสารเวชระเบียน"
                       className="w-full max-h-[300px] object-contain rounded-lg"
@@ -367,8 +364,7 @@ export function EmrSmartDocumentDetail() {
               {/* Left: Scanning Steps Screenshot */}
               <div className="lg:col-span-5">
                 <div className="relative rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-sm overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src="/images/software-solution/EMR Smart Document/emr-scan-9.png"
                     alt="ขั้นตอนการ Scan เอกสาร 1-2-3"
                     className="w-full h-auto rounded-xl object-contain"
@@ -399,8 +395,7 @@ export function EmrSmartDocumentDetail() {
               {/* Right: Medical Record Viewer Screenshot */}
               <div className="lg:col-span-3">
                 <div className="relative rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-sm overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src="/images/software-solution/EMR Smart Document/emr-scan-10.png"
                     alt="การแสดงผลประวัติการรักษาและเอกสารสแกน"
                     className="w-full h-auto rounded-xl object-contain"
@@ -422,8 +417,7 @@ export function EmrSmartDocumentDetail() {
             <div className="rounded-3xl bg-gradient-to-br from-blue-50/70 via-white to-sky-50/60 border border-blue-100/90 p-5 sm:p-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src="/images/software-solution/EMR Smart Document/emr-scan-8.png"
                     alt="Design Concept for Document Management"
                     className="w-full max-w-[380px] h-auto object-contain"

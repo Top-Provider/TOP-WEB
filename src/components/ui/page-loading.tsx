@@ -1,4 +1,3 @@
-import React from "react";
 import { MedicalCrossLoader } from "@/components/ui/medical-cross-loader";
 
 interface PageLoadingProps {

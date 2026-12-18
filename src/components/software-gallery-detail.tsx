@@ -1,11 +1,11 @@
 "use client";
 
-import React from "react";
 import { CheckCircle2, Headphones, Layers, PhoneCall, Stethoscope, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 export interface SoftwareGalleryConfig {
   id: string;
@@ -387,8 +387,7 @@ export function SoftwareGalleryDetail({ config }: { config: SoftwareGalleryConfi
                 >
                   <Card className="rounded-3xl border border-slate-200/90 shadow-md shadow-slate-200/50 overflow-hidden bg-slate-50 p-2 sm:p-3">
                     <div className="relative w-full rounded-2xl overflow-hidden bg-white border border-slate-200/60">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <OptimizedImg
                         src={imgItem.src}
                         alt={imgItem.title}
                         loading="lazy"

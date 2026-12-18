@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,6 +27,7 @@ import {
 import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { MedicalCrossLoader } from "@/components/ui/medical-cross-loader";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 
 export interface ProgramItem {
@@ -549,8 +550,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                               />
                             )
                           ) : previewCoverImage ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
+                            <OptimizedImg
                               src={previewCoverImage}
                               alt={activeProgram.name}
                               fetchPriority="high"
@@ -633,8 +633,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
 
                   <div className="mx-auto mt-6 max-w-4xl rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
                     {/* Uploaded diagrams have variable dimensions. Let the browser size each image from its intrinsic ratio. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <OptimizedImg
                       src={activeProgram.architectureImage || "/images/service-flow-process.png"}
                       alt={`ภาพรวมการเชื่อมต่อระบบ ${activeProgram.name}`}
                       loading="lazy"

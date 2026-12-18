@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { motion, useInView } from "framer-motion";
+import { m, useInView } from "framer-motion";
 import { Users, Sparkles } from "lucide-react";
 import { RevealText } from "./reveal-text";
 
@@ -25,7 +25,7 @@ export function AboutSection() {
                 Company
               </span>
             </div>
-            <motion.div
+            <m.div
               key={isHeaderInView ? "visible" : "hidden"}
               initial={{ opacity: 0 }}
               animate={{ opacity: isHeaderInView ? 1 : 0 }}
@@ -50,14 +50,14 @@ export function AboutSection() {
                 maxSweep={0.85}
                 className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.08]"
               />
-            </motion.div>
+            </m.div>
           </div>
         </div>
 
         {/* Split Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Large Photographic Card */}
-          <motion.div
+          <m.div
             initial={false}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
@@ -72,12 +72,12 @@ export function AboutSection() {
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
-          </motion.div>
+          </m.div>
 
           {/* Right Dual Stack Cards */}
           <div className="lg:col-span-6 flex flex-col gap-5">
             {/* Card 1: Vision */}
-            <motion.div
+            <m.div
               initial={false}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -97,10 +97,10 @@ export function AboutSection() {
                 &ldquo;เป็นผู้นำด้านเทคโนโลยีและระบบบริหารจัดการโรงพยาบาลระดับภูมิภาค ที่สร้างมาตรฐานใหม่ของ Digital Healthcare Infrastructure
                 โดยเชื่อมโยงข้อมูล ระบบ และอุปกรณ์ทางการแพทย์อย่างอัจฉริยะ เพื่อยกระดับคุณภาพการรักษา ความปลอดภัยของข้อมูล และประสิทธิภาพของระบบสาธารณสุขอย่างยั่งยืน&rdquo;
               </p>
-            </motion.div>
+            </m.div>
 
             {/* Card 2: Mission */}
-            <motion.div
+            <m.div
               initial={false}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -133,7 +133,7 @@ export function AboutSection() {
                   </li>
                 ))}
               </ol>
-            </motion.div>
+            </m.div>
           </div>
         </div>
       </div>

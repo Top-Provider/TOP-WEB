@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Megaphone,
   Calendar,
@@ -23,6 +23,7 @@ import { ActivityDetail } from "@/components/activity-detail";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 interface ActivitiesViewProps {
   initialActivities?: ActivityItem[];
@@ -109,8 +110,7 @@ export function ActivitiesView({
 
           <div className="lg:col-span-6">
             <div className="relative aspect-[16/10] w-full rounded-3xl overflow-hidden border-4 border-white shadow-2xl shadow-blue-900/10 ring-1 ring-slate-200/80 bg-slate-100">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src="/images/Top Office.jpg"
                 alt="อาคารสำนักงานใหญ่ บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด"
                 className="w-full h-full object-cover object-center"
@@ -201,8 +201,7 @@ export function ActivitiesView({
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                   {act.cover_image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <OptimizedImg
                       src={act.cover_image_url}
                       alt={act.title}
                       loading="lazy"
@@ -210,8 +209,7 @@ export function ActivitiesView({
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : videoThumb ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <OptimizedImg
                       src={videoThumb}
                       alt={act.title}
                       loading="lazy"

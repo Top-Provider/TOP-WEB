@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
   ],
   images: {
     formats: ["image/avif", "image/webp"],
+    // Local images the optimizer may serve. /api/* image routes carry a ?v=hash cache-buster, so any query is allowed there.
+    localPatterns: [
+      { pathname: "/images/**", search: "" },
+      { pathname: "/assets/**", search: "" },
+      { pathname: "/api/**" },
+    ],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "i.ytimg.com" },

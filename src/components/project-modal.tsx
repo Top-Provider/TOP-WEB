@@ -12,8 +12,9 @@ import {
   CheckCircle2,
   ExternalLink,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import type { Project } from "../types";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 interface ProjectModalProps {
   project: Project | null;
@@ -46,7 +47,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
   return (
     <AnimatePresence>
       {project && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -54,7 +55,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
           onClick={onClose}
           className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6"
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
@@ -124,7 +125,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                     />
                   )
                 ) : (
-                  <img
+                  <OptimizedImg loading="lazy" decoding="async"
                     src={project.coverImage}
                     alt={project.name}
                     className="w-full h-full object-contain"
@@ -292,8 +293,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

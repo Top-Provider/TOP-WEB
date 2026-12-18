@@ -1,0 +1,820 @@
+import type { Project } from '../types';
+
+export interface SolutionCardItem {
+  id: string;
+  tabCategory: 'printing' | 'hardware' | 'software' | 'network' | 'medical' | 'iot';
+  counterText: string;
+  urlPath: string;
+  clientSubtitle: string;
+  ctaText?: string;
+  ctaLink?: string;
+  isProductPhoto?: boolean;
+  project: Project;
+}
+
+export const SOLUTION_TABS = [
+  { id: 'printing', label: 'Printing & Supply Solution' },
+  { id: 'hardware', label: 'Hardware Solution' },
+  { id: 'software', label: 'Software Solution' },
+  { id: 'network', label: 'Network Solution' },
+] as const;
+
+export type TabId = typeof SOLUTION_TABS[number]['id'];
+
+const BASE_URL = '/';
+
+// =========================================================================
+// Overview โซลูชันหลักของแต่ละด้าน (Printing, Hardware, Network, Medical, IoT)
+// =========================================================================
+export const ALL_SOLUTION_CARDS: SolutionCardItem[] = [
+  // =================== 1. PRINTING & SUPPLY SOLUTION (Overview) ===================
+  {
+    id: 'printing-printer',
+    tabCategory: 'printing',
+    counterText: '01 / 02',
+    urlPath: 'Topprovider.co.th / Printer',
+    clientSubtitle: 'Printing & Supply Solution',
+    ctaText: 'ดูสินค้า Printer ทั้งหมด',
+    ctaLink: '/solutions/printing?type=printer',
+    isProductPhoto: true,
+    project: {
+      id: 'printing-printer',
+      name: 'Printer',
+      client: 'Printing & Supply Solution',
+      year: '2026',
+      category: 'Printing',
+      subCategory: 'Printer Overview',
+      shortDescription:
+        'ศูนย์รวมเครื่องพิมพ์คุณภาพสูงครบวงจรสำหรับองค์กรและสถานพยาบาล รองรับตั้งแต่ Laser, Inkjet, Thermal, Wristband ไปจนถึง Dot Matrix',
+      fullDescription:
+        'ศูนย์รวมเครื่องพิมพ์คุณภาพสูงครบวงจรสำหรับองค์กรและสถานพยาบาล รองรับตั้งแต่ Laser, Inkjet, Thermal, Wristband ไปจนถึง Dot Matrix พร้อมบริการติดตั้ง ดูแลบำรุงรักษา และจัดจำหน่ายวัสดุสิ้นเปลืองครบวงจร',
+      challenge:
+        'องค์กรและสถานพยาบาลต้องการเครื่องพิมพ์หลากหลายประเภท ทั้งงานพิมพ์เอกสารทั่วไป งานพิมพ์ฉลากยาความเร็วสูง และสายรัดข้อมือผู้ป่วยที่ต้องเชื่อมต่อกับระบบเครือข่ายโรงพยาบาลได้เสถียร',
+      solution:
+        'จัดหาโซลูชันเครื่องพิมพ์ครบทุกประเภท Laser, Inkjet, Thermal, Wristband, Dot Matrix พร้อมบริการติดตั้ง เชื่อมต่อกับระบบ HIS และดูแลแบบ Onsite ทั่วประเทศ',
+      deliverables: [
+        'Laser & Inkjet Printer',
+        'Thermal & Wristband Printer',
+        'Large Format & Dot Matrix',
+      ],
+      metrics: [],
+      technologies: ['Laser Printing', 'Thermal Wristband', 'High-Speed Inkjet', 'Network Fleet'],
+      coverImage: `${BASE_URL}images/printer-podium-showcase.jpg`,
+      galleryImages: [`${BASE_URL}images/printer-podium-showcase.jpg`],
+      testimonial: {
+        quote:
+          'เครื่องพิมพ์ของ Top Provider มีครบทุกประเภทที่โรงพยาบาลต้องการ ใช้งานทนทานและมีทีมช่างคอยดูแลรวดเร็วมาก',
+        author: 'หัวหน้างานพัสดุและจัดซื้อ',
+        role: 'โรงพยาบาลทั่วไป',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+  {
+    id: 'printing-supplies',
+    tabCategory: 'printing',
+    counterText: '02 / 02',
+    urlPath: 'Topprovider.co.th / Printing & Supply Solution',
+    clientSubtitle: '2026 • Printing & Supply Solution',
+    ctaText: 'ดูสินค้า Supply ทั้งหมด',
+    isProductPhoto: true,
+    project: {
+      id: 'printing-supplies',
+      name: 'Supply',
+      client: 'Printing & Supply Solution',
+      year: '2026',
+      category: 'Printing',
+      subCategory: 'Supply Overview',
+      shortDescription:
+        'ศูนย์รวมวัสดุสิ้นเปลืองการพิมพ์ครบวงจร ทั้งตลับหมึกเลเซอร์ (Toner Cartridge), ผ้าหมึกพิมพ์ดอทเมทริกซ์ (Ribbon), หมึกอิงค์เจ็ท, ริบบอนบาร์โค้ด และสายรัดข้อมือผู้ป่วย (Wristband) คุณภาพสูง ได้มาตรฐาน ช่วยยืดอายุการใช้งานของเครื่องพิมพ์และให้งานพิมพ์คมชัดสม่ำเสมอ',
+      fullDescription:
+        'ศูนย์รวมวัสดุสิ้นเปลืองการพิมพ์ครบวงจร ทั้งตลับหมึกเลเซอร์ (Toner Cartridge), ผ้าหมึกพิมพ์ดอทเมทริกซ์ (Ribbon), หมึกอิงค์เจ็ท, ริบบอนบาร์โค้ด และสายรัดข้อมือผู้ป่วย (Wristband) คุณภาพสูง ได้มาตรฐาน ปลอดภัย มั่นใจได้ในความคมชัดและประสิทธิภาพสูงสุดในการทำงานร่วมกับเครื่องพิมพ์ทุกแบรนด์ชั้นนำ พร้อมบริการจัดส่งด่วนและการันตีคุณภาพทุกชิ้น',
+      challenge:
+        'การใช้วัสดุสิ้นเปลืองที่ไม่ได้มาตรฐานส่งผลให้เครื่องพิมพ์เสียหายง่าย และงานพิมพ์บาร์โค้ดเลือนราง สแกนติดยาก',
+      solution:
+        'จัดหาตลับหมึก ริบบอนบาร์โค้ด และวัสดุสิ้นเปลืองแท้และเกรดพรีเมียมที่ผ่านการทดสอบความเข้ากันได้ 100% พร้อมรับประกันเปลี่ยนคืนหากมีปัญหา',
+      deliverables: [
+        'Laser Toner Cartridge (ตลับหมึกเลเซอร์)',
+        'Ribbon & Barcode Label (ผ้าหมึกและริบบอน)',
+        'Medical Wristband (สายรัดข้อมือผู้ป่วย)',
+      ],
+      metrics: [],
+      technologies: ['High-Yield Toner', 'Thermal Transfer Ribbon', 'Medical-Grade Wristbands'],
+      coverImage: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'หมึกและริบบอนคุณภาพดีมาก พิมพ์บาร์โค้ดออกมาคมชัด สแกนผ่านง่าย ไม่ติดขัด',
+        author: 'ฝ่ายไอทีและสารสนเทศ',
+        role: 'โรงพยาบาลทั่วไป',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+
+  // =================== 2. HARDWARE SOLUTION (Overview) ===================
+  {
+    id: 'hardware-barcode-scanner',
+    tabCategory: 'hardware',
+    counterText: '01 / 03',
+    urlPath: 'Topprovider.co.th / Hardware Solution / Barcode & Scanner',
+    clientSubtitle: '2026 • Barcode & Scanner Solution',
+    ctaText: 'ดูสินค้า Barcode & Scanner ทั้งหมด',
+    isProductPhoto: true,
+    project: {
+      id: 'hardware-barcode-scanner',
+      name: 'Barcode & Scanner',
+      client: 'Clinical & Enterprise Barcode Solution',
+      year: '2026',
+      category: 'Hardware Solution',
+      subCategory: 'Barcode & Scanner',
+      shortDescription:
+        'ศูนย์รวมเครื่องอ่านบาร์โค้ดมือถือ (Handheld Barcode Scanner), เครื่องสแกนบาร์โค้ด 2 มิติเกรดการแพทย์ และเครื่องสแกนเนอร์ความเร็วสูง รองรับการสแกนฉลากยา สายรัดข้อมือ และเอกสารเวชระเบียนได้อย่างรวดเร็ว แม่นยำ',
+      fullDescription:
+        'จัดจำหน่ายและติดตั้งเครื่องอ่านบาร์โค้ดคุณภาพสูง ทั้งแบบมีสาย ไร้สาย และมือถือพกพา (Handheld Barcode) ออกแบบสำหรับโรงพยาบาลและคลังเวชภัณฑ์ ทนต่อสารเคมีทำความสะอาด มีระบบเซนเซอร์ความไวสูง อ่านโค้ดยับหรือเปียกน้ำได้แม่นยำ พร้อมเครื่องสแกนเนอร์ความเร็วสูงสำหรับงานเอกสาร',
+      challenge:
+        'โรงพยาบาลและองค์กรต้องการความเร็วและความแม่นยำในการระบุตัวตนผู้ป่วย สแกนฉลากยา และแปลงเอกสารเวชระเบียนเป็นดิจิทัล',
+      solution:
+        'นำเสนอเครื่องสแกนบาร์โค้ด 1D/2D, Handheld Barcode Scanner (Casio, CipherLab) และ Document Scanner (Fujitsu, Canon) พร้อมรับประกันและบริการ Onsite ทั่วประเทศ',
+      deliverables: [
+        'Handheld Barcode Scanner (Casio, CipherLab)',
+        '2D Medical Barcode Scanner (Honeywell, Opticon)',
+        'High-Speed Document Scanner (Fujitsu, Canon)',
+        'Healthcare Disinfectant-Ready Housing',
+        'Long-Range Wireless Bluetooth & Drop Resistance',
+      ],
+      metrics: [
+        { label: 'ความเร็วในการอ่านบาร์โค้ด', value: '< 0.1 วินาที' },
+        { label: 'ความแม่นยำในการระบุข้อมูล', value: '100%' },
+      ],
+      technologies: ['2D Area Imager', 'Bluetooth LE', 'Antimicrobial Enclosure', 'High-Speed ADF Scanner'],
+      coverImage: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'เครื่องสแกนไวและทนทานมาก สแกนสายรัดข้อมือและฉลากยาได้ในเสี้ยววินาที ช่วยลดเวลาทำงานของพยาบาลได้อย่างชัดเจน',
+        author: 'หัวหน้าพยาบาลแผนกผู้ป่วยนอก',
+        role: 'โรงพยาบาลศูนย์',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+  {
+    id: 'hardware-computer-display',
+    tabCategory: 'hardware',
+    counterText: '02 / 03',
+    urlPath: 'Topprovider.co.th / Hardware Solution / Computer & Display',
+    clientSubtitle: '2026 • Computer & Display Workstations',
+    ctaText: 'ดูสินค้า Computer & Display ทั้งหมด',
+    isProductPhoto: true,
+    project: {
+      id: 'hardware-computer-display',
+      name: 'Computer & Display',
+      client: 'Hospital Computer & Display Infrastructure',
+      year: '2026',
+      category: 'Hardware Solution',
+      subCategory: 'Computer & Display',
+      shortDescription:
+        'จัดจำหน่ายและติดตั้งเครื่องคอมพิวเตอร์ประสิทธิภาพสูง All-in-One PC สำหรับงานสำนักงานและเกรดการแพทย์ ตัวเครื่องป้องกันน้ำและฝุ่น ทนต่อน้ำยาฆ่าเชื้อ พร้อมจอแสดงภาพ Display ขนาด 19 - 21.5 นิ้ว มาตรฐานสากล',
+      fullDescription:
+        'คอมพิวเตอร์ All-in-One PC และจอภาพประสิทธิภาพสูงสำหรับเคาน์เตอร์พยาบาล ห้องตรวจ ห้องยา และสำนักงาน ออกแบบไร้พัดลม (Fanless) ลดการสะสมเชื้อโรค เคลือบสารต้านจุลชีพ และมีมาตรฐานกันน้ำ IP65 ที่แผงหน้าจอ รองรับการทำงานต่อเนื่อง 24 ชั่วโมง',
+      challenge:
+        'คอมพิวเตอร์สำนักงานทั่วไปเกิดปัญหาบ่อยเมื่อต้องเปิดทำงานตลอด 24 ชั่วโมง และพังง่ายเมื่อโดนน้ำยาฆ่าเชื้อเช็ดทำความสะอาดหน้าจอ',
+      solution:
+        'จัดหาเครื่องคอมพิวเตอร์ All-in-One PC เกรดการแพทย์และสำนักงานที่ทนทาน พร้อมจอแสดงภาพ Display ความคมชัดสูง รองรับการเชื่อมต่อกับระบบ HIS ได้อย่างสมบูรณ์แบบ',
+      deliverables: [
+        'Computer All-in-One สำหรับงานสำนักงานและโรงพยาบาล',
+        'Display จอแสดงภาพขนาด 19 นิ้ว และ 21.5 นิ้ว',
+        'Fanless Antimicrobial Medical PC Housing',
+        'IP65 Waterproof Front Bezel ป้องกันน้ำและของเหลว',
+        'Onsite Hardware Maintenance SLA ตลอดอายุสัญญา',
+      ],
+      metrics: [
+        { label: 'รองรับการทำงานต่อเนื่องแบบ Non-stop', value: '24/7' },
+        { label: 'มาตรฐานป้องกันน้ำและฝุ่นละออง', value: 'IP65' },
+      ],
+      technologies: ['Fanless Cooling', 'Antimicrobial Chassis', 'Medical Display', 'All-in-One Architecture'],
+      coverImage: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'เครื่องคอมพิวเตอร์ All-in-One ทนทานและประหยัดพื้นที่มาก เช็ดทำความสะอาดได้ทั้งวัน เครื่องเงียบและเสถียรมาก',
+        author: 'ผู้จัดการฝ่ายสารสนเทศและเทคโนโลยี',
+        role: 'โรงพยาบาลทั่วไป',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+  {
+    id: 'hardware-equipment-power',
+    tabCategory: 'hardware',
+    counterText: '03 / 03',
+    urlPath: 'Topprovider.co.th / Hardware Solution / Equipment & Power',
+    clientSubtitle: '2026 • UPS, Projector & Enterprise Equipment',
+    ctaText: 'ดูสินค้า Equipment & Power ทั้งหมด',
+    isProductPhoto: true,
+    project: {
+      id: 'hardware-equipment-power',
+      name: 'Equipment & Power',
+      client: 'Enterprise Power & Multimedia Infrastructure',
+      year: '2026',
+      category: 'Hardware Solution',
+      subCategory: 'Equipment & Power',
+      shortDescription:
+        'ศูนย์รวมเครื่องสำรองไฟฟ้า (UPS) ประสิทธิภาพสูงเพื่อความต่อเนื่องของระบบไอทีโรงพยาบาล เครื่องฉายโปรเจกเตอร์ (Projector) ห้องประชุม และอุปกรณ์แท็บเล็ต กล้องพกพาสำหรับองค์กร (Mobile & Camera)',
+      fullDescription:
+        'ระบบสำรองไฟฟ้าอัตโนมัติ (UPS) คุณภาพสูง ช่วยป้องกันไฟตก ไฟกระชาก และไฟฟ้าดับ เพื่อปกป้องเครื่องมือแพทย์และเซิร์ฟเวอร์ พร้อมโปรเจกเตอร์คุณภาพสูงสำหรับห้องประชุมและห้องเรียนรู้ และอุปกรณ์พกพาสำหรับตรวจการณ์',
+      challenge:
+        'ปัญหาไฟตกหรือไฟดับกะทันหันอาจสร้างความเสียหายร้ายแรงต่อระบบคอมพิวเตอร์และข้อมูลเวชระเบียนผู้ป่วย',
+      solution:
+        'ติดตั้งเครื่องสำรองไฟฟ้า Pure Sine Wave UPS ที่เชื่อถือได้ พร้อมโซลูชันอุปกรณ์แสดงภาพโปรเจกเตอร์ความสว่างสูงและอุปกรณ์พกพาครบวงจร',
+      deliverables: [
+        'เครื่องสำรองไฟฟ้าฉุกเฉิน (UPS) ประสิทธิภาพสูง',
+        'เครื่องฉายภาพโปรเจกเตอร์ความสว่างสูงสำหรับห้องประชุม (Projector)',
+        'อุปกรณ์แท็บเล็ตและกล้องสำหรับองค์กร (Mobile & Camera)',
+        'Surge Protection ป้องกันไฟฟ้ากระชากและสัญญาณรบกวน',
+        'บริการตรวจเช็กสภาพแบตเตอรี่และบำรุงรักษาเชิงป้องกัน',
+      ],
+      metrics: [
+        { label: 'ความต่อเนื่องในการจ่ายกระแสไฟฟ้า', value: '100%' },
+        { label: 'ระบบป้องกันไฟกระชากและสัญญาณรบกวน', value: 'True Online' },
+      ],
+      technologies: ['Pure Sine Wave UPS', 'High-Lumen 3LCD/DLP Projector', 'Surge Protection', 'Mobile Solutions'],
+      coverImage: 'https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'ระบบ UPS ของ Top Provider ช่วยป้องกันความเสียหายจากไฟตกในโรงพยาบาลได้อย่างดีเยี่ยม มั่นใจได้ในความปลอดภัยของข้อมูล',
+        author: 'หัวหน้างานระบบไฟฟ้าและสื่อสาร',
+        role: 'ศูนย์การแพทย์เฉพาะทาง',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+
+  // =================== 3. NETWORK SOLUTION (Overview) ===================
+  {
+    id: 'network-datacenter',
+    tabCategory: 'network',
+    counterText: '01 / 02',
+    urlPath: 'Topprovider.co.th / Network Solution / Server & Switch',
+    clientSubtitle: '2026 • Server & Network Infrastructure',
+    ctaText: 'ดูสินค้า Server ทั้งหมด',
+    project: {
+      id: 'network-datacenter',
+      name: 'Server & Network Infrastructure',
+      client: 'Hospital Core Server & Network Infrastructure',
+      year: '2026',
+      category: 'Network Solution',
+      subCategory: 'Server & Network Infrastructure',
+      shortDescription:
+        'วางระบบโครงสร้างพื้นฐานแม่ข่ายคอมพิวเตอร์และเครือข่ายสำหรับโรงพยาบาล จัดจำหน่าย Server Load Balancer, L2 Switch 16/24 Ports, Link Load Balancer และ Wireless Access Point ความเร็วสูง',
+      fullDescription:
+        'การออกแบบและวางระบบโครงสร้างพื้นฐานเครือข่ายระดับ Mission-Critical สำหรับโรงพยาบาลและศูนย์ข้อมูล ด้วยระบบ Server Load Balancer กระจายภาระงาน, L2 Switch ประสิทธิภาพสูง และ Access Point ที่ครอบคลุมทุกจุดบริการ มั่นใจได้ในเสถียรภาพการทำงานตลอด 24 ชั่วโมง',
+      challenge: 'ระบบเครือข่ายเดิมแบนด์วิดท์ไม่พอ และเครื่องแม่ข่ายทำงานหนักจนระบบค้างในชั่วโมงเร่งด่วน',
+      solution: 'ติดตั้ง Server Load Balancer และ L2 Switch ความเร็วสูง พร้อมระบบกระจายสัญญาณ Wi-Fi ที่รองรับอุปกรณ์แพทย์นับหมื่นเครื่อง',
+      deliverables: [
+        'Server Load Balancer กระจายการทำงานเครื่องแม่ข่าย',
+        'L2 Switch ขนาด 16 ช่อง และ 24 ช่อง',
+        'Link Load Balancer & Wireless Access Point',
+        '10Gbps High-Availability Architecture',
+        '24/7 Network Operations Center (NOC)',
+      ],
+      metrics: [
+        { label: 'Uptime เสถียรภาพเครือข่าย', value: '99.99%' },
+        { label: 'ความเร็วเชื่อมต่อ Core Backbone', value: '10 Gbps' },
+      ],
+      technologies: ['Server Load Balancing', 'L2 Switch Architecture', 'Wireless Access Point', 'Link Redundancy'],
+      coverImage: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'ระบบเครือข่ายและสวิตช์ของ Top Provider เสถียรมาก เปิดใช้งานระบบพร้อมกันทั้งโรงพยาบาลได้ราบรื่นไม่มีสะดุด',
+        author: 'ผู้อำนวยการฝ่ายสารสนเทศ',
+        role: 'ศูนย์การแพทย์เฉพาะทาง',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+  {
+    id: 'network-firewall-wifi',
+    tabCategory: 'network',
+    counterText: '02 / 02',
+    urlPath: 'Topprovider.co.th / Network Solution / SAN & NAS Storage',
+    clientSubtitle: '2026 • Enterprise Storage & Backup',
+    ctaText: 'ดูสินค้า Storage ทั้งหมด',
+    project: {
+      id: 'network-firewall-wifi',
+      name: 'SAN & NAS Storage Solutions',
+      client: 'Enterprise Storage & Data Protection',
+      year: '2026',
+      category: 'Network Solution',
+      subCategory: 'SAN & NAS Storage',
+      shortDescription:
+        'ศูนย์รวมระบบจัดเก็บข้อมูล SAN Storage และ NAS Storage ประสิทธิภาพสูง รองรับการจัดเก็บภาพทางการแพทย์ (PACS) ฐานข้อมูลเวชระเบียน และระบบสำรองข้อมูลอัตโนมัติ',
+      fullDescription:
+        'โซลูชันระบบจัดเก็บข้อมูลระดับองค์กร (SAN All-Flash & NAS Storage) ออกแบบเพื่อความปลอดภัยสูงสุดของข้อมูลคนไข้ รองรับการอ่านและเขียนข้อมูลขนาดใหญ่ด้วยความเร็ว Sub-millisecond พร้อมระบบสำรองและกู้คืนข้อมูลกรณีเกิดภัยพิบัติ (Disaster Recovery)',
+      challenge: 'พื้นที่จัดเก็บข้อมูลภาพเอกซเรย์ CT/MRI ไม่เพียงพอ และการค้นหาไฟล์ภาพคนไข้ย้อนหลังทำได้ช้ามาก',
+      solution: 'ติดตั้ง SAN Storage ความเร็วสูงและ NAS Storage ความจุสูง พร้อมระบบคัดแยกและสำรองข้อมูลอัตโนมัติ',
+      deliverables: [
+        'อุปกรณ์สำหรับจัดเก็บข้อมูลแบบ SAN Storage',
+        'อุปกรณ์สำหรับจัดเก็บข้อมูลแบบ NAS Storage',
+        'Sub-millisecond PACS Storage Access',
+        'Automated Disaster Recovery Replication',
+        'PDPA & Healthcare Data Compliance',
+      ],
+      metrics: [
+        { label: 'ความเร็วในการเข้าถึงข้อมูล PACS', value: '< 1 ms' },
+        { label: 'ความปลอดภัยและสำรองข้อมูล', value: '100%' },
+      ],
+      technologies: ['SAN All-Flash Storage', 'NAS Data Protection', 'PACS Archiving', 'Automated Replication'],
+      coverImage: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'การเปิดดูภาพสแกน MRI และ CT ทำได้เร็วทันใจ แพทย์รังสีวินิจฉัยทำงานได้รวดเร็วและปลอดภัยขึ้นอย่างมาก',
+        author: 'หัวหน้างานรังสีวิทยาและเวชสารสนเทศ',
+        role: 'โรงพยาบาลศูนย์',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+
+  // =================== 4. MEDICAL EQUIPMENT (Overview) ===================
+  {
+    id: 'medical-kiosk',
+    tabCategory: 'medical',
+    counterText: '01 / 02',
+    urlPath: 'Topprovider.co.th / Smart Kiosk',
+    clientSubtitle: '2026 • Patient Self-Service Systems',
+    ctaText: 'ดูรายละเอียดโซลูชัน',
+    project: {
+      id: 'smart-kiosk',
+      name: 'Smart Self-Registration & Payment Kiosk',
+      client: 'Smart Hospital Kiosk',
+      year: '2026',
+      category: 'Medical Equipment',
+      subCategory: 'Self-Service Kiosk',
+      shortDescription:
+        'นวัตกรรมตู้บริการตนเองอัจฉริยะ (Self-Service Kiosk) สำหรับลงทะเบียนผู้ป่วย ตรวจสอบสิทธิ ชำระเงินค่ารักษาพยาบาล ลดความแออัดและลดเวลารอคอยของผู้รับบริการ',
+      fullDescription:
+        'ตู้บริการอัตโนมัติอัจฉริยะที่ช่วยยกระดับประสบการณ์ผู้ป่วย ผู้รับบริการสามารถเสียบบัตรประชาชนเพื่อเช็คสิทธิการรักษา จองคิว หรือชำระเงินผ่าน QR Code และบัตรเครดิตได้ด้วยตนเอง มีเสียงและคำแนะนำภาษาไทยและภาษาอังกฤษ ใช้งานง่ายและสะดวกรวดเร็วใน 1 นาที',
+      challenge: 'ผู้ป่วยต้องต่อแถวรอคิวยาวที่เคาน์เตอร์เวชระเบียนและห้องการเงิน ทำให้เกิดความแออัดบริเวณทางเข้าโรงพยาบาล',
+      solution: 'ติดตั้งตู้ Smart Kiosk กระจายตามจุดสำคัญ เชื่อมต่อกับระบบ HIS ของโรงพยาบาลแบบ Real-time',
+      deliverables: [
+        'Thai National ID Smart Card Reader',
+        'Automatic Health Rights & Eligibility Check',
+        'Cashless QR Code & Credit Card Payment',
+        'Thermal Queue & Navigation Ticket Printer',
+        'Voice Guidance for Elderly & Disabled Access',
+      ],
+      metrics: [
+        { label: 'ลดระยะเวลารอคอยของผู้ป่วย', value: '60%' },
+        { label: 'ความพึงพอใจของผู้รับบริการ', value: '98.5%' },
+      ],
+      technologies: ['Smart Kiosk', 'Thai ID Reader', 'Payment Gateway', 'HIS Integration'],
+      coverImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'ตู้ Kiosk ช่วยลดความแออัดหน้าเคาน์เตอร์เวชระเบียนได้เกินครึ่ง คนไข้กดทำรายการเองได้สะดวกและรวดเร็วมาก',
+        author: 'หัวหน้าแผนกบริการผู้ป่วยนอก',
+        role: 'โรงพยาบาลศูนย์การแพทย์',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+  {
+    id: 'medical-vital-signs',
+    tabCategory: 'medical',
+    counterText: '02 / 02',
+    urlPath: 'Topprovider.co.th / Vital Signs Station',
+    clientSubtitle: '2026 • Automated Clinical Measurement',
+    ctaText: 'ดูรายละเอียดโซลูชัน',
+    project: {
+      id: 'vital-signs-station',
+      name: 'Direct HIS-Synced Vital Signs Station',
+      client: 'Clinical Vitals Integration',
+      year: '2026',
+      category: 'Medical Equipment',
+      subCategory: 'Vital Signs',
+      shortDescription:
+        'สถานีตรวจวัดสัญญาณชีพและเครื่องวัดความดันอัตโนมัติที่ซิงค์ข้อมูลผลตรวจ (ความดัน, ชีพจร, น้ำหนัก, ส่วนสูง, BMI) ตรงเข้าสู่ระบบ HIS ทันที พยาบาลไม่ต้องจดหรือคีย์ข้อมูลซ้ำ',
+      fullDescription:
+        'การผสานเครื่องวัดความดันโลหิต เครื่องวัดค่าออกซิเจนในเลือด และเครื่องชั่งน้ำหนัก-วัดส่วนสูงเข้ากับระบบ HIS โดยตรง เมื่อผู้ป่วยสแกนสายรัดข้อมือหรือบัตรประชาชน ข้อมูลสัญญาณชีพจะถูกบันทึกลงเวชระเบียนอิเล็กทรอนิกส์ของแพทย์ทันที ป้องกันความผิดพลาดจากการจดบันทึกด้วยมือ',
+      challenge: 'พยาบาลจุดคัดกรองต้องจดค่าความดันและคีย์ลงคอมพิวเตอร์ทีละราย เสี่ยงต่อการพิมพ์ตัวเลขผิดพลาดและทำให้คิวยาว',
+      solution: 'ติดตั้งสถานีวัดสัญญาณชีพอัตโนมัติที่เชื่อมต่อผ่านระบบบลูทูธและเครือข่าย ส่งผลตรวจเข้าหน้าจอแพทย์ทันทีที่วัดเสร็จ',
+      deliverables: [
+        'Automated Blood Pressure & Pulse Monitor',
+        'Digital Height, Weight & BMI Calculation',
+        'Direct Integration to Hospital HIS',
+        'Thai/English Audio Guidance System',
+        'Thermal Result Slip for Patient Reference',
+      ],
+      metrics: [
+        { label: 'ความแม่นยำในการซิงค์ข้อมูลเข้า HIS', value: '100%' },
+        { label: 'ลดเวลาการคีย์ข้อมูลของพยาบาล', value: '50%' },
+      ],
+      technologies: ['Medical Vital Sensor', 'Bluetooth/LAN Bridge', 'HIS HL7 API'],
+      coverImage: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'วัดเสร็จปุ๊บ ข้อมูลความดันและน้ำหนักเด้งเข้าหน้าจอหมอทันที พยาบาลไม่ต้องนั่งพิมพ์ตัวเลขซ้ำ ลดข้อผิดพลาดได้ 100%',
+        author: 'พยาบาลหัวหน้าจุดคัดกรอง',
+        role: 'โรงพยาบาลทั่วไป',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+
+  // =================== 5. SMART SOLUTION (IoT) (Overview) ===================
+  {
+    id: 'iot-facial-security',
+    tabCategory: 'iot',
+    counterText: '01 / 02',
+    urlPath: 'Topprovider.co.th / AI Facial Recognition',
+    clientSubtitle: '2026 • AI Computer Vision Security',
+    ctaText: 'ดูรายละเอียดโซลูชัน',
+    project: {
+      id: 'ai-facial-security',
+      name: 'AI Facial Recognition & CCTV Surveillance',
+      client: 'Smart Hospital IoT & AI',
+      year: '2026',
+      category: 'Smart Solution (IoT)',
+      subCategory: 'AI Surveillance',
+      shortDescription:
+        'ระบบกล้องโทรทัศน์วงจรปิดอัจฉริยะวิเคราะห์ใบหน้า ตรวจจับบุคคลต้องสงสัย แจ้งเตือนเมื่อมีผู้ป่วยพลัดหลง และควบคุมการเข้าออกพื้นที่หวงห้ามได้อย่างแม่นยำ',
+      fullDescription:
+        'การยกระดับความปลอดภัยในโรงพยาบาลด้วยเทคโนโลยี AI คอมพิวเตอร์วิทัศน์ สามารถตรวจจับใบหน้าในระยะไกล ค้นหาเส้นทางการเคลื่อนที่ของผู้ป่วยกลุ่มเสี่ยงหรือเด็กแรกเกิด พร้อมระบบแจ้งเตือนแบบเรียลไทม์ไปยังห้องควบคุมความปลอดภัยเมื่อมีเหตุผิดปกติ',
+      challenge: 'การดูแลความปลอดภัยในโรงพยาบาลขนาดใหญ่ที่มีคนเข้าออกหลักพันต่อวัน และการติดตามผู้ป่วยสมองเสื่อมที่อาจพลัดหลง',
+      solution: 'ติดตั้งกล้อง AI CCTV พร้อมระบบประมวลผลใบหน้าอัจฉริยะ ค้นหาตำแหน่งบุคคลได้ใน 1 วินาทีจากภาพถ่าย',
+      deliverables: [
+        'Real-Time Face Match (<0.2s Response)',
+        'Wandering Patient & Missing Person Search',
+        'Cleanroom & Operating Theater Access Control',
+        'Emergency Exit & Perimeter Breach Alarm',
+        'Centralized Security Control Room Software',
+      ],
+      metrics: [
+        { label: 'ความเร็วในการตรวจจับและระบุตัวตน', value: '0.2 วินาที' },
+        { label: 'ความแม่นยำในการเปรียบเทียบใบหน้า', value: '99.7%' },
+      ],
+      technologies: ['AI Deep Learning', 'Facial Recognition', 'Edge Computing', 'IP CCTV'],
+      coverImage: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'ระบบกล้อง AI ช่วยให้เจ้าหน้าที่รักษาความปลอดภัยค้นหาคนไข้ที่พลัดหลงได้ทันทีในไม่กี่วินาที สร้างความอุ่นใจให้กับญาติผู้ป่วยมาก',
+        author: 'ผู้จัดการฝ่ายรักษาความปลอดภัย',
+        role: 'ศูนย์การแพทย์ชั้นนำ',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+  {
+    id: 'iot-rtls-tracking',
+    tabCategory: 'iot',
+    counterText: '02 / 02',
+    urlPath: 'Topprovider.co.th / RTLS Asset Tracking',
+    clientSubtitle: '2026 • Real-Time Location Systems',
+    ctaText: 'ดูรายละเอียดโซลูชัน',
+    project: {
+      id: 'rtls-asset-tracking',
+      name: 'Real-Time Asset & Patient Tracking (RTLS)',
+      client: 'Healthcare IoT Logistics',
+      year: '2026',
+      category: 'Smart Solution (IoT)',
+      subCategory: 'RTLS Tracking',
+      shortDescription:
+        'ระบบติดตามพิกัดตำแหน่งอุปกรณ์ทางการแพทย์ (เครื่องกระตุกหัวใจ, เครื่องช่วยหายใจ, รถเข็น) และผู้ป่วยกลุ่มเสี่ยงด้วยสัญญาณ BLE/RFID แสดงผลบนแผนผังดิจิทัลแบบเรียลไทม์',
+      fullDescription:
+        'โซลูชัน IoT แท็กอัจฉริยะติดเครื่องมือแพทย์ ช่วยให้แพทย์และพยาบาลสามารถค้นหาตำแหน่งเครื่องมือกู้ชีพที่ใกล้ที่สุดได้ทันทีในเวลาฉุกเฉิน พร้อมระบบแจ้งเตือนการบำรุงรักษาเครื่องมือตามรอบระยะเวลา และระบบเตือนเมื่ออุปกรณ์ถูกเคลื่อนย้ายออกนอกแผนก',
+      challenge: 'ในเวลาฉุกเฉิน พยาบาลต้องเสียเวลาวิ่งตามหาเครื่องกระตุกหัวใจหรือเครื่องวัดสัญญาณชีพเคลื่อนที่ที่ถูกยืมไปแผนกอื่น',
+      solution: 'ติดแท็ก BLE ขนาดจิ๋วบนอุปกรณ์การแพทย์ทุกชิ้น และแสดงผลพิกัดตำแหน่งบนแผนผังอาคารผ่านหน้าจอคอมพิวเตอร์และมือถือ',
+      deliverables: [
+        'Sub-Meter Indoor BLE Beacon Positioning',
+        'Digital Floorplan Real-Time Asset Map',
+        'Geofence Alarm When Device Leaves Ward',
+        'Preventive Maintenance Usage Tracking',
+        'High-Risk Patient Fall & Wandering Tag',
+      ],
+      metrics: [
+        { label: 'ระยะเวลาค้นหาอุปกรณ์ในภาวะฉุกเฉิน', value: '< 10 วินาที' },
+        { label: 'ลดการสูญหายของเครื่องมือแพทย์', value: '100%' },
+      ],
+      technologies: ['BLE 5.0 Beacon', 'Indoor Positioning', 'RFID', 'IoT Dashboard'],
+      coverImage: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=80',
+      galleryImages: ['https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80'],
+      testimonial: {
+        quote: 'เวลาคนไข้ฉุกเฉิน เปิดดูหน้าจอรู้ทันทีว่าเครื่องกระตุกหัวใจอยู่ห้องไหน ประหยัดเวลาชีวิตได้จริง มีประโยชน์มาก',
+        author: 'พยาบาลวิชาชีพ แผนกอุบัติเหตุและฉุกเฉิน (ER)',
+        role: 'โรงพยาบาลทั่วไป',
+      },
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  },
+];
+
+export interface SoftwareRecord {
+  id: number;
+  name: string;
+  category_id?: string;
+  program_code?: string;
+  client_subtitle?: string;
+  short_description?: string;
+  full_description?: string;
+  video_url?: string;
+  cover_image_url?: string;
+  key_features?: string[] | string;
+  metric_label?: string;
+  metric_value?: string;
+  is_active?: boolean;
+  feature_1_badge?: string;
+  feature_1_title?: string;
+  feature_1_desc?: string;
+  feature_1_bullets?: string[] | string;
+  feature_1_image?: string;
+  feature_2_badge?: string;
+  feature_2_title?: string;
+  feature_2_desc?: string;
+  feature_2_highlights?: string[] | string;
+  feature_2_tags?: string[] | string;
+  feature_2_image?: string;
+}
+
+function resolveLocalSoftwareImage(name: string): string | null {
+  const lower = name.toLowerCase();
+  if (lower.includes('vitanix') || lower.includes('claim')) return '/images/software-solution/Claim/vitanix-dashboard-daily.jpg';
+  if (/\bhis\b/.test(lower) || lower.includes('panacea plus')) return '/images/software-solution/His/panacea-his-screen.jpg';
+  if (lower.includes('smart document') || lower.includes('scan')) return '/images/software-solution/EMR Smart Document/emr-scan-1.png';
+  if (lower.includes('round') || lower.includes('ipd')) return '/images/software-solution/IPD Round Ward/ipd-roundward-1.png';
+  if (lower.includes('erp') || lower.includes('back office') || lower.includes('sap')) return '/images/software-solution/ERP/erp-1.png';
+  if (lower.includes('cms')) return '/images/software-solution/CMS/cms-1.png';
+  if (lower.includes('e-learning') || lower.includes('elearning')) return '/images/software-solution/E-learning/E-learning-1.png';
+  if (lower.includes('appointment') || lower.includes('queue')) return '/images/software-solution/Queue/queue-1.png';
+  if (lower.includes('health scheduling') || lower.includes('scheduling')) return '/images/software-solution/Health scheduling/Health scheduling-1.png';
+  return null;
+}
+
+export function mapSoftwareRecordToCardItem(
+  r: SoftwareRecord,
+  index: number,
+  total: number
+): SolutionCardItem {
+  const counterText = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  const category =
+    r.program_code && r.program_code !== 'Software'
+      ? r.program_code
+      : r.category_id && r.category_id !== 'Software'
+        ? r.category_id
+        : 'Hospital Software';
+  const subCategory = r.client_subtitle || 'Healthcare Solution';
+
+  let deliverables: string[] = [];
+  if (Array.isArray(r.key_features) && r.key_features.length > 0) {
+    deliverables = r.key_features;
+  } else if (typeof r.key_features === 'string' && r.key_features.trim()) {
+    deliverables = r.key_features.split('\n').map((s) => s.trim()).filter(Boolean);
+  }
+
+  const metrics: { label: string; value: string }[] = [];
+  if (r.metric_value) {
+    metrics.push({
+      value: r.metric_value,
+      label: r.metric_label || 'ประสิทธิภาพการทำงาน',
+    });
+  }
+
+  const rawCover = r.cover_image_url || '';
+  const localSoftwareImage = resolveLocalSoftwareImage(r.name || '');
+  const coverImage = localSoftwareImage
+    ? localSoftwareImage
+    : rawCover.startsWith('data:')
+      ? `/api/software-image/${r.id}`
+      : rawCover || '';
+
+  const rawCat = (r.category_id || '').toLowerCase();
+  const tabCategory: SolutionCardItem['tabCategory'] =
+    rawCat === 'network' ? 'network'
+      : rawCat === 'printing' ? 'printing'
+        : rawCat === 'hardware' ? 'hardware'
+          : rawCat === 'medical' ? 'medical'
+            : rawCat === 'iot' ? 'iot'
+              : 'software';
+
+  const cardId =
+    tabCategory === 'network'
+      ? (r.id === 15 || r.name.toLowerCase().includes('server') ? 'network-datacenter' : 'network-firewall-wifi')
+      : `software-${r.id}`;
+
+  const ctaText = tabCategory === 'network' ? 'ดูสินค้า Network ทั้งหมด' : 'ดูรายละเอียดระบบ';
+
+  return {
+    id: cardId,
+    tabCategory,
+    counterText,
+    urlPath: `Topprovider.co.th / ${r.name}`,
+    clientSubtitle: `2026 • ${subCategory}`,
+    ctaText,
+    project: {
+      id: `vitanix-${r.id}`,
+      name: r.name,
+      client: subCategory,
+      year: '2026',
+      category: category,
+      subCategory: subCategory,
+      shortDescription: r.short_description || r.full_description || '',
+      fullDescription: r.full_description || r.short_description || '',
+      challenge: r.feature_1_desc || '',
+      solution: r.feature_2_desc || '',
+      deliverables,
+      metrics,
+      technologies: tabCategory === 'network' ? ['Cisco/Aruba', 'SAN All-Flash', 'Fiber Optic 10G', 'VMware HA'] : ['React', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'HL7/FHIR'],
+      coverImage: coverImage,
+      videoUrl: r.video_url || '',
+      galleryImages: [coverImage],
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  };
+}
+
+export interface ProductRecord {
+  id: number;
+  name: string;
+  sku?: string;
+  slug?: string;
+  category_id?: string;
+  sub_category?: string;
+  brand?: string;
+  product_type?: string;
+  short_description?: string;
+  full_description?: string;
+  specifications?: { label?: string; value: string }[] | string;
+  cover_image_url?: string;
+  is_active?: boolean;
+}
+
+export function mapProductRecordToCardItem(
+  p: ProductRecord,
+  index: number,
+  total: number
+): SolutionCardItem {
+  const counterText = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  const rawCat = (p.category_id || '').toLowerCase();
+  const tabCategory: SolutionCardItem['tabCategory'] =
+    rawCat.includes('network') ? 'network'
+      : rawCat.includes('print') ? 'printing'
+        : rawCat.includes('hard') ? 'hardware'
+          : 'printing';
+
+  let deliverables: string[] = [];
+  if (Array.isArray(p.specifications)) {
+    const specWithLines = p.specifications.find((s) => s.value && s.value.includes('\n'));
+    if (specWithLines && specWithLines.value) {
+      deliverables = specWithLines.value
+        .split('\n')
+        .map((l) => l.replace(/^-\s*/, '').trim())
+        .filter(Boolean)
+        .slice(0, 3);
+    } else {
+      deliverables = p.specifications
+        .slice(0, 3)
+        .map((s) => s.value || s.label || '')
+        .filter(Boolean);
+    }
+  }
+
+  const rawCover = p.cover_image_url || '';
+  const coverImage = rawCover.startsWith('data:')
+    ? `/api/product-image/${p.id}`
+    : (rawCover && rawCover !== '/images/printer-product.png' ? rawCover : '');
+
+  const subCategory = p.sub_category || p.brand || 'Product Item';
+  const urlPath = `Topprovider.co.th / ${p.brand ? `${p.brand} ` : ''}${p.name}`;
+
+  let ctaText = 'ดูรายละเอียดสินค้า';
+  if (tabCategory === 'printing') {
+    ctaText = p.product_type === 'supply' ? 'ดูสินค้า Supply ทั้งหมด' : 'ดูสินค้า Printer ทั้งหมด';
+  } else if (tabCategory === 'network') {
+    ctaText = 'ดูสินค้า Network ทั้งหมด';
+  } else if (tabCategory === 'hardware') {
+    ctaText = 'ดูสินค้า Hardware ทั้งหมด';
+  }
+
+  let shortDesc = p.short_description || p.full_description || '';
+  if (!shortDesc && Array.isArray(p.specifications)) {
+    const specWithVal = p.specifications.find(
+      (s) => s.value && (s.label?.includes('คุณลักษณะ') || s.label?.includes('รายละเอียด') || s.value.length > 20)
+    );
+    if (specWithVal?.value) {
+      shortDesc = specWithVal.value.split('\n')[0].replace(/^-\s*/, '').trim();
+    }
+  }
+  if (!shortDesc) {
+    shortDesc = `${p.name} - ระบบและอุปกรณ์มาตรฐานระดับองค์กรสำหรับโรงพยาบาลและหน่วยงานสาธารณสุข`;
+  }
+
+  return {
+    id: `product-${p.id}`,
+    tabCategory,
+    counterText,
+    urlPath,
+    clientSubtitle: `2026 • ${subCategory}`,
+    ctaText,
+    isProductPhoto: true,
+    project: {
+      id: `prod-${p.id}`,
+      name: p.name,
+      client: subCategory,
+      year: '2026',
+      category: p.category_id || 'Product',
+      subCategory: subCategory,
+      shortDescription: shortDesc,
+      fullDescription: p.full_description || shortDesc,
+      challenge: '',
+      solution: '',
+      deliverables,
+      metrics: [],
+      technologies: [p.brand, p.sub_category].filter(Boolean) as string[],
+      coverImage,
+      galleryImages: [coverImage],
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  };
+}
+
+export function mapTopicRecordToCardItem(
+  t: Record<string, unknown>,
+  index: number,
+  total: number
+): SolutionCardItem {
+  let deliverables: string[] = [];
+  if (Array.isArray(t.key_features)) {
+    deliverables = t.key_features.map(String).filter(Boolean);
+  } else if (typeof t.key_features === 'string' && t.key_features.trim()) {
+    try {
+      const parsed = JSON.parse(t.key_features);
+      if (Array.isArray(parsed)) {
+        deliverables = parsed.map(String).filter(Boolean);
+      } else {
+        deliverables = t.key_features.split('\n').map((s) => s.trim()).filter(Boolean);
+      }
+    } catch {
+      deliverables = t.key_features.split('\n').map((s) => s.trim()).filter(Boolean);
+    }
+  }
+
+  const rawCat = String(t.tab_category || 'printing').toLowerCase();
+  const tabCategory: SolutionCardItem['tabCategory'] =
+    rawCat === 'network' ? 'network'
+      : rawCat === 'hardware' ? 'hardware'
+        : rawCat === 'software' ? 'software'
+          : rawCat === 'medical' ? 'medical'
+            : rawCat === 'iot' ? 'iot'
+              : 'printing';
+
+  const title = String(t.title || 'Solution');
+  const subtitle = String(t.subtitle || '');
+  const shortDesc = String(t.short_description || t.full_description || '');
+  const fullDesc = String(t.full_description || shortDesc);
+  const rawTopicCover = String(t.cover_image_url || '');
+  const coverImage = rawTopicCover && rawTopicCover !== '/images/printer-product.png' ? rawTopicCover : '';
+  const ctaText = String(t.cta_text || 'ดูสินค้าทั้งหมด');
+  const ctaLink = String(t.cta_link || `/solutions/${tabCategory}`);
+  const counterText = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+
+  return {
+    id: `topic-${t.id || index}`,
+    tabCategory,
+    counterText,
+    urlPath: `Topprovider.co.th / ${title}`,
+    clientSubtitle: subtitle || `2026 • ${title}`,
+    ctaText,
+    ctaLink,
+    isProductPhoto: true,
+    project: {
+      id: `topic-proj-${t.id || index}`,
+      name: title,
+      client: subtitle || title,
+      year: '2026',
+      category: tabCategory,
+      subCategory: title,
+      shortDescription: shortDesc,
+      fullDescription: fullDesc,
+      challenge: '',
+      solution: '',
+      deliverables,
+      metrics: [],
+      technologies: deliverables.slice(0, 4),
+      coverImage,
+      galleryImages: [coverImage],
+      featured: true,
+      accentColor: '#0066FF',
+    },
+  };
+}

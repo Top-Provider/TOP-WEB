@@ -8,7 +8,8 @@ import { Footer } from "@/components/footer";
 import { PrintingSolutionView } from "@/components/printing-solution-view";
 import type { ProductItemResponse } from "@/app/api/products/route";
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt in the background at most once a minute; admin edits show up within that window.
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   return seoMetadata("/solutions/printing");
@@ -27,7 +28,8 @@ export default async function PrintingSolutionPage() {
     );
   } catch (err) {
     console.error("Error loading products on printing solution page:", err);
-    if (isDbConnectionError(err)) throw err;
+    // Keep serving the last good page on a DB outage; only a database-less build (SKIP_DB_AT_BUILD=1) may continue empty.
+    if (isDbConnectionError(err) && process.env.SKIP_DB_AT_BUILD !== "1") throw err;
   }
 
   return (

@@ -1,11 +1,11 @@
 "use client";
 
-import React from "react";
 import { Award, BarChart3, BookOpen, CheckCircle2, GraduationCap, Moon, PhoneCall, ShieldCheck, Sparkles, Type, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const LEARNER_FEATURES = [
   "สมัครสมาชิก เข้าสู่ระบบ ลืมรหัสผ่าน และรีเซ็ตรหัสผ่านได้ด้วยตนเอง",
@@ -177,8 +177,7 @@ export function ELearningDetail() {
           {/* Overview Infographic */}
           <div className="rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
             <div className="relative bg-white p-3 sm:p-5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg loading="lazy" decoding="async"
                 src="/images/software-solution/E-learning/E-learning.jpg"
                 alt="ภาพรวมระบบการเรียนรู้ออนไลน์สำหรับโรงพยาบาล Hospital E-Learning Platform"
                 className="w-full h-auto rounded-2xl object-contain"

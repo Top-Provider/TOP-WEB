@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import { OptimizedImg } from "./optimized-img";
+
 
 interface MedicalCrossLoaderProps {
   size?: "sm" | "md" | "lg" | "xl";
@@ -79,8 +80,9 @@ export function MedicalCrossLoader({
         <div
           className={`relative z-10 ${current.logoBox} px-6 sm:px-10 py-5 sm:py-8 rounded-3xl bg-white/95 backdrop-blur-md border border-blue-50/80 shadow-2xl shadow-blue-500/10 flex flex-col items-center justify-center transition-all duration-300`}
         >
-          <img
+          <OptimizedImg
             src="/images/topbar-logo.png"
+            sizes="(max-width: 640px) 200px, 280px"
             alt="TOP PROVIDER SYSTEM GROUP CO., LTD."
             className="w-full h-auto object-contain drop-shadow-sm"
           />

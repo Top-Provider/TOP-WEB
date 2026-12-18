@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useInView } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { m, AnimatePresence, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
 function toNoCookieEmbedUrl(url: string): string {
@@ -51,7 +51,7 @@ function RevealText({
     <Component className={className} style={{ color: finalColor }}>
       <span className="sr-only">{text}</span>
       {Array.from(text).map((character, index) => (
-        <motion.span
+        <m.span
           key={`${character}-${index}`}
           initial={{
             opacity: 0,
@@ -86,7 +86,7 @@ function RevealText({
           aria-hidden="true"
         >
           {character}
-        </motion.span>
+        </m.span>
       ))}
     </Component>
   );
@@ -145,7 +145,7 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
           </p>
           <div ref={headerRef} className="min-h-[70px] sm:min-h-[85px] flex flex-col items-center justify-center">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 key={`${currentSlide.id}-${isHeaderInView ? "visible" : "hidden"}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isHeaderInView ? 1 : 0 }}
@@ -171,7 +171,7 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
                   isActive={isHeaderInView}
                   className="text-xs sm:text-sm md:text-base font-medium text-slate-600"
                 />
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
         </div>
@@ -195,7 +195,7 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
             className="w-full max-w-[1200px] rounded-[24px] sm:rounded-[32px] bg-slate-950 border border-slate-200/90 shadow-[0_25px_70px_rgba(0,102,255,0.12)] overflow-hidden relative aspect-video"
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 key={currentSlide.id}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -218,7 +218,7 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
                     <Loader2 className="w-7 h-7 animate-spin text-[#0062FF]" />
                   </div>
                 )}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
 

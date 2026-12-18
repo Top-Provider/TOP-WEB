@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   ChevronLeft,
@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/card";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { SolutionCtaBanner } from "@/components/solution-cta-banner";
 import { WatermarkOverlay } from "@/components/ui/watermark-overlay";
+import { OptimizedImg } from "@/components/ui/optimized-img";
 
 const HIS_CONCEPT_BULLETS = [
   "รองรับการทำงานแบบ One System ครอบคลุมทั้ง Front Office และ Back Office",
@@ -313,8 +314,7 @@ export function HisSolutionDetail() {
 
           {/* Diagram 1: Front-Back Project Scenario Flow */}
           <section className="relative rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-sm overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <OptimizedImg
               src="/images/software-solution/His/panacea-his-scenario-flow.png"
               alt="Panacea Plus HIS Front-Back Project Scenario Flow"
               loading="lazy"
@@ -407,8 +407,7 @@ export function HisSolutionDetail() {
                 {HIS_MODULE_SLIDES.map((slide) => (
                   <div key={slide.src} className="w-full shrink-0 flex items-center justify-center bg-slate-50/40 p-3 sm:p-5">
                     <div className="relative w-fit max-w-full mx-auto rounded-xl overflow-hidden shadow-xs border border-slate-100 bg-white">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <OptimizedImg
                         src={slide.src}
                         alt={slide.title}
                         loading="lazy"
@@ -470,8 +469,7 @@ export function HisSolutionDetail() {
             </div>
 
             <div className="relative rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-sm overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg
                 src="/images/software-solution/His/panacea-his-standard-30.png"
                 alt="Front & Back Project (HIS) Standard Module ระบบงานพื้นฐาน 30 ระบบงาน"
                 loading="lazy"
@@ -494,8 +492,7 @@ export function HisSolutionDetail() {
             </div>
 
             <div className="relative rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-sm overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <OptimizedImg
                 src="/images/software-solution/His/panacea-his-special-34.png"
                 alt="Program Front & Back Project (HIS) ระบบเฉพาะทาง 34 ระบบงาน"
                 loading="lazy"
