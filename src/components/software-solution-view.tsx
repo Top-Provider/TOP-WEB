@@ -553,6 +553,8 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                             <img
                               src={previewCoverImage}
                               alt={activeProgram.name}
+                              fetchPriority="high"
+                              decoding="async"
                               className="block w-full h-auto group-hover:scale-[1.02] transition-transform duration-500"
                             />
                           ) : (

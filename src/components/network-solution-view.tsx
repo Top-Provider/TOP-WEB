@@ -616,17 +616,6 @@ export function NetworkSolutionView({
               >
                 ปิดหน้าต่าง
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDetailProduct(null);
-                  openContactSocialModal();
-                }}
-                className="px-5 py-2.5 rounded-xl bg-[#0062FF] hover:bg-[#0052CC] text-white text-xs font-medium flex items-center gap-2 shadow-sm transition-all cursor-pointer"
-              >
-                <PhoneCall className="w-3.5 h-3.5" />
-                <span>ติดต่อ</span>
-              </button>
             </div>
           </div>
         </div>

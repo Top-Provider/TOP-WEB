@@ -150,9 +150,10 @@ export function Navbar() {
               src="/images/topbar-logo.png"
               alt="TOP PROVIDER SYSTEM GROUP CO., LTD."
               fill
-              sizes="(max-width: 640px) 160px, 208px"
+              sizes="(max-width: 640px) 134px, 184px"
               className="object-contain object-left group-hover:scale-105 transition-transform"
               priority
+              fetchPriority="high"
             />
           </div>
         </Link>

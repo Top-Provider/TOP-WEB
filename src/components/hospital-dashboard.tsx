@@ -1,14 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import Image from "next/image";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
-
-function extractYoutubeId(url: string): string | null {
-  const match = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=|shorts\/))([A-Za-z0-9_-]{11})/);
-  return match ? match[1] : null;
-}
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
 function toNoCookieEmbedUrl(url: string): string {
   try {
@@ -19,17 +13,6 @@ function toNoCookieEmbedUrl(url: string): string {
     return parsed.toString();
   } catch {
     return url.replace(/^https?:\/\/(www\.)?youtube\.com\/embed\//i, "https://www.youtube-nocookie.com/embed/");
-  }
-}
-
-function buildAutoplayEmbedUrl(url: string): string {
-  const safeUrl = toNoCookieEmbedUrl(url);
-  try {
-    const parsed = new URL(safeUrl);
-    parsed.searchParams.set("autoplay", "1");
-    return parsed.toString();
-  } catch {
-    return safeUrl.includes("?") ? `${safeUrl}&autoplay=1` : `${safeUrl}?autoplay=1`;
   }
 }
 
@@ -111,27 +94,46 @@ function RevealText({
 
 export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) {
   const [selectedIndex, setActiveSlide] = useState(0);
-  const [playingSlideId, setPlayingSlideId] = useState<string | null>(null);
+  const [shouldLoadIframe, setShouldLoadIframe] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
   const isHeaderInView = useInView(headerRef, { once: false, amount: 0.35 });
+  const isPlayerInView = useInView(playerRef, { once: true, amount: 0.1 });
+
+  useEffect(() => {
+    if (shouldLoadIframe) return;
+
+    const activate = () => setShouldLoadIframe(true);
+    const events: Array<keyof WindowEventMap> = ["scroll", "pointerdown", "keydown", "touchstart"];
+    events.forEach((ev) => window.addEventListener(ev, activate, { once: true, passive: true }));
+
+    // Also auto-load once the initial Hero LCP has settled and the player is in view.
+    let timer: number | undefined;
+    if (isPlayerInView) {
+      timer = window.setTimeout(activate, 4000);
+    }
+
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, activate));
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [shouldLoadIframe, isPlayerInView]);
+
   if (slides.length === 0) return null;
 
   const activeSlide = Math.min(selectedIndex, slides.length - 1);
-  const showControls = slides.length > 1;
+  // ซ่อนปุ่มเลื่อนสไลด์ชั่วคราว (เปลี่ยนเป็น slides.length > 1 เพื่อเปิดกลับมา)
+  const showControls = false;
 
   const prevSlide = () => {
-    setPlayingSlideId(null);
     setActiveSlide(activeSlide === 0 ? slides.length - 1 : activeSlide - 1);
   };
 
   const nextSlide = () => {
-    setPlayingSlideId(null);
     setActiveSlide(activeSlide === slides.length - 1 ? 0 : activeSlide + 1);
   };
 
   const currentSlide = slides[activeSlide];
-  const youtubeId = extractYoutubeId(currentSlide.embedUrl);
-  const isPlaying = playingSlideId === currentSlide.id || !youtubeId;
 
   return (
     <section className="py-12 sm:py-16 bg-[#F8FAFC]">
@@ -177,17 +179,21 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
         {/* Video Carousel Wrapper */}
         <div className="relative max-w-[1320px] mx-auto flex items-center justify-center sm:px-14">
           {/* Left Arrow */}
-          <button
-            onClick={prevSlide}
-            hidden={!showControls}
-            aria-label="Previous video slide"
-            className="hidden sm:flex absolute left-0 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 hover:border-slate-900 shadow-md items-center justify-center text-slate-700 hover:text-slate-950 transition-all cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+          {showControls && (
+            <button
+              onClick={prevSlide}
+              aria-label="Previous video slide"
+              className="hidden sm:flex absolute left-0 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 hover:border-slate-900 shadow-md items-center justify-center text-slate-700 hover:text-slate-950 transition-all cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
 
           {/* Main Rounded Video Player Container */}
-          <div className="w-full max-w-[1200px] rounded-[24px] sm:rounded-[32px] bg-slate-950 border border-slate-200/90 shadow-[0_25px_70px_rgba(0,102,255,0.12)] overflow-hidden relative aspect-video">
+          <div
+            ref={playerRef}
+            className="w-full max-w-[1200px] rounded-[24px] sm:rounded-[32px] bg-slate-950 border border-slate-200/90 shadow-[0_25px_70px_rgba(0,102,255,0.12)] overflow-hidden relative aspect-video"
+          >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={currentSlide.id}
@@ -198,48 +204,34 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
                 suppressHydrationWarning
                 className="w-full h-full relative"
               >
-                {/* Lightweight YouTube Facade — loads iframe only when clicked */}
-                {isPlaying ? (
+                {shouldLoadIframe ? (
                   <iframe
-                    src={playingSlideId === currentSlide.id ? buildAutoplayEmbedUrl(currentSlide.embedUrl) : toNoCookieEmbedUrl(currentSlide.embedUrl)}
+                    src={toNoCookieEmbedUrl(currentSlide.embedUrl)}
                     title={currentSlide.title}
+                    loading="lazy"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     className="w-full h-full border-0"
                   />
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setPlayingSlideId(currentSlide.id)}
-                    aria-label={`เล่นวิดีโอ ${currentSlide.title}`}
-                    className="group relative w-full h-full flex items-center justify-center bg-slate-950 cursor-pointer overflow-hidden"
-                  >
-                    <Image
-                      src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
-                      alt={currentSlide.title}
-                      fill
-                      sizes="(max-width: 768px) 94vw, 1200px"
-                      className="object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-slate-950/15 to-transparent" />
-                    <span className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0066FF] group-hover:bg-blue-500 text-white shadow-2xl shadow-blue-600/40 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                      <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-white ml-1" />
-                    </span>
-                  </button>
+                  <div className="w-full h-full flex items-center justify-center bg-slate-950 text-slate-400">
+                    <Loader2 className="w-7 h-7 animate-spin text-[#0062FF]" />
+                  </div>
                 )}
               </motion.div>
             </AnimatePresence>
           </div>
 
           {/* Right Arrow */}
-          <button
-            onClick={nextSlide}
-            hidden={!showControls}
-            aria-label="Next video slide"
-            className="hidden sm:flex absolute right-0 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 hover:border-slate-900 shadow-md items-center justify-center text-slate-700 hover:text-slate-950 transition-all cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          {showControls && (
+            <button
+              onClick={nextSlide}
+              aria-label="Next video slide"
+              className="hidden sm:flex absolute right-0 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-slate-200 hover:border-slate-900 shadow-md items-center justify-center text-slate-700 hover:text-slate-950 transition-all cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Pagination Dots & Mobile Controls */}
@@ -258,7 +250,6 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
                 key={slide.id}
                 type="button"
                 onClick={() => {
-                  setPlayingSlideId(null);
                   setActiveSlide(idx);
                 }}
                 aria-label={`Go to slide ${idx + 1}`}

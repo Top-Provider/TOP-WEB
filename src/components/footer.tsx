@@ -121,8 +121,8 @@ export function Footer() {
         </div>
 
         {/* Massive Watermark Typography */}
-        <div aria-hidden="true" className="py-6 text-center select-none overflow-hidden pointer-events-none">
-          <span className="font-black text-[44px] sm:text-[84px] lg:text-[128px] tracking-tighter text-slate-100 uppercase block whitespace-nowrap leading-none">
+        <div aria-hidden="true" role="presentation" className="py-6 text-center select-none overflow-hidden pointer-events-none">
+          <span aria-hidden="true" className="font-black text-[44px] sm:text-[84px] lg:text-[128px] tracking-tighter text-slate-100 uppercase block whitespace-nowrap leading-none">
             TOP PROVIDER
           </span>
         </div>

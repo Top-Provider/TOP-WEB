@@ -77,6 +77,7 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
       return (
         job.title.toLocaleLowerCase("th").includes(keyword) ||
         job.department.toLocaleLowerCase("th").includes(keyword) ||
+        job.jobDescription.toLocaleLowerCase("th").includes(keyword) ||
         job.qualifications.toLocaleLowerCase("th").includes(keyword)
       );
     });
@@ -261,7 +262,7 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
               ) : (
                 visibleJobs.map((job) => {
                   const hasDetails = Boolean(
-                    job.qualifications || job.responsibilities
+                    job.jobDescription || job.qualifications || job.responsibilities
                   );
                   const isExpanded = Boolean(expandedJobs[job.jobId]);
 
@@ -274,19 +275,19 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div className="flex items-center gap-2">
                           {job.isUrgent && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200/80 px-3 py-0.5 text-[11px] font-bold text-rose-600">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200/80 px-3 py-0.5 text-[11px] font-bold text-rose-700">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
                               ด่วน
                             </span>
                           )}
-                          <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 px-3 py-0.5 text-[11px] font-semibold text-[#0066FF]">
+                          <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 px-3 py-0.5 text-[11px] font-semibold text-[#0052CC]">
                             {job.department}
                           </span>
                         </div>
 
                         {job.postedDate && (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                            <Calendar className="w-3.5 h-3.5 text-slate-500" />
                             {job.postedDate}
                           </span>
                         )}
@@ -365,9 +366,20 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
                         </div>
                       </div>
 
-                      {/* Expandable Qualifications & Responsibilities */}
+                      {/* Expandable Job Description, Qualifications & Responsibilities */}
                       {hasDetails && isExpanded && (
                         <div className="mt-3 rounded-2xl border border-blue-100 bg-blue-50/30 p-4 sm:p-5 text-xs sm:text-[13px] text-slate-700 space-y-4">
+                          {job.jobDescription && (
+                            <div>
+                              <p className="font-bold text-slate-900 mb-1.5 flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#0066FF]" />
+                                รายละเอียดงาน (Job Description)
+                              </p>
+                              <p className="whitespace-pre-line leading-relaxed text-slate-600 pl-3">
+                                {job.jobDescription}
+                              </p>
+                            </div>
+                          )}
                           {job.qualifications && (
                             <div>
                               <p className="font-bold text-slate-900 mb-1.5 flex items-center gap-1.5">
@@ -596,12 +608,12 @@ export function JobsView({ initialJobs }: { initialJobs?: PublicJob[] }) {
                       <UploadCloud className="w-5 h-5" />
                     </div>
                     <div className="text-xs text-slate-600">
-                      <span className="font-semibold text-[#0066FF]">
+                      <span className="font-semibold text-[#0052CC]">
                         คลิกเพื่อเลือกไฟล์
                       </span>{" "}
                       (Resume / Transcript / เอกสารสมัครงาน)
                     </div>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-slate-600">
                       รองรับเฉพาะไฟล์ .jpg และ .pdf สูงสุด 3 ไฟล์ (ไม่เกิน 5 MB/ไฟล์)
                     </p>
                     <input

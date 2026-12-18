@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, CheckCircle2, Play, Pause, Package, Image as ImageIcon } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Package, Image as ImageIcon } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import type { Project } from '../types';
 import { ProjectModal } from './project-modal';
@@ -11,6 +11,29 @@ import { fetchPublicRecords } from '@/lib/crud';
 import { MedicalCrossLoader } from './ui/medical-cross-loader';
 import { RevealText } from './reveal-text';
 import { WatermarkOverlay } from './ui/watermark-overlay';
+
+function getYoutubeEmbedSrc(url: string): string | null {
+  try {
+    const parsed = new URL(url.trim());
+    let id: string | null | undefined;
+    if (parsed.hostname === 'youtu.be') {
+      id = parsed.pathname.split('/')[1];
+    } else if (
+      ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'www.youtube-nocookie.com'].includes(
+        parsed.hostname
+      )
+    ) {
+      id =
+        parsed.pathname === '/watch'
+          ? parsed.searchParams.get('v')
+          : parsed.pathname.match(/^\/(?:embed|shorts)\/([^/]+)\/?$/)?.[1];
+    }
+    if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+    return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=${id}`;
+  } catch {
+    return null;
+  }
+}
 
 function SolutionCardImage({
   src,
@@ -909,7 +932,6 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
 
   // แท็บเริ่มต้น: Printing & Supply Solution ตามที่ผู้ใช้ต้องการ
   const [activeTab, setActiveTab] = useState<string>('printing');
-  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   // Dynamic Solution Category Tabs from DB / props / fallback
@@ -1062,12 +1084,6 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
 
   const handleTabClick = (tabId: string) => {
     setActiveTab(tabId);
-    setPlayingVideoId(null);
-  };
-
-  const toggleVideoPlayback = (e: React.MouseEvent, cardId: string) => {
-    e.stopPropagation();
-    setPlayingVideoId(playingVideoId === cardId ? null : cardId);
   };
 
   const handleSelectProject = (project: Project) => {
@@ -1166,8 +1182,8 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                   key={tab.id}
                   onClick={() => handleTabClick(tab.id)}
                   className={`shrink-0 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${isActive
-                      ? 'bg-[#0066FF] text-white border border-[#0066FF] shadow-sm shadow-blue-500/25 scale-[1.02]'
-                      : 'bg-white text-slate-700 border border-slate-200/90 hover:border-blue-200 hover:text-[#0066FF] hover:bg-blue-50/40 shadow-2xs'
+                      ? 'bg-[#0062FF] text-white border border-[#0062FF] shadow-sm shadow-blue-500/25 scale-[1.02]'
+                      : 'bg-white text-slate-700 border border-slate-200/90 hover:border-blue-200 hover:text-[#0052CC] hover:bg-blue-50/40 shadow-2xs'
                     }`}
                 >
                   {tab.label}
@@ -1188,7 +1204,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
               <Package className="w-8 h-8" />
             </div>
             <h3 className="text-lg font-bold text-slate-800 mb-1">ยังไม่มีข้อมูลในหมวดหมู่นี้</h3>
-            <p className="text-sm text-slate-500 max-w-md mx-auto">
+            <p className="text-sm text-slate-600 max-w-md mx-auto">
               ขณะนี้ยังไม่มีข้อมูลโซลูชันในหมวดหมู่นี้ คุณสามารถเลือกดูหมวดหมู่อื่นๆ หรือติดต่อทีมงานเพื่อสอบถามรายละเอียด
             </p>
           </div>
@@ -1197,7 +1213,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
             {currentCards.map((cardItem, index) => {
               const topOffset = 84 + Math.min(index, 1) * 16;
               const project = cardItem.project;
-              const isPlaying = playingVideoId === cardItem.id;
+              const youtubeEmbedSrc = project.videoUrl ? getYoutubeEmbedSrc(project.videoUrl) : null;
 
               return (
                 <motion.div
@@ -1218,7 +1234,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                         <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] inline-block" />
                         <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] inline-block" />
                       </div>
-                      <span className="text-xs font-medium text-slate-500 ml-2 truncate">
+                      <span className="text-xs font-medium text-slate-600 ml-2 truncate">
                         {cardItem.urlPath}
                       </span>
                     </div>
@@ -1227,25 +1243,6 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                       <span className="text-[11px] font-mono text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200/80">
                         {project.category}
                       </span>
-                      {project.videoUrl && (
-                        <button
-                          type="button"
-                          onClick={(e) => toggleVideoPlayback(e, cardItem.id)}
-                          className="px-3 py-1 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-[11px] font-medium flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
-                        >
-                          {isPlaying ? (
-                            <>
-                              <Pause className="w-3 h-3 fill-white" />
-                              <span>หยุดวิดีโอ</span>
-                            </>
-                          ) : (
-                            <>
-                              <Play className="w-3 h-3 fill-white" />
-                              <span>เล่นวิดีโอ</span>
-                            </>
-                          )}
-                        </button>
-                      )}
                     </div>
                   </div>
 
@@ -1299,7 +1296,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                               <p className="text-2xl sm:text-3xl font-bold text-[#0066FF] tracking-tight">
                                 {project.metrics[0].value}
                               </p>
-                              <p className="text-xs text-slate-500 mt-1 font-normal leading-snug">
+                              <p className="text-xs text-slate-600 mt-1 font-normal leading-snug">
                                 {project.metrics[0].label}
                               </p>
                             </div>
@@ -1308,7 +1305,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                 <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
                                   {project.metrics[1].value}
                                 </p>
-                                <p className="text-xs text-slate-500 mt-1 font-normal leading-snug">
+                                <p className="text-xs text-slate-600 mt-1 font-normal leading-snug">
                                   {project.metrics[1].label}
                                 </p>
                               </div>
@@ -1321,7 +1318,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                           <Link
                             href={cardItem.ctaLink}
                             prefetch={true}
-                            className="w-full py-3.5 px-6 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,102,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,102,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                            className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
                             <span>{cardItem.ctaText || 'ดูสินค้าทั้งหมด'}</span>
                             <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1334,7 +1331,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                 : '/solutions/printing?type=supply'
                             }
                             prefetch={true}
-                            className="w-full py-3.5 px-6 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,102,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,102,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                            className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
                             <span>{cardItem.ctaText || 'ดูสินค้าทั้งหมด'}</span>
                             <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1347,7 +1344,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                 : '/solutions/network?type=firewall'
                             }
                             prefetch={true}
-                            className="w-full py-3.5 px-6 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,102,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,102,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                            className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
                             <span>{cardItem.ctaText || 'ดูสินค้า Network ทั้งหมด'}</span>
                             <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1364,7 +1361,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                     : '/solutions/hardware'
                             }
                             prefetch={true}
-                            className="w-full py-3.5 px-6 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,102,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,102,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                            className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
                             <span>{cardItem.ctaText || 'ดูสินค้าทั้งหมด'}</span>
                             <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1373,7 +1370,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                           <Link
                             href="/solutions/software"
                             prefetch={true}
-                            className="w-full py-3.5 px-6 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,102,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,102,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                            className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
                             <span>{cardItem.ctaText || 'ดูรายละเอียดระบบ'}</span>
                             <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1381,7 +1378,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                         ) : (
                           <button
                             onClick={() => handleSelectCard(cardItem)}
-                            className="w-full py-3.5 px-6 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,102,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,102,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+                            className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
                             <span>{cardItem.ctaText || 'ดูรายละเอียด'}</span>
                             <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1398,15 +1395,32 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                           : 'p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-slate-50/80 to-blue-50/20 min-h-[300px] sm:min-h-[400px] lg:min-h-full'
                         }`}
                     >
-                      {isPlaying && project.videoUrl ? (
-                        <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden shadow-2xl bg-black">
-                          <iframe
-                            src={project.videoUrl.replace(/^https?:\/\/(www\.)?youtube\.com\/embed\//i, 'https://www.youtube-nocookie.com/embed/')}
-                            title={project.name}
-                            className="w-full h-full border-0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
+                      {project.videoUrl ? (
+                        <div className="relative w-full max-w-[760px] my-auto flex flex-col items-center justify-center">
+                          <div className="relative w-full rounded-t-xl bg-black border-[6px] sm:border-[8px] border-slate-900 shadow-[0_20px_50px_rgba(0,102,255,0.12)] overflow-hidden aspect-[16/10]">
+                            {youtubeEmbedSrc ? (
+                              <iframe
+                                src={youtubeEmbedSrc}
+                                title={project.name}
+                                className="w-full h-full border-0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowFullScreen
+                              />
+                            ) : (
+                              <video
+                                src={project.videoUrl}
+                                poster={project.coverImage || undefined}
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                                className="w-full h-full object-contain"
+                              />
+                            )}
+                          </div>
+                          <div className="relative w-full h-3 sm:h-3.5 bg-gradient-to-b from-slate-200 to-slate-300 rounded-b-xl border-t border-slate-400/80 shadow-md flex justify-center items-start">
+                            <div className="w-20 h-1.5 rounded-b-sm bg-slate-400" />
+                          </div>
                         </div>
                       ) : cardItem.isProductPhoto ? (
                         <div className="relative w-full aspect-[16/10] md:aspect-auto md:h-full md:min-h-[420px] lg:min-h-[500px] overflow-hidden bg-slate-100 group/photo flex items-center justify-center">
@@ -1447,20 +1461,6 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                 <ImageIcon className="w-12 h-12 opacity-60" />
                                 <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
                               </div>
-                            )}
-
-                            {project.videoUrl && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleSelectProject(project);
-                                }}
-                                className="absolute bottom-3 right-3 z-30 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md text-white text-[11px] font-medium flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95 shadow-lg border border-white/20 cursor-pointer"
-                              >
-                                <Play className="w-3.5 h-3.5 fill-white" />
-                                <span>ดูคลิปสาธิต</span>
-                              </button>
                             )}
                           </div>
 

@@ -7,12 +7,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ToastContainer, toast } from "@/components/ui/toast";
 
-import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut, Menu, X, ChevronLeft, ChevronRight, Loader2, Users, Calendar, Building2, Handshake, Briefcase, ShieldCheck, UserCog, BookOpen, ScrollText, Search } from "lucide-react";
+import { LayoutDashboard, LayoutGrid, Package, FolderTree, ExternalLink, LogOut, Menu, X, ChevronLeft, ChevronRight, Loader2, Users, Calendar, Building2, Handshake, Briefcase, FileText, ShieldCheck, UserCog, BookOpen, ScrollText, Search } from "lucide-react";
 
 // Fonts (Inter + Noto Sans Thai) come from the root layout. Calling next/font in this client component gave the server and
 // client different class hashes (hydration mismatch).
 
-const HR_ALLOWED_PATHS = ["/admin/jobs", "/admin/users", "/admin/activities", "/admin/security", "/admin/help"] as const;
+const HR_ALLOWED_PATHS = ["/admin/jobs", "/admin/job-templates", "/admin/users", "/admin/activities", "/admin/security", "/admin/help"] as const;
 
 function isPathAllowedForRole(pathname: string, role: "admin" | "hr"): boolean {
   if (role === "admin") return true;
@@ -29,6 +29,7 @@ const navigation = [
   { name: "จัดการบุคลากร (Users)", href: "/admin/users", icon: Users, roles: ["admin", "hr"] as const },
   { name: "กิจกรรมบริษัท (Activities)", href: "/admin/activities", icon: Calendar, roles: ["admin", "hr"] as const },
   { name: "รับสมัครงาน (Jobs)", href: "/admin/jobs", icon: Briefcase, roles: ["admin", "hr"] as const },
+  { name: "แม่แบบ JD (Templates)", href: "/admin/job-templates", icon: FileText, roles: ["admin", "hr"] as const },
   { name: "ข้อมูลหลัก (Master Data)", href: "/admin/categories", icon: FolderTree, roles: ["admin"] as const },
   { name: "บัญชีผู้ดูแลระบบ", href: "/admin/accounts", icon: UserCog, roles: ["admin"] as const },
   { name: "SEO (Google)", href: "/admin/seo", icon: Search, roles: ["admin"] as const },

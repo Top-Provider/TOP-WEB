@@ -354,10 +354,12 @@ export function PrintingSolutionView({
               </div>
             ) : filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
-                {filteredProducts.map((prod) => (
+                {filteredProducts.map((prod, idx) => (
                   <CatalogProductCard
                     key={prod.id}
                     product={prod}
+                    priority={idx < 2}
+                    fetchHigh={idx === 0}
                     onViewProduct={(p) => setDetailProduct(p)}
                   />
                 ))}
@@ -751,17 +753,6 @@ export function PrintingSolutionView({
               >
                 ปิดหน้าต่าง
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDetailProduct(null);
-                  openContactSocialModal();
-                }}
-                className="px-5 py-2.5 rounded-xl bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs font-medium flex items-center gap-2 shadow-sm transition-all cursor-pointer"
-              >
-                <PhoneCall className="w-3.5 h-3.5" />
-                <span>ติดต่อ</span>
-              </button>
             </div>
           </div>
         </div>
@@ -784,9 +775,13 @@ export function PrintingSolutionView({
 function CatalogProductCard({
   product,
   onViewProduct,
+  priority = false,
+  fetchHigh = false,
 }: {
   product: ExtendedProductItem;
   onViewProduct: (product: ExtendedProductItem) => void;
+  priority?: boolean;
+  fetchHigh?: boolean;
 }) {
   const modelText =
     product.sku && product.sku.trim() !== "" && product.sku.trim() !== "-"
@@ -811,8 +806,12 @@ function CatalogProductCard({
                 <img
                   src={product.cover_image_url}
                   alt={product.name}
-                  className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                  loading="lazy"
+                  width={300}
+                  height={300}
+                  className="max-h-full max-w-full w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                  loading={priority ? "eager" : "lazy"}
+                  fetchPriority={fetchHigh ? "high" : "auto"}
+                  decoding="async"
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center gap-1.5 text-slate-400">

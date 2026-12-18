@@ -21,6 +21,7 @@ const jobPayloadSchema = z
     salary: z.string().trim().max(200).default(""),
     interviewType: z.string().trim().max(300).default(""),
     workLocation: z.string().trim().max(300).default(""),
+    jobDescription: z.string().trim().max(10000).default(""),
     qualifications: z.string().trim().max(10000).default(""),
     responsibilities: z.string().trim().max(10000).default(""),
     isActive: z.boolean().default(true),
@@ -50,7 +51,7 @@ async function listAllJobs() {
   await ensureJobsTable();
   const result = await query(
     `SELECT id, title, department, is_urgent, posted_date, location, salary,
-            interview_type, work_location, qualifications, responsibilities, is_active
+            interview_type, work_location, job_description, qualifications, responsibilities, is_active
      FROM public."TB_JOBS"
      ORDER BY id DESC`
   );
@@ -82,8 +83,8 @@ export async function POST(req: NextRequest) {
     for (const body of items) {
       await query(
         `INSERT INTO public."TB_JOBS"
-           (title, department, is_urgent, posted_date, location, salary, interview_type, work_location, qualifications, responsibilities, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+           (title, department, is_urgent, posted_date, location, salary, interview_type, work_location, job_description, qualifications, responsibilities, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
         [
           body.title,
           body.department,
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest) {
           body.salary,
           body.interviewType,
           body.workLocation,
+          body.jobDescription,
           body.qualifications,
           body.responsibilities,
           body.isActive,
@@ -126,10 +128,11 @@ export async function PUT(req: NextRequest) {
            salary = COALESCE($6, salary),
            interview_type = COALESCE($7, interview_type),
            work_location = COALESCE($8, work_location),
-           qualifications = COALESCE($9, qualifications),
-           responsibilities = COALESCE($10, responsibilities),
-           is_active = COALESCE($11, is_active)
-       WHERE id = $12
+           job_description = COALESCE($9, job_description),
+           qualifications = COALESCE($10, qualifications),
+           responsibilities = COALESCE($11, responsibilities),
+           is_active = COALESCE($12, is_active)
+       WHERE id = $13
        RETURNING id`,
       [
         body.title ?? null,
@@ -140,6 +143,7 @@ export async function PUT(req: NextRequest) {
         body.salary ?? null,
         body.interviewType ?? null,
         body.workLocation ?? null,
+        body.jobDescription ?? null,
         body.qualifications ?? null,
         body.responsibilities ?? null,
         body.isActive ?? null,

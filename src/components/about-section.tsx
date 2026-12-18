@@ -17,7 +17,7 @@ export function AboutSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14">
           <div ref={headerRef}>
             <div className="flex items-center gap-3 mb-3">
-              <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-500">
+              <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-600">
                 ABOUT US
               </span>
               <span className="w-8 h-px bg-slate-300" />
@@ -106,7 +106,7 @@ export function AboutSection() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
               suppressHydrationWarning
-              className="flex-1 bg-[#0066FF] text-white rounded-3xl p-6 sm:p-7 shadow-xl shadow-blue-500/25 flex flex-col justify-center relative overflow-hidden group"
+              className="flex-1 bg-[#0062FF] text-white rounded-3xl p-6 sm:p-7 shadow-xl shadow-blue-500/25 flex flex-col justify-center relative overflow-hidden group"
             >
               <div className="flex items-center gap-3 mb-3.5">
                 <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shrink-0">

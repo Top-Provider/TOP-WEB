@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   Briefcase,
   CheckCircle2,
@@ -26,6 +27,7 @@ import {
   type JobDepartment,
   type PublicJob,
 } from "@/lib/jobs-shared";
+import { JOB_TEMPLATES, type JobTemplate } from "@/lib/job-templates";
 
 const DEFAULT_ORG_LOCATION = "บริษัท ท็อป โปรไวเดอร์ ซิสเท็ม กรุ๊ป (สำนักงานใหญ่)";
 const DEFAULT_SALARY = "ตามที่ตกลง(ประสบการณ์ทำงาน)";
@@ -71,6 +73,7 @@ interface JobFormValues {
   location: string;
   interviewType: string;
   workLocation: string;
+  jobDescription: string;
   qualifications: string;
   responsibilities: string;
 }
@@ -92,6 +95,7 @@ function createEmptyJobDraft(): JobDraft {
     location: DEFAULT_ORG_LOCATION,
     interviewType: DEFAULT_ORG_LOCATION,
     workLocation: DEFAULT_ORG_LOCATION,
+    jobDescription: "",
     qualifications: "",
     responsibilities: "",
   };
@@ -102,16 +106,70 @@ const SALARY_MODE_OPTIONS: SelectOption[] = [
   { value: "custom", label: "ระบุจำนวนเงินเอง" },
 ];
 
+const INTERVIEW_TYPE_OPTIONS: SelectOption[] = [
+  { value: "ออนไลน์", label: "ออนไลน์" },
+  { value: DEFAULT_ORG_LOCATION, label: `บริษัท — ${DEFAULT_ORG_LOCATION}` },
+];
+
 function JobFieldsForm({
   values,
   onChange,
+  templates,
 }: {
   values: JobFormValues;
   onChange: (patch: Partial<JobFormValues>) => void;
+  templates: JobTemplate[];
 }) {
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const isNegotiableSalary = values.salary === DEFAULT_SALARY;
+
+  const templateOptions: SelectOption[] = useMemo(
+    () =>
+      templates.map((tpl) => ({
+        value: tpl.id,
+        label: tpl.label,
+        badge: tpl.department,
+      })),
+    [templates]
+  );
+
+  const applyTemplate = (templateId: string) => {
+    setSelectedTemplateId(templateId);
+    const tpl = templates.find((item) => item.id === templateId);
+    if (!tpl) return;
+    onChange({
+      title: tpl.title,
+      department: tpl.department,
+      jobDescription: tpl.jobDescription,
+      qualifications: tpl.qualifications,
+      responsibilities: tpl.responsibilities,
+    });
+    toast.success(`ดึงแม่แบบ "${tpl.label}" เรียบร้อยแล้ว`);
+  };
+
   return (
     <div className="space-y-4">
+      <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3 space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <label className="block text-xs font-semibold text-blue-800">
+            เลือกจากแม่แบบ JD (Template)
+          </label>
+          <Link
+            href="/admin/job-templates"
+            className="text-[11px] font-semibold text-[#0052CC] hover:underline"
+          >
+            จัดการแม่แบบ JD →
+          </Link>
+        </div>
+        <Select
+          value={selectedTemplateId}
+          onChange={applyTemplate}
+          options={templateOptions}
+          placeholder="เลือกแม่แบบตำแหน่งงาน (ไม่บังคับ)..."
+          triggerClassName="bg-white"
+        />
+      </div>
+
       <div>
         <label className="block text-xs font-semibold text-slate-700 mb-1">
           ชื่อตำแหน่งงาน <span className="text-rose-500">*</span>
@@ -232,10 +290,15 @@ function JobFieldsForm({
           <label className="block text-xs font-semibold text-slate-700 mb-1">
             ลักษณะการสัมภาษณ์ / สถานที่สัมภาษณ์
           </label>
-          <Input
+          <Select
             value={values.interviewType}
-            onChange={(e) => onChange({ interviewType: e.target.value })}
-            placeholder={DEFAULT_ORG_LOCATION}
+            onChange={(val) => onChange({ interviewType: val })}
+            options={
+              INTERVIEW_TYPE_OPTIONS.some((o) => o.value === values.interviewType) || !values.interviewType
+                ? INTERVIEW_TYPE_OPTIONS
+                : [{ value: values.interviewType, label: values.interviewType }, ...INTERVIEW_TYPE_OPTIONS]
+            }
+            placeholder="เลือกลักษณะการสัมภาษณ์..."
           />
         </div>
         <div>
@@ -248,6 +311,18 @@ function JobFieldsForm({
             placeholder={DEFAULT_ORG_LOCATION}
           />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-slate-700 mb-1">
+          รายละเอียดงาน (Job Description / JD)
+        </label>
+        <Textarea
+          rows={3}
+          value={values.jobDescription}
+          onChange={(e) => onChange({ jobDescription: e.target.value })}
+          placeholder="อธิบายภาพรวมของตำแหน่งงาน ลักษณะงานหลัก หรือขอบเขตความรับผิดชอบ..."
+        />
       </div>
 
       <div>
@@ -279,6 +354,7 @@ function JobFieldsForm({
 
 export default function AdminJobsPage() {
   const [jobs, setJobs] = useState<PublicJob[]>([]);
+  const [templates, setTemplates] = useState<JobTemplate[]>(JOB_TEMPLATES);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -334,6 +410,27 @@ export default function AdminJobsPage() {
 
   useEffect(() => {
     loadJobs();
+    fetch("/api/admin/job-templates", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
+          const active = json.data
+            .filter((t: { isActive?: boolean }) => t.isActive !== false)
+            .map((t: { templateId: number; templateKey?: string; label: string; title: string; department: JobDepartment; jobDescription?: string; qualifications?: string; responsibilities?: string }) => ({
+              id: t.templateKey || String(t.templateId),
+              label: t.label,
+              title: t.title,
+              department: t.department,
+              jobDescription: t.jobDescription || "",
+              qualifications: t.qualifications || "",
+              responsibilities: t.responsibilities || "",
+            }));
+          if (active.length > 0) setTemplates(active);
+        }
+      })
+      .catch(() => {
+        // Fallback to static JOB_TEMPLATES
+      });
   }, [loadJobs]);
 
   const filteredJobs = useMemo(() => {
@@ -348,6 +445,7 @@ export default function AdminJobsPage() {
       return (
         job.title.toLocaleLowerCase("th").includes(keyword) ||
         job.department.toLocaleLowerCase("th").includes(keyword) ||
+        job.jobDescription.toLocaleLowerCase("th").includes(keyword) ||
         job.qualifications.toLocaleLowerCase("th").includes(keyword)
       );
     });
@@ -374,6 +472,7 @@ export default function AdminJobsPage() {
       location: job.location || DEFAULT_ORG_LOCATION,
       interviewType: job.interviewType || DEFAULT_ORG_LOCATION,
       workLocation: job.workLocation || DEFAULT_ORG_LOCATION,
+      jobDescription: job.jobDescription || "",
       qualifications: job.qualifications || "",
       responsibilities: job.responsibilities || "",
     });
@@ -413,6 +512,7 @@ export default function AdminJobsPage() {
     location: values.location.trim(),
     interviewType: values.interviewType.trim(),
     workLocation: values.workLocation.trim(),
+    jobDescription: values.jobDescription.trim(),
     qualifications: values.qualifications.trim(),
     responsibilities: values.responsibilities.trim(),
   });
@@ -688,6 +788,7 @@ export default function AdminJobsPage() {
               onChange={(patch) =>
                 setEditValues((prev) => ({ ...prev, ...patch }))
               }
+              templates={templates}
             />
           ) : (
             <div className="space-y-4">
@@ -715,6 +816,7 @@ export default function AdminJobsPage() {
                   <JobFieldsForm
                     values={draft}
                     onChange={(patch) => updateDraft(draft.key, patch)}
+                    templates={templates}
                   />
                 </div>
               ))}

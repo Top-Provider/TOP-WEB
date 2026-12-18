@@ -100,7 +100,7 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
     <section id="stats" className="bg-[#F8FAFC] px-4 py-14 sm:px-6 sm:py-18">
       <div className="mx-auto w-[94%] max-w-[1200px] overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.06)]">
         <div className="px-6 pb-5 pt-8 text-center sm:px-10 sm:pt-10">
-          <p className="text-xs font-medium tracking-wide text-slate-500 sm:text-sm">
+          <p className="text-xs font-medium tracking-wide text-slate-600 sm:text-sm">
             Trusted by 500+ engineering organizations. Startups to Fortune 100
           </p>
         </div>
@@ -126,7 +126,9 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
                         <img
                           src={item.logoUrl}
                           alt={item.name}
-                          className="max-h-14 w-full object-contain"
+                          width={160}
+                          height={56}
+                          className="max-h-14 w-auto max-w-full object-contain"
                           loading="eager"
                           decoding="async"
                         />
@@ -159,7 +161,7 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
                 <div className="mt-0 text-sm font-bold text-slate-900">
                   {stat.label}
                 </div>
-                <div className="mt-0 text-xs leading-relaxed text-slate-500">
+                <div className="mt-0 text-xs leading-relaxed text-slate-600">
                   {stat.subtext}
                 </div>
 

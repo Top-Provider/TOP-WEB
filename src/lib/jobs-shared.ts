@@ -21,6 +21,7 @@ export interface PublicJob {
   salary: string;
   interviewType: string;
   workLocation: string;
+  jobDescription: string;
   qualifications: string;
   responsibilities: string;
   isActive: boolean;
@@ -37,6 +38,7 @@ export const DEFAULT_JOB_POSTINGS: PublicJob[] = [
     salary: "ตามที่ตกลง(ประสบการณ์ทำงาน)",
     interviewType: "บริษัท ท็อป โปรไวเดอร์ ซิสเท็ม กรุ๊ป (สำนักงานใหญ่)",
     workLocation: "บริษัท ท็อป โปรไวเดอร์ ซิสเท็ม กรุ๊ป (สำนักงานใหญ่)",
+    jobDescription: "",
     qualifications: "",
     responsibilities: "",
     isActive: true,
@@ -51,6 +53,7 @@ export const DEFAULT_JOB_POSTINGS: PublicJob[] = [
     salary: "ตามที่ตกลง(ประสบการณ์ทำงาน)",
     interviewType: "บริษัท ท็อป โปรไวเดอร์ ซิสเท็ม กรุ๊ป (สำนักงานใหญ่)",
     workLocation: "บริษัท ท็อป โปรไวเดอร์ ซิสเท็ม กรุ๊ป (สำนักงานใหญ่)",
+    jobDescription: "",
     qualifications: "",
     responsibilities: "",
     isActive: true,
@@ -65,6 +68,7 @@ export const DEFAULT_JOB_POSTINGS: PublicJob[] = [
     salary: "ตามที่ตกลง(ประสบการณ์ทำงาน)",
     interviewType: "บริษัท ท็อป โปรไวเดอร์ ซิสเท็ม กรุ๊ป (สำนักงานใหญ่)",
     workLocation: "บริษัท ท็อป โปรไวเดอร์ ซิสเท็ม กรุ๊ป (สำนักงานใหญ่)",
+    jobDescription: "",
     qualifications: "",
     responsibilities: "",
     isActive: true,

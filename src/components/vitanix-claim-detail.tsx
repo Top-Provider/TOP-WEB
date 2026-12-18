@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Image from "next/image";
 import { useInView } from "framer-motion";
 import { RevealText } from "@/components/reveal-text";
 import {
@@ -674,12 +675,12 @@ export function VitanixClaimDetail() {
             </div>
 
             <div className="relative mx-auto mt-6 max-w-4xl rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/images/software-solution/Claim/vitanix-context-diagram.jpg"
                 alt="ภาพรวมโครงสร้างการเชื่อมต่อระบบ Vitanix Claim (Context Diagram)"
-                loading="lazy"
-                decoding="async"
+                width={1024}
+                height={706}
+                sizes="(max-width: 768px) 92vw, 896px"
                 className="block h-auto w-full rounded-xl"
               />
               <WatermarkOverlay />
@@ -709,7 +710,7 @@ export function VitanixClaimDetail() {
                 onClick={() => setSelectedGroupId("all")}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer border ${
                   selectedGroupId === "all"
-                    ? "bg-[#0066FF] text-white border-[#0066FF] shadow-xs"
+                    ? "bg-[#0062FF] text-white border-[#0062FF] shadow-xs"
                     : "bg-white text-slate-700 border-slate-200 hover:border-blue-200 hover:text-[#0052CC]"
                 }`}
               >
@@ -724,7 +725,7 @@ export function VitanixClaimDetail() {
                     onClick={() => setSelectedGroupId(group.id)}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer border ${
                       isActive
-                        ? "bg-[#0066FF] text-white border-[#0066FF] shadow-xs"
+                        ? "bg-[#0062FF] text-white border-[#0062FF] shadow-xs"
                         : "bg-slate-50 text-slate-700 border-slate-200/90 hover:border-blue-200 hover:bg-blue-50/40 hover:text-[#0052CC]"
                     }`}
                   >
