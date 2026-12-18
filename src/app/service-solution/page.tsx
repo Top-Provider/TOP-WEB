@@ -43,7 +43,7 @@ export default function ServiceSolutionPage() {
 
           <div className="mx-auto grid w-[88%] max-w-[1500px] items-center gap-9 lg:grid-cols-[0.92fr_1.08fr] lg:gap-5">
             <div className="relative z-10 max-w-2xl">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-100/75 px-4 py-2 text-[11px] font-bold tracking-[0.12em] text-[#0066ff] shadow-sm shadow-blue-100/70 sm:text-xs">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-100/75 px-4 py-2 text-xs font-bold tracking-[0.12em] text-[#0066ff] shadow-sm shadow-blue-100/70 sm:text-xs">
                 <span className="h-2 w-2 rounded-full bg-[#0066ff]" />
                 CS SERVICE SYSTEM
               </div>
@@ -72,7 +72,7 @@ export default function ServiceSolutionPage() {
                     </span>
                     <span>
                       <span className="block text-sm font-bold text-[#101b42]">{title}</span>
-                      <span className="block text-[11px] font-medium text-slate-500">{description}</span>
+                      <span className="block text-xs font-medium text-slate-500">{description}</span>
                     </span>
                   </div>
                 ))}

@@ -17,11 +17,11 @@ export function AboutSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14">
           <div ref={headerRef}>
             <div className="flex items-center gap-3 mb-3">
-              <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-600">
+              <span className="text-xs font-bold tracking-[0.18em] uppercase text-slate-600">
                 ABOUT US
               </span>
               <span className="w-8 h-px bg-slate-300" />
-              <span className="px-3 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0052CC] border border-blue-200/70">
+              <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#0052CC] border border-blue-200/70">
                 Company
               </span>
             </div>
@@ -126,7 +126,7 @@ export function AboutSection() {
                   "ขับเคลื่อนนวัตกรรมเทคโนโลยีด้าน Healthcare IT อย่างต่อเนื่อง เพื่อยกระดับคุณภาพการรักษาและประสิทธิภาพของระบบสาธารณสุข",
                 ].map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold text-white">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-bold text-white">
                       {idx + 1}
                     </span>
                     <span>{item}</span>

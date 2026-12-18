@@ -70,7 +70,7 @@ function SectionHeading({
 }) {
   return (
     <div className="text-center space-y-2 max-w-2xl mx-auto">
-      <span className="inline-block text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-widest text-[#0066FF] bg-blue-50 border border-blue-100 px-3.5 py-1 rounded-full">
+      <span className="inline-block text-xs sm:text-xs font-mono font-semibold uppercase tracking-widest text-[#0066FF] bg-blue-50 border border-blue-100 px-3.5 py-1 rounded-full">
         {badge}
       </span>
       <h3 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -99,15 +99,15 @@ export function ELearningDetail() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 inline-flex items-center gap-1">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 inline-flex items-center gap-1">
                   <GraduationCap className="w-3 h-3" />
                   Hospital E-Learning Platform
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   Enterprise LMS
                 </span>
               </div>
@@ -131,7 +131,7 @@ export function ELearningDetail() {
 
           {/* โปรแกรมนี้คืออะไร */}
           <div className="rounded-3xl bg-gradient-to-br from-blue-50/70 via-white to-sky-50/60 border border-blue-100/90 p-6 sm:p-8 space-y-5">
-            <span className="inline-block text-[11px] font-mono font-bold uppercase tracking-widest text-[#0066FF] bg-white px-3 py-1 rounded-full border border-blue-100">
+            <span className="inline-block text-xs font-mono font-bold uppercase tracking-widest text-[#0066FF] bg-white px-3 py-1 rounded-full border border-blue-100">
               WHAT IS HOSPITAL E-LEARNING
             </span>
             <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -150,7 +150,7 @@ export function ELearningDetail() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-slate-900">เรียนออนไลน์ทุกที่ทุกเวลา</p>
-                  <p className="text-[11px] text-slate-500">Chapter → Lesson พร้อมวิดีโอและ Q&amp;A</p>
+                  <p className="text-xs text-slate-500">Chapter → Lesson พร้อมวิดีโอและ Q&amp;A</p>
                 </div>
               </div>
               <div className="rounded-2xl bg-white border border-slate-200/80 p-4 flex items-center gap-3 shadow-2xs">
@@ -159,7 +159,7 @@ export function ELearningDetail() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-slate-900">Course &amp; Quiz Builder</p>
-                  <p className="text-[11px] text-slate-500">สร้างคอร์สแบบ Wizard และออกข้อสอบง่าย</p>
+                  <p className="text-xs text-slate-500">สร้างคอร์สแบบ Wizard และออกข้อสอบง่าย</p>
                 </div>
               </div>
               <div className="rounded-2xl bg-white border border-slate-200/80 p-4 flex items-center gap-3 shadow-2xs">
@@ -168,7 +168,7 @@ export function ELearningDetail() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-slate-900">ใบประกาศฯ &amp; รายงาน Excel</p>
-                  <p className="text-[11px] text-slate-500">ออกแบบแม่แบบและสรุปผลผ่านแดชบอร์ด</p>
+                  <p className="text-xs text-slate-500">ออกแบบแม่แบบและสรุปผลผ่านแดชบอร์ด</p>
                 </div>
               </div>
             </div>
@@ -206,7 +206,7 @@ export function ELearningDetail() {
                     <GraduationCap className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0066FF]">
+                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0066FF]">
                       LEARNER PORTAL
                     </span>
                     <h4 className="text-base sm:text-lg font-bold text-slate-900">
@@ -214,7 +214,7 @@ export function ELearningDetail() {
                     </h4>
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+                <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
                   Learner
                 </span>
               </div>
@@ -239,7 +239,7 @@ export function ELearningDetail() {
                     <Users className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-sky-600">
+                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-sky-600">
                       INSTRUCTOR &amp; ADMIN PORTAL
                     </span>
                     <h4 className="text-base sm:text-lg font-bold text-slate-900">
@@ -247,7 +247,7 @@ export function ELearningDetail() {
                     </h4>
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200/80">
+                <span className="text-xs font-semibold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200/80">
                   Admin / Instructor
                 </span>
               </div>
@@ -288,7 +288,7 @@ export function ELearningDetail() {
                     <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-[#0066FF] flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="text-[11px] font-mono font-bold text-[#0066FF] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                    <span className="text-xs font-mono font-bold text-[#0066FF] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                   </div>

@@ -255,7 +255,7 @@ export function PrintingSolutionView({
             
             {/* GROUP 1: PRINTER */}
             <div className="space-y-2">
-              <h4 className="text-[11px] font-extrabold text-[#0062FF] uppercase tracking-wider px-2">
+              <h4 className="text-xs font-extrabold text-[#0062FF] uppercase tracking-wider px-2">
                 PRINTER
               </h4>
               <div className="space-y-1">
@@ -282,7 +282,7 @@ export function PrintingSolutionView({
 
             {/* GROUP 2: SUPPLY */}
             <div className="space-y-2 pt-2 border-t border-slate-100">
-              <h4 className="text-[11px] font-extrabold text-[#0062FF] uppercase tracking-wider px-2">
+              <h4 className="text-xs font-extrabold text-[#0062FF] uppercase tracking-wider px-2">
                 SUPPLY
               </h4>
               <div className="space-y-1">
@@ -819,7 +819,7 @@ function CatalogProductCard({
               ) : (
                 <div className="flex flex-col items-center justify-center gap-1.5 text-slate-400">
                   <ImageIcon className="w-9 h-9 opacity-60" />
-                  <span className="text-[11px] font-medium">ยังไม่มีรูปภาพ</span>
+                  <span className="text-xs font-medium">ยังไม่มีรูปภาพ</span>
                 </div>
               )}
             </div>

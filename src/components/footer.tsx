@@ -33,7 +33,7 @@ export function Footer() {
               <h3 className="text-sm font-bold text-slate-900">
                 {COMPANY_CONTACT.nameTh}
               </h3>
-              <p className="text-[11px] font-medium text-slate-600 mt-0.5">
+              <p className="text-xs font-medium text-slate-600 mt-0.5">
                 {COMPANY_CONTACT.nameEn}
               </p>
             </div>
@@ -68,7 +68,7 @@ export function Footer() {
 
           {/* Column: Navigation */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC] mb-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#0052CC] mb-4">
               NAVIGATION
             </h4>
             <ul className="space-y-1 text-xs text-slate-600 font-medium">
@@ -84,7 +84,7 @@ export function Footer() {
 
           {/* Column: Connect */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC] mb-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#0052CC] mb-4">
               CONNECT
             </h4>
             <ul className="space-y-1 text-xs text-slate-600 font-medium">
@@ -105,7 +105,7 @@ export function Footer() {
 
           {/* Column: Standards */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC] mb-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#0052CC] mb-4">
               STANDARDS
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-600 font-medium">
@@ -134,7 +134,7 @@ export function Footer() {
         <div className="pt-6 flex justify-end">
           <button
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-medium text-slate-600 hover:text-[#0066FF] hover:border-blue-200 shadow-2xs transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:text-[#0066FF] hover:border-blue-200 shadow-2xs transition-all cursor-pointer"
           >
             <span>Back to top</span>
             <ArrowUp className="w-3 h-3" />

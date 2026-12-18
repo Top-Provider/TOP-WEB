@@ -83,15 +83,15 @@ export function MobileAppDetail() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 inline-flex items-center gap-1">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 inline-flex items-center gap-1">
                   <Smartphone className="w-3 h-3" />
                   Mobile Application Patients
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   Kiosk &amp; Mobile
                 </span>
               </div>
@@ -135,7 +135,7 @@ export function MobileAppDetail() {
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0066FF] bg-white px-2.5 py-1 rounded-full border border-blue-100 self-start sm:self-center shrink-0">
+                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0066FF] bg-white px-2.5 py-1 rounded-full border border-blue-100 self-start sm:self-center shrink-0">
                     {sec.badge}
                   </span>
                 </div>

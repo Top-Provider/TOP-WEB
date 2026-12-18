@@ -236,7 +236,7 @@ export function NetworkSolutionView({
           <div className="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-6 lg:sticky lg:top-24">
             
             <div className="space-y-2">
-              <h4 className="text-[11px] font-extrabold text-[#0062FF] uppercase tracking-wider px-2">
+              <h4 className="text-xs font-extrabold text-[#0062FF] uppercase tracking-wider px-2">
                 NETWORK & SERVER
               </h4>
 

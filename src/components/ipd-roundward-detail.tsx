@@ -103,14 +103,14 @@ export function IpdRoundWardDetail() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                   Inpatient Care Management
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   IPD Paperless
                 </span>
               </div>
@@ -237,12 +237,16 @@ export function IpdRoundWardDetail() {
                       type="button"
                       onClick={() => setActiveSlide(idx)}
                       aria-label={`ดูภาพที่ ${idx + 1}`}
-                      className={`h-2 rounded-full transition-all cursor-pointer ${
-                        activeSlide === idx
-                          ? "w-6 bg-[#0066FF]"
-                          : "w-2 bg-slate-300 hover:bg-slate-400"
-                      }`}
-                    />
+                      className="group flex min-h-6 min-w-6 cursor-pointer items-center justify-center"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all ${
+                          activeSlide === idx
+                            ? "w-6 bg-[#0066FF]"
+                            : "w-2 bg-slate-300 group-hover:bg-slate-400"
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
               </div>

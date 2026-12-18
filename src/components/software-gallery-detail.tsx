@@ -315,14 +315,14 @@ export function SoftwareGalleryDetail({ config }: { config: SoftwareGalleryConfi
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                   {config.subtitle}
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   {config.productBadge}
                 </span>
               </div>
@@ -347,7 +347,7 @@ export function SoftwareGalleryDetail({ config }: { config: SoftwareGalleryConfi
           {/* Highlights Box */}
           <section className="rounded-3xl border border-slate-200/90 bg-slate-50/70 p-5 sm:p-8 space-y-6">
             <div className="mx-auto max-w-3xl text-center">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
+              <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
                 {config.sectionBadge}
               </span>
               <h3 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
@@ -404,7 +404,7 @@ export function SoftwareGalleryDetail({ config }: { config: SoftwareGalleryConfi
                     idx % 2 === 1 ? "lg:order-1" : "lg:order-2"
                   }`}
                 >
-                  <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 px-3 py-0.5 text-[11px] font-bold text-[#0066FF]">
+                  <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 px-3 py-0.5 text-xs font-bold text-[#0066FF]">
                     FEATURE 0{idx + 1}
                   </span>
                   <h4 className="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
@@ -424,7 +424,7 @@ export function SoftwareGalleryDetail({ config }: { config: SoftwareGalleryConfi
       <div className="w-[94%] max-w-[1200px] mx-auto px-2 sm:px-4 lg:px-6 space-y-12 sm:space-y-16">
         <div className="space-y-8 pt-2">
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <span className="text-[11px] font-bold text-blue-600 tracking-wider uppercase block">
+            <span className="text-xs font-bold text-blue-600 tracking-wider uppercase block">
               ทำไมต้องเลือกโซลูชันของเรา
             </span>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">

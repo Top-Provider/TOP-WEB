@@ -358,7 +358,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200/80">
+                      <span className="text-xs font-mono text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200/80">
                         {project.category}
                       </span>
                     </div>
@@ -388,7 +388,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
 
                         {project.deliverables && project.deliverables.length > 0 && (
                           <div className="hidden lg:block space-y-2 pt-1">
-                            <p className="text-[11px] font-mono uppercase tracking-wider text-slate-600 font-bold">
+                            <p className="text-xs font-mono uppercase tracking-wider text-slate-600 font-bold">
                               KEY FEATURES :
                             </p>
                             <div className="flex flex-wrap gap-2">

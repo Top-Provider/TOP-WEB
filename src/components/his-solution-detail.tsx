@@ -216,14 +216,14 @@ export function HisSolutionDetail() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                   Hospital Information System
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   Product 02
                 </span>
               </div>
@@ -333,7 +333,7 @@ export function HisSolutionDetail() {
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <span className="shrink-0 rounded-full bg-[#0066FF] px-3 py-1 font-mono text-[11px] font-bold text-white">
+                <span className="shrink-0 rounded-full bg-[#0066FF] px-3 py-1 font-mono text-xs font-bold text-white">
                   {String(activeSlide + 1).padStart(2, "0")} / {String(HIS_MODULE_SLIDES.length).padStart(2, "0")}
                 </span>
                 <div className="w-full max-w-sm">
@@ -440,7 +440,7 @@ export function HisSolutionDetail() {
             </div>
 
             {/* Compact Pagination Dots */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-0 pt-1">
               {HIS_MODULE_SLIDES.map((slide, idx) => {
                 const isActive = idx === activeSlide;
                 return (
@@ -449,9 +449,13 @@ export function HisSolutionDetail() {
                     type="button"
                     onClick={() => setActiveSlide(idx)}
                     aria-label={`ดู ${slide.title}`}
-                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${isActive ? "w-6 bg-[#0066FF]" : "w-2 bg-slate-300 hover:bg-slate-400"
-                      }`}
-                  />
+                    className="group flex min-h-6 min-w-6 cursor-pointer items-center justify-center"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all duration-300 ${isActive ? "w-6 bg-[#0066FF]" : "w-2 bg-slate-300 group-hover:bg-slate-400"
+                        }`}
+                    />
+                  </button>
                 );
               })}
             </div>
@@ -509,7 +513,7 @@ export function HisSolutionDetail() {
       <div className="w-[94%] max-w-[1200px] mx-auto px-2 sm:px-4 lg:px-6 space-y-12 sm:space-y-16">
         <div className="space-y-8 pt-2">
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <span className="text-[11px] font-bold text-blue-600 tracking-wider uppercase block">
+            <span className="text-xs font-bold text-blue-600 tracking-wider uppercase block">
               WHY CHOOSE PANACEA PLUS HIS
             </span>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">

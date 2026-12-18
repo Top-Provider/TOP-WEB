@@ -91,7 +91,7 @@ export function TeamSection({ initialMembers = [] }: TeamSectionProps) {
                   ) : (
                     <User className="w-16 h-16 text-slate-300" />
                   )}
-                  <div className="absolute bottom-2.5 left-2.5 backdrop-blur-md bg-slate-950/75 text-white text-[10px] font-medium px-3 py-1 rounded-full border border-white/15 flex items-center gap-1.5">
+                  <div className="absolute bottom-2.5 left-2.5 backdrop-blur-md bg-slate-950/75 text-white text-xs font-medium px-3 py-1 rounded-full border border-white/15 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#0066FF]" />
                     <span>{member.badge}</span>
                   </div>

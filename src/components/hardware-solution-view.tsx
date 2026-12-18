@@ -203,7 +203,7 @@ export function HardwareSolutionView({
                 key={group.title}
                 className={`space-y-2 ${groupIdx > 0 ? "pt-2 border-t border-slate-100" : ""}`}
               >
-                <h4 className="text-[11px] font-extrabold text-[#0062FF] uppercase tracking-wider px-2">
+                <h4 className="text-xs font-extrabold text-[#0062FF] uppercase tracking-wider px-2">
                   {group.title}
                 </h4>
                 <div className="space-y-1">

@@ -71,7 +71,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight">
                     {project.name}
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
+                  <p className="text-xs sm:text-xs text-slate-500 truncate mt-0.5">
                     {project.client} • {project.year}
                   </p>
                 </div>
@@ -99,7 +99,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-5">
               {/* Hero Media Box (Video or Image) */}
               <div className="relative rounded-2xl bg-[#0B1120] overflow-hidden aspect-video shadow-md border border-slate-200/60">
-                <span className="absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full bg-[#0066FF] text-white text-[11px] font-medium shadow-sm pointer-events-none">
+                <span className="absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full bg-[#0066FF] text-white text-xs font-medium shadow-sm pointer-events-none">
                   {project.category}
                 </span>
 
@@ -136,7 +136,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               {/* 4-Column Client / Year / Discipline / Stack Strip */}
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium mb-1">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
                     <User className="w-3.5 h-3.5 text-[#0066FF]" />
                     <span>Client</span>
                   </div>
@@ -146,7 +146,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 </div>
 
                 <div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium mb-1">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
                     <Calendar className="w-3.5 h-3.5 text-[#0066FF]" />
                     <span>Year</span>
                   </div>
@@ -156,7 +156,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 </div>
 
                 <div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium mb-1">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
                     <Tag className="w-3.5 h-3.5 text-[#0066FF]" />
                     <span>Discipline</span>
                   </div>
@@ -166,7 +166,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 </div>
 
                 <div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium mb-1">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
                     <Layers className="w-3.5 h-3.5 text-[#0066FF]" />
                     <span>Stack</span>
                   </div>
@@ -178,7 +178,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
 
               {/* Overview Card */}
               <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0066FF] mb-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0066FF] mb-3">
                   OVERVIEW
                 </p>
                 <h4 className="text-base sm:text-xl font-bold text-slate-900 leading-relaxed mb-3">
@@ -192,7 +192,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               {/* Business Impact Card */}
               {project.metrics && project.metrics.length > 0 && (
                 <div className="rounded-2xl bg-gradient-to-r from-[#003B95] to-[#0052CC] text-white p-6 sm:p-7 shadow-md">
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-100 pb-3.5 mb-5 border-b border-white/15">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-100 pb-3.5 mb-5 border-b border-white/15">
                     <Sparkles className="w-4 h-4" />
                     <span>BUSINESS IMPACT</span>
                   </div>
@@ -212,7 +212,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               {/* The Challenge & Our Solution */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0066FF] mb-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0066FF] mb-2.5">
                     THE CHALLENGE
                   </p>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -221,7 +221,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 </div>
 
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0066FF] mb-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0066FF] mb-2.5">
                     OUR SOLUTION
                   </p>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -233,7 +233,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               {/* Deliverables & Technologies */}
               <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 space-y-6">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0066FF] mb-3.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0066FF] mb-3.5">
                     DELIVERABLES
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -248,7 +248,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
 
                 {project.technologies && project.technologies.length > 0 && (
                   <div className="pt-2 border-t border-slate-100">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
                       TECHNOLOGIES
                     </p>
                     <div className="flex flex-wrap gap-2">

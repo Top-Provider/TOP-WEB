@@ -238,7 +238,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                   <span>{dept}</span>
                   {count > 0 && (
                     <span
-                      className={`ml-0.5 rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                      className={`ml-0.5 rounded-full px-1.5 py-0.2 text-xs font-bold ${
                         isActive
                           ? "bg-white/20 text-white"
                           : isUrgentTab
@@ -285,12 +285,12 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div className="flex items-center gap-2">
                           {job.isUrgent && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200/80 px-3 py-0.5 text-[11px] font-bold text-rose-700">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200/80 px-3 py-0.5 text-xs font-bold text-rose-700">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
                               ด่วน
                             </span>
                           )}
-                          <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 px-3 py-0.5 text-[11px] font-semibold text-[#0052CC]">
+                          <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-100 px-3 py-0.5 text-xs font-semibold text-[#0052CC]">
                             {job.department}
                           </span>
                         </div>
@@ -428,7 +428,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
             {/* Left Info Sidebar */}
             <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
               <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0066FF] block">
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#0066FF] block">
                   ONLINE APPLICATION
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -484,7 +484,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                       <PhoneCall className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold text-slate-500">
+                      <p className="text-xs font-semibold text-slate-500">
                         โทรศัพท์
                       </p>
                       <p className="text-xs sm:text-sm font-bold text-slate-900">
@@ -501,7 +501,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                       <Mail className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-slate-500">
+                      <p className="text-xs font-semibold text-slate-500">
                         อีเมล
                       </p>
                       <p className="text-xs sm:text-sm font-bold text-slate-900 truncate">
@@ -623,7 +623,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                       </span>{" "}
                       (Resume / Transcript / เอกสารสมัครงาน)
                     </div>
-                    <p className="text-[11px] text-slate-600">
+                    <p className="text-xs text-slate-600">
                       รองรับเฉพาะไฟล์ .jpg และ .pdf สูงสุด 3 ไฟล์ (ไม่เกิน 5 MB/ไฟล์)
                     </p>
                     <input

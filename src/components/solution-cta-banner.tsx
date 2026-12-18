@@ -19,7 +19,7 @@ export function SolutionCtaBanner({ badge, title, description, buttonText, secon
   return (
     <div className="rounded-[32px] sm:rounded-[36px] bg-gradient-to-r from-[#0B1C3D] via-[#0B328A] to-[#0066FF] p-8 sm:p-12 text-white shadow-xl shadow-blue-900/20 relative overflow-hidden">
       <div className="relative z-10 max-w-4xl space-y-3.5">
-        <span className="text-[11px] font-semibold text-blue-100 uppercase tracking-wider bg-white/10 border border-white/15 px-3.5 py-1 rounded-full inline-block">
+        <span className="text-xs font-semibold text-blue-100 uppercase tracking-wider bg-white/10 border border-white/15 px-3.5 py-1 rounded-full inline-block">
           {badge || "TOP PROVIDER SYSTEM GROUP"}
         </span>
         <h3 className="text-xl sm:text-2xl lg:text-[28px] font-extrabold tracking-tight leading-snug">

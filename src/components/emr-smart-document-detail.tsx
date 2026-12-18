@@ -118,7 +118,7 @@ function SectionBanner({
   return (
     <div className="rounded-2xl bg-gradient-to-r from-blue-50/90 via-sky-50/80 to-blue-50/90 border border-blue-100/90 px-5 py-4 sm:px-8 sm:py-5 text-center space-y-1">
       {badge && (
-        <span className="inline-block text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-widest text-[#0066FF]">
+        <span className="inline-block text-xs sm:text-xs font-mono font-semibold uppercase tracking-widest text-[#0066FF]">
           {badge}
         </span>
       )}
@@ -150,14 +150,14 @@ export function EmrSmartDocumentDetail() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                   Smart Paperless EMR
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   Document Management
                 </span>
               </div>
@@ -248,7 +248,7 @@ export function EmrSmartDocumentDetail() {
                   <h4 className="text-sm sm:text-base font-bold text-slate-900">
                     Work on Process
                   </h4>
-                  <span className="text-[11px] font-semibold text-[#0066FF] bg-white px-2.5 py-0.5 rounded-full border border-blue-100">
+                  <span className="text-xs font-semibold text-[#0066FF] bg-white px-2.5 py-0.5 rounded-full border border-blue-100">
                     4 ขั้นตอนการทำงาน
                   </span>
                 </div>
@@ -261,7 +261,7 @@ export function EmrSmartDocumentDetail() {
                         key={idx}
                         className="relative rounded-xl bg-white border border-slate-200/80 p-3.5 text-center space-y-2 shadow-2xs"
                       >
-                        <span className="inline-block text-[10px] font-mono font-bold text-[#0066FF] bg-blue-50 px-2 py-0.5 rounded-full">
+                        <span className="inline-block text-xs font-mono font-bold text-[#0066FF] bg-blue-50 px-2 py-0.5 rounded-full">
                           STEP {item.step}
                         </span>
                         <div className="w-10 h-10 mx-auto rounded-xl bg-blue-50/80 text-[#0066FF] flex items-center justify-center">
@@ -270,7 +270,7 @@ export function EmrSmartDocumentDetail() {
                         <p className="text-xs font-bold text-slate-900">
                           {item.title}
                         </p>
-                        <p className="text-[11px] text-slate-500 leading-snug">
+                        <p className="text-xs text-slate-500 leading-snug">
                           {item.desc}
                         </p>
                         {idx < WORK_PROCESS_STEPS.length - 1 && (
@@ -352,7 +352,7 @@ export function EmrSmartDocumentDetail() {
           {/* 4. ขั้นตอนการ Scan เอกสาร */}
           <div className="space-y-6">
             <div className="text-center space-y-1">
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-[#0066FF]">
+              <span className="text-xs font-mono font-semibold uppercase tracking-widest text-[#0066FF]">
                 DOCUMENT SCANNING WORKFLOW
               </span>
               <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
@@ -381,7 +381,7 @@ export function EmrSmartDocumentDetail() {
                 <div className="space-y-2.5">
                   {SCAN_STEPS.map((step, idx) => (
                     <div key={idx} className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded-full bg-blue-50 border border-blue-100 text-[#0066FF] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded-full bg-blue-50 border border-blue-100 text-[#0066FF] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                         {idx + 1}
                       </span>
                       <span className="text-xs sm:text-sm text-slate-700 leading-snug">

@@ -76,7 +76,7 @@ function RichText({ text }: { text: string }) {
 function SectionHeading({ badge, title, subtitle }: { badge: string; title: string; subtitle?: string }) {
   return (
     <div className="text-center space-y-2 max-w-2xl mx-auto">
-      <span className="inline-block text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-widest text-[#0066FF] bg-blue-50 border border-blue-100 px-3.5 py-1 rounded-full">
+      <span className="inline-block text-xs sm:text-xs font-mono font-semibold uppercase tracking-widest text-[#0066FF] bg-blue-50 border border-blue-100 px-3.5 py-1 rounded-full">
         {badge}
       </span>
       <h3 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{title}</h3>
@@ -101,7 +101,7 @@ export function StandardSoftwareDetail({ config }: { config: StandardDetailConfi
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
                   {header.breadcrumb}
                 </span>
                 <span className="text-slate-300">/</span>
@@ -110,8 +110,8 @@ export function StandardSoftwareDetail({ config }: { config: StandardDetailConfi
                     key={i}
                     className={
                       b.tone === "primary"
-                        ? "text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100"
-                        : "text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80"
+                        ? "text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100"
+                        : "text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80"
                     }
                   >
                     {b.text}
@@ -138,7 +138,7 @@ export function StandardSoftwareDetail({ config }: { config: StandardDetailConfi
 
           {intro && (
             <div className="rounded-3xl bg-gradient-to-br from-blue-50/70 via-white to-sky-50/60 border border-blue-100/90 p-6 sm:p-8 space-y-5">
-              <span className="inline-block text-[11px] font-mono font-bold uppercase tracking-widest text-[#0066FF] bg-white px-3 py-1 rounded-full border border-blue-100">
+              <span className="inline-block text-xs font-mono font-bold uppercase tracking-widest text-[#0066FF] bg-white px-3 py-1 rounded-full border border-blue-100">
                 {intro.badge}
               </span>
               <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">{intro.title}</h3>
@@ -157,7 +157,7 @@ export function StandardSoftwareDetail({ config }: { config: StandardDetailConfi
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-900">{fact.title}</p>
-                        <p className="text-[11px] text-slate-500">{fact.desc}</p>
+                        <p className="text-xs text-slate-500">{fact.desc}</p>
                       </div>
                     </div>
                   ))}
@@ -204,7 +204,7 @@ export function StandardSoftwareDetail({ config }: { config: StandardDetailConfi
                         </div>
                       </div>
                       {cap.step && (
-                        <span className="text-[11px] font-mono font-bold text-slate-400 bg-slate-50 px-2.5 py-0.5 rounded-full border border-slate-200/70 shrink-0">
+                        <span className="text-xs font-mono font-bold text-slate-400 bg-slate-50 px-2.5 py-0.5 rounded-full border border-slate-200/70 shrink-0">
                           {cap.step}
                         </span>
                       )}
@@ -219,7 +219,7 @@ export function StandardSoftwareDetail({ config }: { config: StandardDetailConfi
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-sm sm:text-base font-bold text-slate-900">{capabilities.tagList.title}</h4>
                   {capabilities.tagList.badge && (
-                    <span className="text-[11px] font-mono font-semibold text-[#0066FF] bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+                    <span className="text-xs font-mono font-semibold text-[#0066FF] bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
                       {capabilities.tagList.badge}
                     </span>
                   )}
@@ -262,7 +262,7 @@ export function StandardSoftwareDetail({ config }: { config: StandardDetailConfi
                     <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-[#0066FF] flex items-center justify-center shrink-0">
                       <IconByName name={item.icon} className="w-5 h-5" />
                     </div>
-                    <span className="text-[11px] font-mono font-bold text-[#0066FF] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                    <span className="text-xs font-mono font-bold text-[#0066FF] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                   </div>

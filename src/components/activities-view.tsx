@@ -255,7 +255,7 @@ export function ActivitiesView({
                   {thaiDate && (
                     <div
                       suppressHydrationWarning
-                      className="absolute top-3 left-3 bg-[#0A2540]/80 backdrop-blur-md text-white text-[11px] sm:text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm"
+                      className="absolute top-3 left-3 bg-[#0A2540]/80 backdrop-blur-md text-white text-xs sm:text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm"
                     >
                       <Calendar className="w-3.5 h-3.5 text-blue-300 shrink-0" />
                       <span>{thaiDate}</span>
@@ -265,7 +265,7 @@ export function ActivitiesView({
                   {/* Bottom-Left Category Badge */}
                   <div className="absolute bottom-3 left-3">
                     <span
-                      className={`px-3 py-1 rounded-lg text-[11px] font-bold backdrop-blur-md shadow-xs ${getCategoryBadgeClass(
+                      className={`px-3 py-1 rounded-lg text-xs font-bold backdrop-blur-md shadow-xs ${getCategoryBadgeClass(
                         act.category
                       )}`}
                     >

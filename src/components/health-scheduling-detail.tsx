@@ -245,7 +245,7 @@ function SectionHeading({
 }) {
   return (
     <div className="text-center space-y-2 max-w-2xl mx-auto">
-      <span className="inline-block text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-widest text-[#0066FF] bg-blue-50 border border-blue-100 px-3.5 py-1 rounded-full">
+      <span className="inline-block text-xs sm:text-xs font-mono font-semibold uppercase tracking-widest text-[#0066FF] bg-blue-50 border border-blue-100 px-3.5 py-1 rounded-full">
         {badge}
       </span>
       <h3 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -274,15 +274,15 @@ export function HealthSchedulingDetail() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 inline-flex items-center gap-1">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 inline-flex items-center gap-1">
                   <CalendarClock className="w-3 h-3" />
                   Healthcare Scheduling System
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   Shift &amp; Roster Management
                 </span>
               </div>
@@ -306,7 +306,7 @@ export function HealthSchedulingDetail() {
 
           {/* โปรแกรมนี้คืออะไร */}
           <div className="rounded-3xl bg-gradient-to-br from-blue-50/70 via-white to-sky-50/60 border border-blue-100/90 p-6 sm:p-8 space-y-5">
-            <span className="inline-block text-[11px] font-mono font-bold uppercase tracking-widest text-[#0066FF] bg-white px-3 py-1 rounded-full border border-blue-100">
+            <span className="inline-block text-xs font-mono font-bold uppercase tracking-widest text-[#0066FF] bg-white px-3 py-1 rounded-full border border-blue-100">
               WHAT IS HEALTHCARE SCHEDULING SYSTEM
             </span>
             <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -325,7 +325,7 @@ export function HealthSchedulingDetail() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-slate-900">ตรวจกฎความปลอดภัยเฉพาะงานสุขภาพ</p>
-                  <p className="text-[11px] text-slate-500">ตรวจอัตโนมัติทั้งตอนสร้างและตอนแก้ด้วยมือ</p>
+                  <p className="text-xs text-slate-500">ตรวจอัตโนมัติทั้งตอนสร้างและตอนแก้ด้วยมือ</p>
                 </div>
               </div>
               <div className="rounded-2xl bg-white border border-slate-200/80 p-4 flex items-center gap-3 shadow-2xs">
@@ -334,7 +334,7 @@ export function HealthSchedulingDetail() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-slate-900">คุมสัดส่วน Expert / Novice</p>
-                  <p className="text-[11px] text-slate-500">จัดผู้มีประสบการณ์ครบทุกเวรอย่างทั่วถึง</p>
+                  <p className="text-xs text-slate-500">จัดผู้มีประสบการณ์ครบทุกเวรอย่างทั่วถึง</p>
                 </div>
               </div>
               <div className="rounded-2xl bg-white border border-slate-200/80 p-4 flex items-center gap-3 shadow-2xs">
@@ -343,7 +343,7 @@ export function HealthSchedulingDetail() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-slate-900">ชี้จุดขาดคน &amp; ส่งออก Excel/CSV</p>
-                  <p className="text-[11px] text-slate-500">พร้อมคำแนะนำจำนวนบุคลากรที่ควรเพิ่ม</p>
+                  <p className="text-xs text-slate-500">พร้อมคำแนะนำจำนวนบุคลากรที่ควรเพิ่ม</p>
                 </div>
               </div>
             </div>
@@ -389,7 +389,7 @@ export function HealthSchedulingDetail() {
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0066FF]">
+                        <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0066FF]">
                           {item.subtitle}
                         </span>
                         <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug mt-0.5">
@@ -397,7 +397,7 @@ export function HealthSchedulingDetail() {
                         </h4>
                       </div>
                     </div>
-                    <span className="text-[11px] font-mono font-bold text-[#0066FF] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 shrink-0">
+                    <span className="text-xs font-mono font-bold text-[#0066FF] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100 shrink-0">
                       {item.step}
                     </span>
                   </div>
@@ -445,7 +445,7 @@ export function HealthSchedulingDetail() {
                         {cap.title}
                       </h4>
                     </div>
-                    <span className="text-[11px] font-mono font-bold text-slate-400 bg-slate-50 px-2.5 py-0.5 rounded-full border border-slate-200/70 shrink-0">
+                    <span className="text-xs font-mono font-bold text-slate-400 bg-slate-50 px-2.5 py-0.5 rounded-full border border-slate-200/70 shrink-0">
                       {cap.step}
                     </span>
                   </div>
@@ -487,7 +487,7 @@ export function HealthSchedulingDetail() {
                 <h4 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                   {item.title}
                 </h4>
-                <p className="text-[11px] sm:text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs sm:text-xs text-slate-500 leading-relaxed">
                   {item.desc}
                 </p>
               </Card>

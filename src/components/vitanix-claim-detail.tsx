@@ -630,14 +630,14 @@ export function VitanixClaimDetail() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-600">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-600">
                   IT SOLUTION &amp; PRODUCT
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="text-[11px] font-semibold text-[#0052CC] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                <span className="text-xs font-semibold text-[#0052CC] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                   Hospital Claim Management
                 </span>
-                <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
                   Product 01
                 </span>
               </div>
@@ -662,7 +662,7 @@ export function VitanixClaimDetail() {
           {/* Section 1: Context Diagram */}
           <section className="rounded-3xl border border-slate-200/90 bg-slate-50/70 p-5 sm:p-8">
             <div className="mx-auto max-w-3xl text-center">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0052CC]">
                 CONTEXT DIAGRAM • CLAIM ARCHITECTURE
               </span>
               <AnimatedHeading
@@ -690,7 +690,7 @@ export function VitanixClaimDetail() {
           {/* Section 2: Complete 10-Module Specification */}
           <section className="space-y-6 sm:space-y-8">
             <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-[#EEF5FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0052CC]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-[#EEF5FF] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#0052CC]">
                 <Activity className="h-3.5 w-3.5" />
                 10 COMPLETE MODULES • FULL SCOPE
               </span>
@@ -757,7 +757,7 @@ export function VitanixClaimDetail() {
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <span
-                              className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${group.badgeClass}`}
+                              className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-bold ${group.badgeClass}`}
                             >
                               หมวด {group.number}
                             </span>
@@ -771,7 +771,7 @@ export function VitanixClaimDetail() {
                         </div>
                       </div>
 
-                      <span className="self-start sm:self-center rounded-full bg-white border border-slate-200 px-3 py-1 text-[11px] font-semibold text-slate-600 shrink-0">
+                      <span className="self-start sm:self-center rounded-full bg-white border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 shrink-0">
                         {group.items ? `${itemCount} ระบบย่อย` : `${itemCount} ความสามารถหลัก`}
                       </span>
                     </div>
@@ -808,7 +808,7 @@ export function VitanixClaimDetail() {
                             className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs hover:border-blue-200 hover:shadow-sm transition-all flex flex-col"
                           >
                             <div className="flex items-start gap-2.5 mb-3">
-                              <span className="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-50 border border-blue-100 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0052CC]">
+                              <span className="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-50 border border-blue-100 px-2 py-0.5 font-mono text-xs font-bold text-[#0052CC]">
                                 {item.code}
                               </span>
                               <h4 className="text-sm font-bold text-slate-900 leading-snug">

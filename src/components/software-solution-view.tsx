@@ -376,7 +376,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                 <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
                   เลือกโปรแกรมซอฟต์แวร์ :
                 </span>
-                <span className="text-[11px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                   {programs.length} ระบบ
                 </span>
               </div>
@@ -396,7 +396,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
             <div aria-busy={selectedLoading ? true : undefined} className="hidden min-w-0 border-r border-slate-200/80 pr-5 lg:col-span-4 lg:block xl:col-span-3 lg:sticky lg:top-24">
               <div className="pb-3 border-b border-slate-100 mb-3 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
+                  <p className="text-xs font-bold text-blue-600 uppercase tracking-wider">
                     LIST OF SOLUTIONS
                   </p>
                   <h3 className="sr-only">รายการโซลูชันซอฟต์แวร์</h3>
@@ -451,7 +451,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                             >
                               {prog.name}
                             </p>
-                            <p className="hidden text-[11px] text-slate-400 truncate">
+                            <p className="hidden text-xs text-slate-400 truncate">
                               {prog.category}
                             </p>
                           </div>
@@ -486,7 +486,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                         <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] inline-block" />
                         <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] inline-block" />
                       </div>
-                      <span className="text-[11px] font-mono text-slate-400 ml-2 hidden sm:inline">
+                      <span className="text-xs font-mono text-slate-400 ml-2 hidden sm:inline">
                         {isVitanixSelected
                           ? "Topprovider.co.th / Vitanix Claim"
                           : isHisSelected
@@ -497,24 +497,24 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                     <div className="flex items-center gap-2">
                       {isVitanixSelected ? (
                         <>
-                          <span className="text-[11px] font-medium text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                          <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                             Hospital Claim Management
                           </span>
-                          <span className="hidden sm:inline text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                          <span className="hidden sm:inline text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
                             Pre-Audit &amp; Analytics
                           </span>
                         </>
                       ) : isHisSelected ? (
                         <>
-                          <span className="text-[11px] font-medium text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                          <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                             Hospital Information System
                           </span>
-                          <span className="hidden sm:inline text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                          <span className="hidden sm:inline text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
                             Core Hospital Platform
                           </span>
                         </>
                       ) : (
-                        <span className="text-[11px] font-medium text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                        <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                           Live System Preview
                         </span>
                       )}
@@ -599,7 +599,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                      <span className="text-xs font-mono font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
                         {activeProgram.clientSubtitle || activeProgram.category}
                       </span>
                       <span className="text-slate-300">•</span>
@@ -621,7 +621,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                 {/* Architecture Overview: present in the new reference layout */}
                 <section className="rounded-3xl border border-slate-200/90 bg-slate-50/70 p-5 sm:p-8">
                   <div className="mx-auto max-w-3xl text-center">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-600">
+                    <span className="text-xs font-bold uppercase tracking-wider text-cyan-600">
                       {activeProgram.architectureBadge || "CONTEXT DIAGRAM • CLAIM ARCHITECTURE"}
                     </span>
                     <h3 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
@@ -647,11 +647,11 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                     {architectureCards.map((card, index) => (
                       <Card key={index} className={`rounded-2xl border p-4 shadow-xs ${index === 2 ? "border-blue-300 bg-blue-50/50" : "border-slate-200 bg-white"}`}>
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">{card.badge || `STEP ${String(index + 1).padStart(2, "0")}`}</span>
-                          {card.tag && <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700">{card.tag}</span>}
+                          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">{card.badge || `STEP ${String(index + 1).padStart(2, "0")}`}</span>
+                          {card.tag && <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-xs text-blue-700">{card.tag}</span>}
                         </div>
                         <h4 className="mt-1 text-xs font-bold text-slate-900">{card.title}</h4>
-                        <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{card.description}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-500">{card.description}</p>
                       </Card>
                     ))}
                   </div>
@@ -662,7 +662,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                     <div className="lg:col-span-6 space-y-4">
                       {activeProgram.feature1Badge && (
-                        <span className="text-[11px] font-bold text-blue-600 tracking-wider uppercase block">
+                        <span className="text-xs font-bold text-blue-600 tracking-wider uppercase block">
                           {activeProgram.feature1Badge}
                         </span>
                       )}
@@ -740,7 +740,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
 
                     <div className="lg:col-span-6 space-y-4 order-1 lg:order-2">
                       {activeProgram.feature2Badge && (
-                        <span className="text-[11px] font-bold text-blue-600 tracking-wider uppercase block">
+                        <span className="text-xs font-bold text-blue-600 tracking-wider uppercase block">
                           {activeProgram.feature2Badge}
                         </span>
                       )}
@@ -775,7 +775,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                                 <p className="text-xs sm:text-sm font-bold text-slate-900">
                                   {hl.title}
                                 </p>
-                                <p className="text-[11px] sm:text-xs text-slate-500">
+                                <p className="text-xs sm:text-xs text-slate-500">
                                   {hl.desc}
                                 </p>
                               </div>
@@ -808,7 +808,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
               <div className="w-[94%] max-w-[1320px] mx-auto px-2 sm:px-4 lg:px-6">
                 <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                   <div>
-                    <span className="inline-flex rounded-full border border-blue-100 bg-[#EEF5FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1264F5]">
+                    <span className="inline-flex rounded-full border border-blue-100 bg-[#EEF5FF] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#1264F5]">
                       {activeProgram.moduleBadge || "VITANIX CLAIM COMPLETE MODULES"}
                     </span>
                     <h3 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{moduleTitle}</h3>
@@ -822,10 +822,10 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-600">
                           {index % 3 === 0 ? <ShieldCheck className="h-5 w-5" /> : index % 3 === 1 ? <Layers className="h-5 w-5" /> : <Zap className="h-5 w-5" />}
                         </div>
-                        <span className="rounded-full bg-blue-50 px-2.5 py-1 font-mono text-[10px] font-semibold text-blue-600">0{index + 1}</span>
+                        <span className="rounded-full bg-blue-50 px-2.5 py-1 font-mono text-xs font-semibold text-blue-600">0{index + 1}</span>
                       </div>
                       <h4 className="mt-5 text-base font-bold leading-snug text-slate-900">{module.title}</h4>
-                      {module.subtitle && <p className="mt-2 text-[11px] font-medium text-blue-600">{module.subtitle}</p>}
+                      {module.subtitle && <p className="mt-2 text-xs font-medium text-blue-600">{module.subtitle}</p>}
                       {module.description && (
                         <ul className="mt-2 space-y-2 text-xs leading-5 text-slate-500">
                           {module.description.split("\n").filter(Boolean).map((line, index) => (
@@ -847,7 +847,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
           <div className="w-[94%] max-w-[1200px] mx-auto px-2 sm:px-4 lg:px-6 space-y-12 sm:space-y-16">
             <div className="space-y-8 pt-4">
               <div className="text-center max-w-2xl mx-auto space-y-2.5">
-                <span className="text-[11px] font-bold text-blue-600 tracking-wider uppercase block">
+                <span className="text-xs font-bold text-blue-600 tracking-wider uppercase block">
                   {activeProgram?.technologyBadge || "WHY CHOOSE VITANIX CLAIM"}
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
