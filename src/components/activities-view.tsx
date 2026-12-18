@@ -24,6 +24,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { OptimizedImg } from "@/components/ui/optimized-img";
+import { SOCIAL_CHANNELS } from "@/lib/site-navigation";
+
+const FACEBOOK_URL = SOCIAL_CHANNELS.find((channel) => channel.id === "facebook")?.href;
 
 interface ActivitiesViewProps {
   initialActivities?: ActivityItem[];
@@ -171,7 +174,25 @@ export function ActivitiesView({
         </div>
       ) : activities.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-3">
-          <p className="text-slate-500 font-medium">ไม่พบกิจกรรมที่ตรงกับเงื่อนไข</p>
+          {selectedCategory === "all" && !searchQuery ? (
+            <>
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0066FF] flex items-center justify-center mx-auto">
+                <Megaphone className="w-6 h-6" aria-hidden="true" />
+              </div>
+              <p className="text-slate-800 font-semibold">ข่าวสารและกิจกรรมกำลังจะมาเร็ว ๆ นี้</p>
+              <p className="text-sm text-slate-600">ระหว่างนี้ติดตามความเคลื่อนไหวล่าสุดของเราได้ทาง Facebook</p>
+              {FACEBOOK_URL && (
+                <Button asChild variant="outline">
+                  <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">
+                    ไปที่ Facebook ของเรา
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                </Button>
+              )}
+            </>
+          ) : (
+            <p className="text-slate-500 font-medium">ไม่พบกิจกรรมที่ตรงกับเงื่อนไข</p>
+          )}
           {(selectedCategory !== "all" || searchQuery) && (
             <Button
               type="button"

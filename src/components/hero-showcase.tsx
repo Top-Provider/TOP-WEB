@@ -7,7 +7,7 @@ export function HeroShowcase() {
         <div className="relative w-full aspect-[2560/1490] max-w-[min(100%,calc((100vh-120px)*2560/1490))] sm:max-w-[min(100%,calc((100vh-130px)*2560/1490))] rounded-2xl sm:rounded-[36px] overflow-hidden border border-slate-200/90 shadow-xl shadow-slate-200/50 bg-white">
           <Image
             src="/images/3.Solution_Software-scaled.jpg"
-            alt="Top Provider System Group - Panacea Plus Hospital Solution (PPHS)"
+            alt="แผนภาพระบบ Panacea Plus Hospital Solution (PPHS): HIS, EMR, IPD Round Ward, Back Office (SAP-ERP), Smart Appointment, Mobile Application และ Mobile Tracking"
             fill
             priority
             fetchPriority="high"

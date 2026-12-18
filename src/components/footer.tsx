@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
-import { NAV_LINKS, SOCIAL_CHANNELS } from "@/lib/site-navigation";
+import { ArrowUp, MapPin, Phone } from "lucide-react";
+import { COMPANY_CONTACT, NAV_LINKS, SOCIAL_CHANNELS } from "@/lib/site-navigation";
 
 // ใส่ตอน build จาก git tag (ดู Dockerfile / deploy/auto-deploy.sh) ไม่มีค่า = ไม่แสดง
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
@@ -31,10 +31,10 @@ export function Footer() {
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด
+                {COMPANY_CONTACT.nameTh}
               </h3>
               <p className="text-[11px] font-medium text-slate-600 mt-0.5">
-                Provider System Group Co., Ltd.
+                {COMPANY_CONTACT.nameEn}
               </p>
             </div>
             <p className="text-xs text-slate-600 max-w-sm leading-relaxed">
@@ -42,6 +42,28 @@ export function Footer() {
               <br />
               เพื่อขับเคลื่อนประสิทธิภาพและความเติบโตอย่างยั่งยืน
             </p>
+            <ul className="space-y-2 pt-1 text-xs text-slate-700">
+              <li>
+                <a
+                  href={COMPANY_CONTACT.mapHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-start gap-2 max-w-sm leading-relaxed hover:text-[#0066FF] transition-colors"
+                >
+                  <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                  <span>{COMPANY_CONTACT.address}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={COMPANY_CONTACT.phoneHref}
+                  className="inline-flex items-center gap-2 font-semibold hover:text-[#0066FF] transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                  <span>โทร {COMPANY_CONTACT.phone}</span>
+                </a>
+              </li>
+            </ul>
           </div>
 
           {/* Column: Navigation */}
@@ -132,20 +154,6 @@ export function Footer() {
             © 2026 TOP PROVIDER SYSTEM GROUP CO., LTD. All rights reserved.
             {APP_VERSION && <span className="ml-2 text-slate-400">{APP_VERSION}</span>}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-medium">
-            <Link href="#overview" className="py-1 hover:text-slate-900">
-              Privacy Policy
-            </Link>
-            <Link href="#overview" className="py-1 hover:text-slate-900">
-              Terms of Service
-            </Link>
-            <Link href="#overview" className="py-1 hover:text-slate-900">
-              Security
-            </Link>
-            <Link href="#overview" className="py-1 hover:text-slate-900">
-              PDPA
-            </Link>
-          </div>
         </div>
       </div>
     </footer>

@@ -29,14 +29,14 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://topprovider.co.th"),
-  title: "TOP PROVIDER | Software Engineered for Speed and Scale",
-  description: "TOP PROVIDER SYSTEM CO., LTD. - Enterprise Software Engineering, Cloud Platforms, and Modern Digital Systems.",
-  keywords: ["Software Engineering", "Next.js", "Web Development", "Cloud Systems", "Top Provider System", "Bangkok Thailand"],
-  authors: [{ name: "TOP PROVIDER SYSTEM CO., LTD." }],
+  title: "ระบบบริหารโรงพยาบาล (HIS) และโซลูชันไอทีครบวงจร | TOP PROVIDER SYSTEM GROUP",
+  description: "บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด ผู้พัฒนาระบบบริหารโรงพยาบาล Panacea Plus (HIS), ระบบเบิกจ่ายค่ารักษาพยาบาล, EMR พร้อมเครื่องพิมพ์ ฮาร์ดแวร์ เครือข่าย และบริการดูแลหลังการขายสำหรับโรงพยาบาลและองค์กร",
+  keywords: ["TOP PROVIDER", "ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป", "ระบบ HIS", "ซอฟต์แวร์โรงพยาบาล", "Hospital IT Solution", "ปทุมธานี"],
+  authors: [{ name: "TOP PROVIDER SYSTEM GROUP CO., LTD." }],
   alternates: { canonical: "/" },
   openGraph: {
-    title: "TOP PROVIDER | Software Engineered for Speed and Scale",
-    description: "Enterprise Software Engineering, High-Performance Cloud Architecture, and Modern Digital Systems.",
+    title: "ระบบบริหารโรงพยาบาล (HIS) และโซลูชันไอทีครบวงจร | TOP PROVIDER SYSTEM GROUP",
+    description: "บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด ผู้พัฒนาระบบบริหารโรงพยาบาล Panacea Plus (HIS), ระบบเบิกจ่ายค่ารักษาพยาบาล, EMR พร้อมเครื่องพิมพ์ ฮาร์ดแวร์ เครือข่าย และบริการดูแลหลังการขายสำหรับโรงพยาบาลและองค์กร",
     url: "https://topprovider.co.th",
     siteName: "TOP PROVIDER SYSTEM",
     images: [
@@ -52,8 +52,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "TOP PROVIDER | Software Engineered for Speed and Scale",
-    description: "Enterprise Software Engineering, Cloud Platforms, and Modern Digital Systems.",
+    title: "ระบบบริหารโรงพยาบาล (HIS) และโซลูชันไอทีครบวงจร | TOP PROVIDER SYSTEM GROUP",
+    description: "บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด ผู้พัฒนาระบบบริหารโรงพยาบาล Panacea Plus (HIS), ระบบเบิกจ่ายค่ารักษาพยาบาล, EMR พร้อมเครื่องพิมพ์ ฮาร์ดแวร์ เครือข่าย และบริการดูแลหลังการขายสำหรับโรงพยาบาลและองค์กร",
     images: ["/images/Top Office.jpg"],
   },
   icons: {
@@ -66,8 +66,18 @@ export const metadata: Metadata = {
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "TOP PROVIDER SYSTEM CO., LTD.",
+  name: "TOP PROVIDER SYSTEM GROUP CO., LTD.",
+  alternateName: "บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด",
   url: "https://topprovider.co.th",
+  telephone: "+66-2-599-9729",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "129/18 หมู่ที่ 1 ตำบลบึงยี่โถ",
+    addressLocality: "อำเภอธัญบุรี",
+    addressRegion: "ปทุมธานี",
+    postalCode: "12130",
+    addressCountry: "TH",
+  },
   logo: "https://topprovider.co.th/images/logo.png",
   sameAs: [
     "https://www.facebook.com/hrtopprovider",

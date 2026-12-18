@@ -37,7 +37,7 @@ export interface SeoOverride { path: string; title: string | null; description: 
 
 /** Every public page whose SEO can be edited. The values here are the defaults used when no override is saved. */
 export const SEO_PAGES: SeoPageDef[] = [
-  { path: "/", label: "หน้าแรก", title: "TOP PROVIDER | Software Engineered for Speed and Scale", description: "TOP PROVIDER SYSTEM CO., LTD. - Enterprise Software Engineering, Cloud Platforms, and Modern Digital Systems.", keywords: KEYWORDS["/"] },
+  { path: "/", label: "หน้าแรก", title: `ระบบบริหารโรงพยาบาล (HIS) และโซลูชันไอทีครบวงจร | ${SUFFIX}`, description: "บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด ผู้พัฒนาระบบบริหารโรงพยาบาล Panacea Plus (HIS), ระบบเบิกจ่ายค่ารักษาพยาบาล, EMR พร้อมเครื่องพิมพ์ ฮาร์ดแวร์ เครือข่าย และบริการดูแลหลังการขายสำหรับโรงพยาบาลและองค์กร", keywords: KEYWORDS["/"] },
   { path: "/solutions/software", label: "Software Solution (หน้ารวม)", title: `Software Solution | ${SUFFIX}`, canonical: `/solutions/software/${STATIC_SOFTWARE_SOLUTIONS[0]?.id ?? ""}`,
     description: "โซลูชันซอฟต์แวร์บริหารจัดการโรงพยาบาลและระบบเบิกจ่ายค่ารักษาพยาบาลอัจฉริยะ (Vitanix Claim, Panacea Plus HIS, Smart Queue, EMR)" },
   ...STATIC_SOFTWARE_SOLUTIONS.map((p): SeoPageDef => ({ path: `/solutions/software/${p.id}`, label: `โปรแกรม: ${p.name}`, title: `${p.name} | ${SUFFIX}`, description: p.shortDesc, keywords: `${BRAND_KEYWORDS}, ${PROGRAM_KEYWORDS[p.id] ?? `${p.name}, ${p.subCategory}`}`, image: p.coverImage || undefined })),

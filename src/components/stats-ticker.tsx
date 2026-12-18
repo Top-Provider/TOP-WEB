@@ -101,8 +101,8 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
     <section id="stats" className="bg-[#F8FAFC] px-4 py-14 sm:px-6 sm:py-18">
       <div className="mx-auto w-[94%] max-w-[1200px] overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.06)]">
         <div className="px-6 pb-5 pt-8 text-center sm:px-10 sm:pt-10">
-          <p className="text-xs font-medium tracking-wide text-slate-600 sm:text-sm">
-            Trusted by 500+ engineering organizations. Startups to Fortune 100
+          <p className="text-sm font-semibold text-slate-700 sm:text-base">
+            แบรนด์และพันธมิตรที่เราร่วมงานด้วย
           </p>
         </div>
 
@@ -156,13 +156,13 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
                 suppressHydrationWarning
                 className="px-5 py-5 text-center sm:px-4 lg:px-6"
               >
-                <div className="mt-2 text-2xl font-bold text-[#1264F5] sm:text-4xl">
+                <div className="mt-2 whitespace-nowrap text-2xl font-bold text-[#1264F5] sm:text-4xl lg:text-[32px] xl:text-4xl">
                   {stat.value}
                 </div>
                 <div className="mt-0 text-sm font-bold text-slate-900">
                   {stat.label}
                 </div>
-                <div className="mt-0 text-xs leading-relaxed text-slate-600">
+                <div className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
                   {stat.subtext}
                 </div>
 

@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, MapPin, Phone } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
-import { SOCIAL_CHANNELS } from "@/lib/site-navigation";
+import { COMPANY_CONTACT, SOCIAL_CHANNELS } from "@/lib/site-navigation";
 
 const SOCIAL_ICONS: Record<(typeof SOCIAL_CHANNELS)[number]["id"], React.ReactNode> = {
   facebook: (
@@ -45,12 +45,27 @@ export function ContactSocialModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="ช่องทางติดต่อออนไลน์"
-      description="เลือกช่องทางโซเชียลมีเดียที่ต้องการเพื่อเปิดหน้าติดต่อได้ทันที"
+      title="ติดต่อเรา"
+      description="โทรหาเราโดยตรง หรือเลือกช่องทางออนไลน์ที่สะดวก"
       maxWidth="md"
       closeOnBackdropClick
     >
       <div className="space-y-3">
+        <a
+          href={COMPANY_CONTACT.phoneHref}
+          className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-3.5 text-[#0052CC] transition-all hover:-translate-y-0.5 hover:bg-blue-100/70 hover:shadow-sm"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0062FF] text-white shadow-xs">
+              <Phone className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-bold">โทร {COMPANY_CONTACT.phone}</div>
+              <div className="text-xs opacity-80 truncate">โทรศัพท์ / แฟกซ์ สำนักงานใหญ่</div>
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 shrink-0 opacity-75" />
+        </a>
         {SOCIAL_CHANNELS.map((channel) => (
           <a
             key={channel.name}
@@ -74,6 +89,15 @@ export function ContactSocialModal({
             <ArrowUpRight className="h-4 w-4 shrink-0 opacity-75" />
           </a>
         ))}
+        <a
+          href={COMPANY_CONTACT.mapHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-start gap-3 rounded-2xl px-1 pt-2 text-xs leading-relaxed text-slate-600 hover:text-[#0066FF]"
+        >
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{COMPANY_CONTACT.address}</span>
+        </a>
       </div>
     </Modal>
   );

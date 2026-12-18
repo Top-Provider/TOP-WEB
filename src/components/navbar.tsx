@@ -138,14 +138,14 @@ export function Navbar() {
         : "-translate-y-full opacity-0 pointer-events-none"
         }`}
     >
-          <div className="w-[94%] max-w-[1300px] mx-auto bg-white/95 backdrop-blur-md rounded-full shadow-lg shadow-slate-200/50 border border-slate-100/90 px-6 sm:px-10 py-3 sm:py-3.5 flex items-center justify-between transition-all">
+          <div className="w-[94%] max-w-[1300px] mx-auto bg-white/95 backdrop-blur-md rounded-full shadow-lg shadow-slate-200/50 border border-slate-100/90 px-6 sm:px-10 lg:px-6 xl:px-10 py-3 sm:py-3.5 flex items-center justify-between gap-4 transition-all">
         {/* Brand Logo matching the user's uploaded image */}
         <Link
           href="/"
           onClick={(e) => handleNavClick(e, "/")}
           className="flex items-center gap-2.5 shrink-0 group"
         >
-          <div className="relative h-9 sm:h-10 w-40 sm:w-52">
+          <div className="relative h-9 sm:h-10 w-40 sm:w-52 lg:w-40 xl:w-52">
             <Image
               src="/images/topbar-logo.png"
               alt="TOP PROVIDER SYSTEM GROUP CO., LTD."
@@ -159,7 +159,7 @@ export function Navbar() {
         </Link>
 
         {/* Center Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-5 xl:gap-8 2xl:gap-10">
+        <nav className="hidden lg:flex min-w-0 items-center gap-4 xl:gap-8 2xl:gap-10">
           {navLinks.map((link) => {
             const active = isLinkActive(link.href);
             return (
@@ -183,10 +183,10 @@ export function Navbar() {
           <Button
             type="button"
             onClick={() => setContactModalOpen(true)}
-            className="hidden sm:inline-flex rounded-full bg-[#0062FF] hover:bg-blue-700 text-white font-semibold text-sm sm:text-[15px] px-6 py-2.5 shadow-sm hover:shadow-md hover:shadow-blue-500/25 transition-all h-10 sm:h-11 gap-2 cursor-pointer"
+            className="hidden sm:inline-flex rounded-full bg-[#0062FF] hover:bg-blue-700 text-white font-semibold text-sm sm:text-[15px] px-6 lg:px-5 xl:px-6 py-2.5 shadow-sm hover:shadow-md hover:shadow-blue-500/25 transition-all h-10 sm:h-11 gap-2 cursor-pointer"
           >
             <Calendar className="w-4 h-4" />
-            <span>contact</span>
+            <span>Contact</span>
           </Button>
 
           {/* Mobile Navigation Trigger */}
@@ -241,7 +241,7 @@ export function Navbar() {
                       className="w-full rounded-full bg-[#0062FF] hover:bg-blue-700 text-white py-3 font-semibold text-sm sm:text-base h-11 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Calendar className="w-4 h-4" />
-                      <span>contact</span>
+                      <span>Contact</span>
                     </Button>
                   </div>
                 </div>

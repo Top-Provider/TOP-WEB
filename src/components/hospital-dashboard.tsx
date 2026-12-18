@@ -17,80 +17,9 @@ function toNoCookieEmbedUrl(url: string): string {
 }
 
 import type { HospitalVideoSlide } from "@/lib/hospital-videos";
-
-const REVEAL_COLORS = [
-  "#22D3EE", // bright cyan
-  "#A78BFA", // vivid lavender
-  "#F9A8D4", // candy pink
-  "#FDE047", // sunny yellow
-  "#6EE7B7", // fresh mint
-  "#FDBA74", // soft orange
-  "#FDA4AF", // coral pink
-];
-
-function RevealText({
-  as: Component = "span",
-  text,
-  className,
-  finalColor,
-  delay = 0,
-  maxSweep = 1,
-  colorize = false,
-  isActive = true,
-}: {
-  as?: "h2" | "p" | "span";
-  text: string;
-  className?: string;
-  finalColor: string;
-  delay?: number;
-  maxSweep?: number;
-  colorize?: boolean;
-  isActive?: boolean;
-}) {
-  return (
-    <Component className={className} style={{ color: finalColor }}>
-      <span className="sr-only">{text}</span>
-      {Array.from(text).map((character, index) => (
-        <m.span
-          key={`${character}-${index}`}
-          initial={{
-            opacity: 0,
-            y: 8,
-            color: finalColor,
-          }}
-          animate={
-            isActive
-              ? {
-                  opacity: 1,
-                  y: 0,
-                  color: colorize
-                    ? [
-                        finalColor,
-                        REVEAL_COLORS[index % REVEAL_COLORS.length],
-                        finalColor,
-                      ]
-                    : finalColor,
-                }
-              : {
-                  opacity: 0,
-                  y: 8,
-                  color: finalColor,
-                }
-          }
-          transition={{
-            duration: colorize ? 0.55 : 0.3,
-            delay: delay + (index / Math.max(text.length - 1, 1)) * maxSweep,
-            ease: "easeOut",
-          }}
-          className="inline-block whitespace-pre"
-          aria-hidden="true"
-        >
-          {character}
-        </m.span>
-      ))}
-    </Component>
-  );
-}
+import { getActivityVideoThumbnailUrl } from "@/lib/activities";
+import { OptimizedImg } from "@/components/ui/optimized-img";
+import { RevealText } from "@/components/reveal-text";
 
 export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) {
   const [selectedIndex, setActiveSlide] = useState(0);
@@ -134,13 +63,14 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
   };
 
   const currentSlide = slides[activeSlide];
+  const posterUrl = getActivityVideoThumbnailUrl(currentSlide.embedUrl);
 
   return (
     <section className="py-12 sm:py-16 bg-[#F8FAFC]">
       <div className="w-[94%] max-w-[1500px] mx-auto px-2 sm:px-4 lg:px-6">
         {/* Section Header */}
         <div className="text-center mb-8 sm:mb-10">
-          <p className="text-[15px] sm:text-[16px] font-bold uppercase tracking-[0.2em] text-[#0052CC] mb-3">
+          <p className="text-xs sm:text-[16px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.2em] text-[#0052CC] mb-3">
             TOP PROVIDER SYSTEM GROUP CO., LTD.
           </p>
           <div ref={headerRef} className="min-h-[70px] sm:min-h-[85px] flex flex-col items-center justify-center">
@@ -192,7 +122,7 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
           {/* Main Rounded Video Player Container */}
           <div
             ref={playerRef}
-            className="w-full max-w-[1200px] rounded-[24px] sm:rounded-[32px] bg-slate-950 border border-slate-200/90 shadow-[0_25px_70px_rgba(0,102,255,0.12)] overflow-hidden relative aspect-video"
+            className="w-full max-w-[1200px] rounded-[24px] sm:rounded-[32px] bg-slate-200 border border-slate-200/90 shadow-[0_25px_70px_rgba(0,102,255,0.12)] overflow-hidden relative aspect-video"
           >
             <AnimatePresence mode="wait" initial={false}>
               <m.div
@@ -204,6 +134,18 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
                 suppressHydrationWarning
                 className="w-full h-full relative"
               >
+                {/* ภาพปกจาก YouTube แสดงก่อน/ระหว่างที่ player โหลด แทนกรอบดำว่าง ๆ */}
+                {posterUrl && (
+                  <OptimizedImg
+                    src={posterUrl}
+                    alt=""
+                    aria-hidden="true"
+                    sizes="(max-width: 1200px) 94vw, 1200px"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
                 {shouldLoadIframe ? (
                   <iframe
                     src={toNoCookieEmbedUrl(currentSlide.embedUrl)}
@@ -211,10 +153,10 @@ export function HospitalDashboard({ slides }: { slides: HospitalVideoSlide[] }) 
                     loading="lazy"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
-                    className="w-full h-full border-0"
+                    className="relative w-full h-full border-0"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-slate-950 text-slate-400">
+                  <div className={`relative w-full h-full flex items-center justify-center text-slate-400 ${posterUrl ? "bg-slate-950/20" : "bg-slate-200"}`}>
                     <Loader2 className="w-7 h-7 animate-spin text-[#0062FF]" />
                   </div>
                 )}

@@ -40,3 +40,13 @@ export const SOCIAL_CHANNELS = [
     iconBgClass: "bg-slate-900 text-white",
   },
 ] as const;
+
+/** ข้อมูลติดต่อบริษัท (อ้างอิงจากเว็บเดิม topprovider.co.th) ใช้ทั้งใน footer และหน้าต่าง Contact */
+export const COMPANY_CONTACT = {
+  nameTh: "บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด",
+  nameEn: "TOP PROVIDER SYSTEM GROUP CO., LTD.",
+  address: "129/18 หมู่ที่ 1 ตำบลบึงยี่โถ อำเภอธัญบุรี จังหวัดปทุมธานี 12130",
+  phone: "02-599-9729",
+  phoneHref: "tel:+6625999729",
+  mapHref: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("บริษัท ท็อป โปรไวเดอร์ ซิสเต็ม กรุ๊ป จำกัด ธัญบุรี ปทุมธานี"),
+} as const;

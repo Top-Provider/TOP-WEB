@@ -256,7 +256,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
 
           {/* Job Cards Container */}
           <Card className="rounded-[28px] border border-slate-200/90 bg-white/80 backdrop-blur-xs p-4 sm:p-6 shadow-sm">
-            <div className="max-h-[600px] overflow-y-auto pr-1.5 space-y-4">
+            <div className="space-y-4 lg:max-h-[600px] lg:overflow-y-auto lg:pr-1.5">
               {visibleJobs.length === 0 ? (
                 <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-10 text-center">
                   <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0066FF] flex items-center justify-center mx-auto mb-3">
