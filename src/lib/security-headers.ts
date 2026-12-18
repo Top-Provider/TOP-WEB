@@ -9,8 +9,13 @@ export interface SecurityHeaderEntry {
 export function buildContentSecurityPolicy(isDev: boolean): string {
   // challenges.cloudflare.com: Turnstile human check on the job application form (script + its iframe).
   const turnstile = "https://challenges.cloudflare.com";
-  const scriptSrc = isDev ? `'self' 'unsafe-inline' 'unsafe-eval' ${turnstile}` : `'self' 'unsafe-inline' ${turnstile}`;
-  const connectSrc = isDev ? "'self' ws: wss:" : "'self'";
+  // Cloudflare injects its Web Analytics beacon at the edge; without this the browser blocks it and logs a CSP error
+  // in the console, which costs Lighthouse "Best Practices" points.
+  const cfAnalytics = "https://static.cloudflareinsights.com";
+  const scriptSrc = isDev
+    ? `'self' 'unsafe-inline' 'unsafe-eval' ${turnstile} ${cfAnalytics}`
+    : `'self' 'unsafe-inline' ${turnstile} ${cfAnalytics}`;
+  const connectSrc = isDev ? "'self' ws: wss: https://cloudflareinsights.com" : "'self' https://cloudflareinsights.com";
 
   return [
     "default-src 'self'",
