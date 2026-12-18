@@ -305,7 +305,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                       </div>
 
                       {/* Title + Actions */}
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
                         <h3 className="text-base sm:text-xl font-extrabold text-slate-900 group-hover:text-[#0066FF] transition-colors">
                           {job.title}
                         </h3>
@@ -319,8 +319,8 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                             >
                               <span>
                                 {isExpanded
-                                  ? "ซ่อนคุณสมบัติ"
-                                  : "ดูคุณสมบัติ & รายละเอียด"}
+                                  ? "ซ่อนรายละเอียด"
+                                  : "ดูรายละเอียด & JD"}
                               </span>
                               <ChevronDown
                                 className={`w-3.5 h-3.5 transition-transform ${
@@ -340,6 +340,13 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                           </button>
                         </div>
                       </div>
+
+                      {/* Compact 2-line JD Preview (non-cluttered) */}
+                      {job.jobDescription && !isExpanded && (
+                        <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed line-clamp-2 mb-4">
+                          {job.jobDescription}
+                        </p>
+                      )}
 
                       {/* Metadata Grid */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-2xl bg-slate-50/80 border border-slate-100 p-4 text-xs text-slate-600">

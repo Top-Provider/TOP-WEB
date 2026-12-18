@@ -135,7 +135,7 @@ export async function listPublicSolutionTopics(): Promise<Record<string, unknown
   const sql = `SELECT
     id, tab_category, title, subtitle, counter_text, short_description, full_description,
     key_features, cta_text, cta_link, sort_order, is_active,
-    CASE WHEN cover_image_url LIKE 'data:%' THEN '/api/topic-image/' || id ELSE cover_image_url END AS cover_image_url
+    CASE WHEN cover_image_url LIKE 'data:%' THEN '/api/topic-image/' || id || '?v=' || substr(md5(cover_image_url), 1, 8) ELSE cover_image_url END AS cover_image_url
     FROM public."TB_SOLUTION_TOPICS"
     WHERE is_active = true AND tab_category <> $1
     ORDER BY sort_order ASC`;

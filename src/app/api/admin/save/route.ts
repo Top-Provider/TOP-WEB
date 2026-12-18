@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
 import { auditContent } from "@/lib/audit";
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
     const data = await pgWrite(table, action, body.data, body.id !== undefined ? { id: body.id } : {}, "id");
     if (!data.length && ["update", "delete"].includes(action)) throw new HttpError(404, "ไม่พบรายการ");
     await auditContent(req, user, action === "insert" ? "create" : action, table, data);
+    revalidatePath("/");
     return NextResponse.json({ success: true, action, table, data, count: data.length });
   } catch (error) { return apiError(error); }
 }

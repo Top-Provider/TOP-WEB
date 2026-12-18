@@ -15,7 +15,7 @@ import React, { forwardRef, useState } from "react";
 // Every width must exist in next.config images.deviceSizes / imageSizes (defaults used) or the optimizer rejects it.
 // Few steps on purpose: every entry is repeated in the HTML for each image, and each distinct width is a separate encode.
 const WIDTHS = [96, 256, 384, 640, 828, 1080, 1920, 2048] as const;
-const QUALITY = 85;
+const QUALITY = 95;
 const REMOTE_HOSTS = [/^images\.unsplash\.com$/, /^i\.ytimg\.com$/, /\.supabase\.co$/];
 
 function canOptimize(src: string): boolean {

@@ -52,6 +52,7 @@ export const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     shortDesc: "ระบบจัดการเอกสารเวชระเบียนอิเล็กทรอนิกส์และการลงนามดิจิทัล (Paperless)",
     fullDesc: "บริหารจัดการเอกสารทางการแพทย์ ใบยินยอม และแบบฟอร์มคลินิกแบบดิจิทัล ลดการใช้กระดาษและค้นหาข้อมูลย้อนหลังได้ทันที",
     coverImage: "/images/software-solution/EMR Smart Document/emr-scan-1.png",
+    videoUrl: "/images/software-solution/EMR Smart Document/EMR Smart Doc.mp4",
   },
   {
     id: "back-office-sap-erp",
@@ -82,6 +83,7 @@ export const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     shortDesc: "ระบบนัดหมายแพทย์และตรวจสุขภาพออนไลน์สำหรับผู้ป่วย",
     fullDesc: "อำนวยความสะดวกให้ผู้รับบริการจองคิว เลือกแพทย์ และแจ้งเตือนวันนัดหมายผ่านช่องทางออนไลน์ เชื่อมต่อตารางตรวจ HIS โดยตรง",
     coverImage: "/images/software-solution/Queue/queue-1.png",
+    videoUrl: "/images/software-solution/Smart Appointment Online/Qeue.mp4",
   },
   {
     id: "smart-appointment-mobile-management",
@@ -112,6 +114,7 @@ export const STATIC_SOFTWARE_SOLUTIONS: ProgramItem[] = [
     shortDesc: "ระบบติดตามและบริหารจัดการเหตุการณ์ เพื่อสนับสนุนการดูแลสุขภาพจิตในสถานการณ์วิกฤต (MCATT)",
     fullDesc: "บันทึกเหตุการณ์ ประเมินสภาพจิตใจผู้ได้รับผลกระทบ 3 ระยะ แจ้งเตือนติดตามอาการ และแดชบอร์ดภาพรวม 13 เขตสุขภาพ 19 ประเภทภัย รองรับการทำงานแบบ Offline-First (PWA)",
     coverImage: "/images/software-solution/CMS/cms-1.png",
+    videoUrl: "/images/software-solution/CMS/CMS.mp4",
   },
   {
     id: "e-learning",

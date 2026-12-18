@@ -8,16 +8,14 @@ import { m, useInView } from 'framer-motion';
 import type { Project } from '../types';
 import { ProjectModal } from './project-modal';
 import { fetchPublicRecords } from '@/lib/crud';
-import { MedicalCrossLoader } from './ui/medical-cross-loader';
+import { STATIC_SOFTWARE_SOLUTIONS } from '@/lib/software-programs';
 import { RevealText } from './reveal-text';
 import { WatermarkOverlay } from './ui/watermark-overlay';
 import { getYoutubeEmbedSrc, SolutionCardImage } from './solution-card-image';
 import {
   ALL_SOLUTION_CARDS,
   SOLUTION_TABS,
-  mapSoftwareRecordToCardItem,
   mapTopicRecordToCardItem,
-  type SoftwareRecord,
   type SolutionCardItem,
 } from './solution-cards-data';
 
@@ -32,7 +30,6 @@ interface StickyProjectSectionProps {
 export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
   onSelectProject,
   initialCategories,
-  initialSoftwareRecords,
   initialSolutionTopics,
 }) => {
   const headerRef = useRef<HTMLDivElement>(null);
@@ -85,49 +82,6 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
       .catch((err) => console.log('Tabs API fallback:', err));
   }, [initialCategories]);
 
-  // Cards from DB (Software)
-  const initialCards = useMemo(() => {
-    if (initialSoftwareRecords && initialSoftwareRecords.length > 0) {
-      return initialSoftwareRecords.map((r, i) =>
-        mapSoftwareRecordToCardItem(r as unknown as SoftwareRecord, i, initialSoftwareRecords.length)
-      );
-    }
-    return [];
-  }, [initialSoftwareRecords]);
-
-  const [dynamicRecords, setDynamicRecords] = useState<SolutionCardItem[]>(initialCards);
-  const [dbLoading, setDbLoading] = useState<boolean>(initialCards.length === 0);
-
-  useEffect(() => {
-    if (initialCards.length > 0) {
-      setDynamicRecords(initialCards);
-      setDbLoading(false);
-    }
-  }, [initialCards]);
-
-  // Client-side fetch fallback from DB for Software
-  useEffect(() => {
-    if (dynamicRecords.length === 0) {
-      setDbLoading(true);
-      fetchPublicRecords<SoftwareRecord>({
-        table: 'TB_PRODUCT_SOFTWARE',
-        orderBy: 'id',
-        orderDir: 'asc',
-      })
-        .then((records) => {
-          if (records && records.length > 0) {
-            setDynamicRecords(
-              records.map((r, i) => mapSoftwareRecordToCardItem(r, i, records.length))
-            );
-          }
-        })
-        .catch((err) => console.error('Error loading software records from DB:', err))
-        .finally(() => {
-          setDbLoading(false);
-        });
-    }
-  }, [dynamicRecords.length]);
-
   // Dynamic Solution Topics from TB_SOLUTION_TOPICS
   const initialTopics = useMemo(() => {
     if (initialSolutionTopics && initialSolutionTopics.length > 0) {
@@ -173,15 +127,38 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
   }, [dynamicTopics.length]);
 
   // Current cards:
-  // - ถ้าเป็น Software: ดึงรายการระบบจากฐานข้อมูล TB_PRODUCT_SOFTWARE
+  // - ถ้าเป็น Software: ใช้รายการจาก STATIC_SOFTWARE_SOLUTIONS (แหล่งข้อมูลเดียวกับหน้า /solutions/software)
   // - ถ้าเป็น หมวดอื่นๆ: ตรวจสอบ TB_SOLUTION_TOPICS ก่อน ถ้ามีให้ใช้จาก DB ถ้าไม่มีให้ใช้ ALL_SOLUTION_CARDS (Fallback)
-  const currentCards = useMemo(() => {
+  const currentCards = useMemo<SolutionCardItem[]>(() => {
     if (activeTab === 'software') {
-      if (dbLoading) return [];
-      const matched = dynamicRecords.filter((item) => item.tabCategory === 'software');
-      return matched.map((item, idx) => ({
-        ...item,
-        counterText: `${String(idx + 1).padStart(2, '0')} / ${String(matched.length).padStart(2, '0')}`,
+      return STATIC_SOFTWARE_SOLUTIONS.map((prog, idx) => ({
+        id: `software-${prog.id}`,
+        tabCategory: 'software',
+        counterText: `${String(idx + 1).padStart(2, '0')} / ${String(STATIC_SOFTWARE_SOLUTIONS.length).padStart(2, '0')}`,
+        urlPath: `Topprovider.co.th / ${prog.name}`,
+        clientSubtitle: `2026 • ${prog.subCategory}`,
+        ctaText: 'ดูรายละเอียดระบบ',
+        ctaLink: `/solutions/software/${encodeURIComponent(prog.id)}`,
+        project: {
+          id: prog.id,
+          name: prog.name,
+          client: prog.subCategory,
+          year: '2026',
+          category: prog.subCategory,
+          subCategory: prog.subCategory,
+          shortDescription: prog.shortDesc,
+          fullDescription: prog.fullDesc,
+          challenge: '',
+          solution: '',
+          deliverables: [],
+          metrics: [],
+          technologies: [],
+          coverImage: prog.coverImage,
+          videoUrl: prog.videoUrl || '',
+          galleryImages: prog.coverImage ? [prog.coverImage] : [],
+          featured: true,
+          accentColor: '#0062FF',
+        },
       }));
     }
 
@@ -198,7 +175,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
       ...item,
       counterText: `${String(idx + 1).padStart(2, '0')} / ${String(overviewCards.length).padStart(2, '0')}`,
     }));
-  }, [activeTab, dynamicRecords, dynamicTopics, dbLoading]);
+  }, [activeTab, dynamicTopics]);
 
   const handleTabClick = (tabId: string) => {
     setActiveTab(tabId);
@@ -212,49 +189,60 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
     }
   };
 
-  const handleSelectCard = (cardItem: SolutionCardItem) => {
-    if (cardItem.ctaLink) {
-      router.push(cardItem.ctaLink);
-      return;
+  const getPrintingHref = (cardItem: SolutionCardItem) => {
+    const isSupply =
+      cardItem.id === 'printing-supplies' ||
+      cardItem.ctaLink?.includes('type=supply') ||
+      /supply|toner|หมึก/i.test(`${cardItem.project.name} ${cardItem.ctaText || ''}`);
+    return isSupply ? '/solutions/printing?type=supply' : '/solutions/printing?type=printer';
+  };
+
+  const getHardwareHref = (cardItem: SolutionCardItem) => {
+    if (cardItem.ctaLink && (cardItem.ctaLink.includes('sub=') || cardItem.ctaLink.includes('type='))) {
+      return cardItem.ctaLink;
     }
+    const text = `${cardItem.project.name} ${cardItem.ctaText || ''}`;
+    if (cardItem.id === 'hardware-barcode-scanner' || /barcode|scanner|บาร์โค้ด/i.test(text)) {
+      return '/solutions/hardware?sub=Handheld Barcode Scanner';
+    }
+    if (cardItem.id === 'hardware-computer-display' || /computer|monitor|display|คอมพิวเตอร์|จอ/i.test(text)) {
+      return '/solutions/hardware?sub=Computer';
+    }
+    if (cardItem.id === 'hardware-equipment-power' || /ups|power|สำรองไฟ/i.test(text)) {
+      return '/solutions/hardware?sub=UPS';
+    }
+    return cardItem.ctaLink || '/solutions/hardware';
+  };
+
+  const getNetworkHref = (cardItem: SolutionCardItem) => {
+    if (cardItem.ctaLink && (cardItem.ctaLink.includes('type=') || cardItem.ctaLink.includes('sub='))) {
+      return cardItem.ctaLink;
+    }
+    const text = `${cardItem.project.name} ${cardItem.ctaText || ''}`;
+    if (cardItem.id === 'network-datacenter' || /server|data\s*center|storage|rack|เซิร์ฟเวอร์/i.test(text)) {
+      return '/solutions/network?type=server';
+    }
+    if (cardItem.id === 'network-firewall-wifi' || /firewall|wifi|wi-fi|switch|router|เครือข่าย|ไวไฟ/i.test(text)) {
+      return '/solutions/network?type=firewall';
+    }
+    return cardItem.ctaLink || '/solutions/network';
+  };
+
+  const handleSelectCard = (cardItem: SolutionCardItem) => {
     if (cardItem.tabCategory === 'printing') {
-      if (cardItem.id === 'printing-printer') {
-        router.push('/solutions/printing?type=printer');
-        return;
-      }
-      if (cardItem.id === 'printing-supplies') {
-        router.push('/solutions/printing?type=supply');
-        return;
-      }
-      router.push('/solutions/printing');
+      router.push(getPrintingHref(cardItem));
       return;
     }
     if (cardItem.tabCategory === 'hardware') {
-      if (cardItem.id === 'hardware-barcode-scanner') {
-        router.push('/solutions/hardware?sub=Handheld Barcode Scanner');
-        return;
-      }
-      if (cardItem.id === 'hardware-computer-display') {
-        router.push('/solutions/hardware?sub=Computer');
-        return;
-      }
-      if (cardItem.id === 'hardware-equipment-power') {
-        router.push('/solutions/hardware?sub=UPS');
-        return;
-      }
-      router.push('/solutions/hardware');
+      router.push(getHardwareHref(cardItem));
       return;
     }
     if (cardItem.tabCategory === 'network') {
-      if (cardItem.id === 'network-datacenter') {
-        router.push('/solutions/network?type=server');
-        return;
-      }
-      if (cardItem.id === 'network-firewall-wifi') {
-        router.push('/solutions/network?type=firewall');
-        return;
-      }
-      router.push('/solutions/network');
+      router.push(getNetworkHref(cardItem));
+      return;
+    }
+    if (cardItem.ctaLink) {
+      router.push(cardItem.ctaLink);
       return;
     }
     if (cardItem.tabCategory === 'software') {
@@ -300,8 +288,8 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                   key={tab.id}
                   onClick={() => handleTabClick(tab.id)}
                   className={`shrink-0 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${isActive
-                      ? 'bg-[#0062FF] text-white border border-[#0062FF] shadow-sm shadow-blue-500/25 scale-[1.02]'
-                      : 'bg-white text-slate-700 border border-slate-200/90 hover:border-blue-200 hover:text-[#0052CC] hover:bg-blue-50/40 shadow-2xs'
+                    ? 'bg-[#0062FF] text-white border border-[#0062FF] shadow-sm shadow-blue-500/25 scale-[1.02]'
+                    : 'bg-white text-slate-700 border border-slate-200/90 hover:border-blue-200 hover:text-[#0052CC] hover:bg-blue-50/40 shadow-2xs'
                     }`}
                 >
                   {tab.label}
@@ -311,12 +299,8 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
           </div>
         </div>
 
-        {/* Dynamic Cards Stage or Loading / Empty State */}
-        {activeTab === 'software' && dbLoading ? (
-          <div className="min-h-[500px] sm:min-h-[660px] md:min-h-[760px] rounded-[32px] sm:rounded-[36px] bg-white border border-slate-200/90 shadow-sm p-4 sm:p-8 flex flex-col items-center justify-center text-center my-6 overflow-hidden">
-            <MedicalCrossLoader size="lg" />
-          </div>
-        ) : currentCards.length === 0 ? (
+        {/* Dynamic Cards Stage or Empty State */}
+        {currentCards.length === 0 ? (
           <div className="rounded-3xl bg-white border border-slate-200/90 p-12 text-center my-8 shadow-sm">
             <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-50 flex items-center justify-center text-[#0066FF]">
               <Package className="w-8 h-8" />
@@ -432,22 +416,18 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                         )}
 
                         {/* CTA Button ลิงก์ตรงไปหน้า Product เสมอ */}
-                        {cardItem.ctaLink ? (
+                        {cardItem.tabCategory === 'printing' ? (
                           <Link
-                            href={cardItem.ctaLink}
+                            href={getPrintingHref(cardItem)}
                             prefetch={true}
                             className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
                             <span>{cardItem.ctaText || 'ดูสินค้าทั้งหมด'}</span>
                             <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </Link>
-                        ) : cardItem.tabCategory === 'printing' ? (
+                        ) : cardItem.tabCategory === 'hardware' ? (
                           <Link
-                            href={
-                              cardItem.id === 'printing-printer'
-                                ? '/solutions/printing?type=printer'
-                                : '/solutions/printing?type=supply'
-                            }
+                            href={getHardwareHref(cardItem)}
                             prefetch={true}
                             className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
@@ -456,28 +436,16 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                           </Link>
                         ) : cardItem.tabCategory === 'network' ? (
                           <Link
-                            href={
-                              cardItem.id === 'network-datacenter'
-                                ? '/solutions/network?type=server'
-                                : '/solutions/network?type=firewall'
-                            }
+                            href={getNetworkHref(cardItem)}
                             prefetch={true}
                             className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
                             <span>{cardItem.ctaText || 'ดูสินค้า Network ทั้งหมด'}</span>
                             <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </Link>
-                        ) : cardItem.tabCategory === 'hardware' ? (
+                        ) : cardItem.ctaLink ? (
                           <Link
-                            href={
-                              cardItem.id === 'hardware-barcode-scanner'
-                                ? '/solutions/hardware?sub=Handheld Barcode Scanner'
-                                : cardItem.id === 'hardware-computer-display'
-                                  ? '/solutions/hardware?sub=Computer'
-                                  : cardItem.id === 'hardware-equipment-power'
-                                    ? '/solutions/hardware?sub=UPS'
-                                    : '/solutions/hardware'
-                            }
+                            href={cardItem.ctaLink}
                             prefetch={true}
                             className="w-full py-3.5 px-6 rounded-full bg-[#0062FF] hover:bg-[#0052CC] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(0,98,255,0.3)] hover:shadow-[0_12px_28px_rgba(0,98,255,0.45)] transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
                           >
@@ -509,8 +477,8 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                     <div
                       onClick={() => handleSelectCard(cardItem)}
                       className={`w-full lg:w-[62%] relative overflow-hidden group cursor-pointer flex items-center justify-center ${cardItem.isProductPhoto
-                          ? 'p-0 bg-slate-100 min-h-0 md:min-h-[420px] lg:min-h-full'
-                          : 'p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-slate-50/80 to-blue-50/20 min-h-[300px] sm:min-h-[400px] lg:min-h-full'
+                        ? 'p-0 bg-slate-100 min-h-0 md:min-h-[420px] lg:min-h-full'
+                        : 'p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-slate-50/80 to-blue-50/20 min-h-[300px] sm:min-h-[400px] lg:min-h-full'
                         }`}
                     >
                       {project.videoUrl ? (
@@ -528,8 +496,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                             ) : (
                               <video
                                 src={project.videoUrl}
-                                poster={project.coverImage || undefined}
-                                preload="metadata"
+                                preload="auto"
                                 autoPlay
                                 muted
                                 loop
@@ -570,7 +537,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                 <SolutionCardImage
                                   src={project.coverImage}
                                   alt={project.name}
-                                    className="w-full h-full object-cover object-top"
+                                  className="w-full h-full object-cover object-top"
                                 />
                                 <WatermarkOverlay />
                               </>

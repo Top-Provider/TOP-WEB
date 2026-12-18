@@ -22,9 +22,18 @@ export function linkSoftwareMedia<T extends Record<string, unknown>>(row: T): T 
   return out as T;
 }
 
+function shortVersionHash(input: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
 /** TB_SOLUTION_TOPICS covers: same idea, served by /api/topic-image. */
 export function linkTopicMedia<T extends Record<string, unknown>>(row: T): T {
   const id = row.id;
   if (id === undefined || id === null || id === "" || !isDataUrl(row.cover_image_url)) return row;
-  return { ...row, cover_image_url: `/api/topic-image/${id}` };
+  return { ...row, cover_image_url: `/api/topic-image/${id}?v=${shortVersionHash(row.cover_image_url)}` };
 }

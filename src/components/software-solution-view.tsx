@@ -540,7 +540,7 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                             ) : (
                               <video
                                 src={previewVideoUrl}
-                                poster={previewCoverImage}
+                                preload="auto"
                                 autoPlay
                                 loop
                                 muted

@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import Image from "next/image";
 import { seoMetadata } from "@/lib/seo";
 import { pgSelect } from "@/lib/db";
 import { listPublicHospitalVideos, listPublicSoftware, listPublicSolutionTopics } from "@/lib/public-catalog";
@@ -76,6 +77,22 @@ export default async function Home() {
 
         {/* 2. Hospital Service Solutions Dashboard Carousel */}
         <HospitalDashboard slides={hospitalVideos} />
+
+        {/* 2.5 IT Solution & Product Overview Diagram */}
+        <section className="py-10 sm:py-14 bg-white border-b border-slate-200/80">
+          <div className="w-[94%] max-w-[1440px] mx-auto px-2 sm:px-4 lg:px-6">
+            <div className="overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+              <Image
+                src="/images/it-solution-overview.jpg"
+                alt="IT Solution & Product Overview"
+                width={1920}
+                height={1080}
+                sizes="(max-width: 1440px) 94vw, 1380px"
+                className="w-full h-auto block"
+              />
+            </div>
+          </div>
+        </section>
 
         {/* 3. IT Solution & Product (Sticky Stacked Cards) */}
         <CaseStudies
