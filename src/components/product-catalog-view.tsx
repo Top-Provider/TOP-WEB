@@ -16,6 +16,8 @@ interface ProductCatalogViewProps {
   initialProducts?: ProductItemResponse[];
 }
 
+const PAGE_SIZE = 24;
+
 export function ProductCatalogView({
   initialProducts = [],
 }: ProductCatalogViewProps) {
@@ -33,6 +35,7 @@ export function ProductCatalogView({
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const [search, setSearch] = useState<string>(initialQuery);
   const [detailProduct, setDetailProduct] = useState<ProductItemResponse | null>(null);
+  const [pageState, setPageState] = useState({ key: "", count: PAGE_SIZE });
 
   // Sync state if URL query param changes
   useEffect(() => {
@@ -45,7 +48,7 @@ export function ProductCatalogView({
   // Fetch products from API if not provided or to ensure fresh data
   useEffect(() => {
     let isMounted = true;
-    fetch("/api/products")
+    fetch("/api/products?category=Printing")
       .then((res) => res.json())
       .then((json) => {
         if (isMounted) {
@@ -133,6 +136,10 @@ export function ProductCatalogView({
       return true;
     });
   }, [products, activeType, selectedBrand, search]);
+
+  // The page size resets to the first page whenever the filters change (the key no longer matches).
+  const filterKey = `${activeType}|${selectedBrand}|${search}`;
+  const visibleCount = pageState.key === filterKey ? pageState.count : PAGE_SIZE;
 
 
   return (
@@ -321,8 +328,9 @@ export function ProductCatalogView({
               </button>
             </div>
           ) : (
+            <>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
-              {filteredProducts.map((prod) => (
+              {filteredProducts.slice(0, visibleCount).map((prod) => (
                 <ProductCardItem
                   key={prod.id}
                   product={prod}
@@ -330,6 +338,21 @@ export function ProductCatalogView({
                 />
               ))}
             </div>
+            {filteredProducts.length > visibleCount && (
+              <div className="mt-8 flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPageState({ key: filterKey, count: visibleCount + PAGE_SIZE })}
+                  className="px-6 py-2.5 text-sm bg-white text-blue-700 border border-blue-200 rounded-full font-semibold hover:bg-blue-50 transition-colors"
+                >
+                  แสดงเพิ่ม
+                </button>
+                <span className="text-xs text-slate-500">
+                  แสดง {Math.min(visibleCount, filteredProducts.length)} จาก {filteredProducts.length} รายการ
+                </span>
+              </div>
+            )}
+            </>
           )}
         </div>
       </section>

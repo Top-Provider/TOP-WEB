@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProductsPage() {
   let initialProducts: ProductItemResponse[] = [];
   try {
-    const records = await listPublicProducts({ limit: 60, orderDir: "desc" });
+    const records = await listPublicProducts({ categoryId: "Printing", limit: 200, orderDir: "desc" });
     initialProducts = records.map((item) =>
       mapProductRow(item, {
         fallbackImage: "",
