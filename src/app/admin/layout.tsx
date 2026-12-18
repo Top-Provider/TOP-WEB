@@ -73,6 +73,13 @@ export default function AdminLayout({
   };
 
   const isLoginPage = pathname === "/admin/login";
+
+  // Client layout, so the tab title is set here: "<page name> | แอดมิน TOP PROVIDER" instead of one title for every page.
+  useEffect(() => {
+    const current = navigation.find((item) => item.href === pathname);
+    const pageName = isLoginPage ? "เข้าสู่ระบบ" : current?.name;
+    document.title = pageName ? `${pageName} | แอดมิน TOP PROVIDER` : "แอดมิน TOP PROVIDER";
+  }, [pathname, isLoginPage]);
   const isSecurityPage = pathname === "/admin/security";
 
   // ตรวจเซสชันครั้งเดียวตอนเข้าโซน admin (และเมื่อออกจาก/เข้าหน้า login)

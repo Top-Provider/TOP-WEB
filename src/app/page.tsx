@@ -70,6 +70,7 @@ export default async function Home() {
 
       {/* Main Content Sections */}
       <main className="flex-1">
+        <h1 className="sr-only">TOP PROVIDER SYSTEM GROUP: ระบบ HIS และโซลูชันไอทีสำหรับโรงพยาบาล</h1>
         {/* 1. PPHS Architecture Banner */}
         <HeroShowcase />
 
