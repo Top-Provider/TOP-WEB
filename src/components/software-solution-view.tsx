@@ -555,7 +555,8 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                               alt={activeProgram.name}
                               fetchPriority="high"
                               decoding="async"
-                              className="block w-full h-auto group-hover:scale-[1.02] transition-transform duration-500"
+                              sizes="(max-width: 840px) 92vw, 780px"
+                              className="block w-full h-auto [aspect-ratio:auto_16/9] group-hover:scale-[1.02] transition-transform duration-500"
                             />
                           ) : (
                             <div className="aspect-video w-full bg-slate-100 flex flex-col items-center justify-center gap-2 text-slate-400">

@@ -12,8 +12,9 @@ import React, { forwardRef, useState } from "react";
  * and if the optimized request fails (e.g. an uploaded SVG behind an /api route).
  */
 
-// Must match next.config images.deviceSizes / imageSizes defaults (the optimizer rejects other widths).
-const WIDTHS = [32, 48, 64, 96, 128, 256, 384, 640, 750, 828, 1080, 1200, 1920] as const;
+// Every width must exist in next.config images.deviceSizes / imageSizes (defaults used) or the optimizer rejects it.
+// Few steps on purpose: every entry is repeated in the HTML for each image, and each distinct width is a separate encode.
+const WIDTHS = [96, 256, 384, 640, 828, 1080, 1920] as const;
 const QUALITY = 75;
 const REMOTE_HOSTS = [/^images\.unsplash\.com$/, /^i\.ytimg\.com$/, /\.supabase\.co$/];
 
