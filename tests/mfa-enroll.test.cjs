@@ -55,23 +55,39 @@ test('enrollment without a setup code only works inside an open window', async (
   assert.equal(state.challengeState[3], true); // must_change_password
   assert.ok(!ran(state, 'UPDATE admin_mfa_setup_codes')); // window is only spent on success
 });
-test('first-login enrollment spends the window and keeps the initial password', async () => {
+const NEW_PASSWORD = 'my-own-password-2026';
+test('the open enrollment window is a few hours, not days', () => {
+  assert.ok(mfa.OPEN_ENROLLMENT_HOURS > 0 && mfa.OPEN_ENROLLMENT_HOURS <= 4);
+});
+test('first-login enrollment spends the window and replaces the admin-issued password', async () => {
   const pending = mfa.encryptSecret(SECRET);
   const code = () => generateSync({ secret: SECRET });
-  let state = await db({ pending });
-  state = await db({ pending, consumeOk: false });
-  const expired = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() }));
+  let state = await db({ pending, consumeOk: false });
+  const expired = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code(), newPassword: NEW_PASSWORD }));
   assert.equal(expired.status, 401); assert.ok(!state.session && !state.newHash && !ran(state, 'INSERT INTO admin_totp'));
   state = await db({ pending });
-  const ok = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() }));
+  const ok = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code(), newPassword: NEW_PASSWORD }));
   assert.equal(ok.status, 200); assert.equal((await ok.json()).recoveryCodes.length, 10);
-  assert.ok(!state.newHash); assert.ok(state.session);
+  assert.ok(state.newHash && await verifyPassword(NEW_PASSWORD, state.newHash), 'the new password is stored');
+  assert.ok(!(await verifyPassword('initial-password-1', state.newHash)), 'the initial password no longer works');
+  assert.ok(ran(state, 'DELETE FROM admin_sessions WHERE account_id'), 'any other session is signed out');
+  assert.ok(state.session);
   const wrong = await db({ pending });
-  assert.equal((await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() === '000000' ? '111111' : '000000' }))).status, 401);
+  assert.equal((await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: code() === '000000' ? '111111' : '000000', newPassword: NEW_PASSWORD }))).status, 401);
   assert.ok(!wrong.newHash && !wrong.session);
 });
-test('a setup-code enrollment (operator-issued) does not force a password change', async () => {
+test('enrollment refuses a missing, short or unchanged password without spending the window', async () => {
+  const pending = mfa.encryptSecret(SECRET);
+  for (const extra of [{}, { newPassword: 'short-pw' }, { newPassword: 'initial-password-1' }]) {
+    const state = await db({ pending });
+    const res = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: generateSync({ secret: SECRET }), ...extra }));
+    assert.equal(res.status, 400, JSON.stringify(extra));
+    assert.ok(!state.newHash && !state.session && !ran(state, 'INSERT INTO admin_totp'));
+    assert.ok(!ran(state, 'UPDATE admin_mfa_setup_codes'), 'the enrollment window is not spent');
+  }
+});
+test('a setup-code enrollment (operator-issued, e.g. after a 2FA reset) also sets a new password', async () => {
   const state = await db({ pending: mfa.encryptSecret(SECRET), mustChange: false });
-  const ok = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: generateSync({ secret: SECRET }) }));
-  assert.equal(ok.status, 200); assert.ok(!state.newHash);
+  const ok = await verify.POST(post('/api/auth/mfa/enroll/verify', { mfaToken: TOKEN, code: generateSync({ secret: SECRET }), newPassword: NEW_PASSWORD }));
+  assert.equal(ok.status, 200); assert.ok(state.newHash && await verifyPassword(NEW_PASSWORD, state.newHash));
 });

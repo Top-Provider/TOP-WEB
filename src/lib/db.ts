@@ -80,6 +80,8 @@ export async function pgWrite(tableInput: string, action: "insert" | "update" | 
       const where = Object.entries(match).map(([key, value]) => { values.push(value); return `${columnName(table, key)} = $${values.length}`; });
       const sets = [...keys.map((key, i) => `${columnName(table, key)} = $${i + 1}`), '"updated_at" = now()'];
       const result = await client.query(`${action === "delete" ? "DELETE FROM" : "UPDATE"} public."${table}" ${action === "update" ? `SET ${sets.join(",")}` : ""} WHERE ${where.join(" AND ")} RETURNING *`, values);
+      // Safety net: an update or delete may touch one row only. A condition that matches more rolls back.
+      if ((result.rowCount ?? 0) > 1) throw new HttpError(400, "แก้ไขหรือลบได้ครั้งละหนึ่งรายการ");
       output.push(...result.rows);
     } else for (const record of records) {
       const keys = Object.keys(record);

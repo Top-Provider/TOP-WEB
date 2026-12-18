@@ -13,6 +13,7 @@ const LABEL: Record<string, string> = {
   "mfa.enrolled": "ตั้งค่า 2FA", "totp.rotate": "เปลี่ยนมือถือ Authenticator", "recovery.regenerate": "สร้างรหัสกู้คืนชุดใหม่", "password.change": "เปลี่ยนรหัสผ่านตัวเอง",
   "account.create": "เพิ่มบัญชี", "account.delete": "ลบบัญชี", "account.deactivate": "ปิดใช้งานบัญชี", "account.activate": "เปิดใช้งานบัญชี", "account.set-role": "เปลี่ยน role",
   "account.reset-2fa": "รีเซ็ต 2FA", "account.reset-password": "รีเซ็ตรหัสผ่าน", "account.setup-code": "ออก setup code", "seo.update": "แก้ SEO หน้าเว็บ", "seo.create": "เพิ่มรายการ SEO", "seo.delete": "ลบรายการ SEO", "seo.reset": "คืนค่า SEO เริ่มต้น",
+  "content.create": "เพิ่มข้อมูล", "content.update": "แก้ไขข้อมูล", "content.upsert": "เพิ่ม/แก้ไขข้อมูล", "content.delete": "ลบข้อมูล",
 };
 const WARN = new Set(["login.failed", "mfa.failed", "mfa.locked"]);
 

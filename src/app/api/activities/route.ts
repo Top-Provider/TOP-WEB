@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
+import { auditContent } from "@/lib/audit";
 import { listActivities, getActivity, ensureActivityVideoColumn } from "@/lib/activity-repository";
 import { activitySchema, recordId } from "@/lib/data-validation";
 import { pgInsert, pgUpdate, pgDelete } from "@/lib/db";
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
 }
 export async function POST(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     await ensureActivityVideoColumn();
     const body = activitySchema.parse(await req.json());
     const { customerId, ...activity } = body;
@@ -31,12 +32,13 @@ export async function POST(req: NextRequest) {
       customer_id: customerId ?? null,
       event_date: body.event_date || null,
     });
+    await auditContent(req, user, "create", "TB_ACTIVITIES", [data]);
     return NextResponse.json({ success: true, data: formatActivityRow(data) }, { status: 201 });
   } catch (error) { return apiError(error); }
 }
 export async function PUT(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     await ensureActivityVideoColumn();
     const { id, ...body } = await req.json();
     const payload = activitySchema.partial().parse(body);
@@ -51,15 +53,17 @@ export async function PUT(req: NextRequest) {
       recordId.parse(id)
     );
     if (!data) throw new HttpError(404, "ไม่พบกิจกรรม");
+    await auditContent(req, user, "update", "TB_ACTIVITIES", [data]);
     return NextResponse.json({ success: true, data: formatActivityRow(data) });
   } catch (error) { return apiError(error); }
 }
 export async function DELETE(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     const id = recordId.parse(req.nextUrl.searchParams.get("id") || (await req.json()).id);
     const data = await pgDelete("TB_ACTIVITIES", id);
     if (!data) throw new HttpError(404, "ไม่พบกิจกรรม");
+    await auditContent(req, user, "delete", "TB_ACTIVITIES", [data]);
     return NextResponse.json({ success: true });
   } catch (error) { return apiError(error); }
 }

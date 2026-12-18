@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkOrigin, requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
+import { auditContent } from "@/lib/audit";
 import { recordId } from "@/lib/data-validation";
 import { query } from "@/lib/db";
 import {
@@ -73,18 +74,20 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobsTable();
 
     const parsed = createJobSchema.parse(await req.json());
     const items = "items" in parsed ? parsed.items : [parsed];
 
+    const inserted: Array<Record<string, unknown>> = [];
     for (const body of items) {
-      await query(
+      const row = await query(
         `INSERT INTO public."TB_JOBS"
            (title, department, is_urgent, posted_date, location, salary, interview_type, work_location, job_description, qualifications, responsibilities, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         RETURNING id, title`,
         [
           body.title,
           body.department,
@@ -100,7 +103,9 @@ export async function POST(req: NextRequest) {
           body.isActive,
         ]
       );
+      inserted.push(...row.rows);
     }
+    await auditContent(req, user, "create", "TB_JOBS", inserted);
 
     return NextResponse.json(
       { success: true, insertedCount: items.length, data: await listAllJobs() },
@@ -113,7 +118,7 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobsTable();
 
@@ -133,7 +138,7 @@ export async function PUT(req: NextRequest) {
            responsibilities = COALESCE($11, responsibilities),
            is_active = COALESCE($12, is_active)
        WHERE id = $13
-       RETURNING id`,
+       RETURNING id, title`,
       [
         body.title ?? null,
         body.department ?? null,
@@ -154,6 +159,7 @@ export async function PUT(req: NextRequest) {
     if (!result.rowCount) {
       throw new HttpError(404, "ไม่พบข้อมูลตำแหน่งงานนี้");
     }
+    await auditContent(req, user, "update", "TB_JOBS", result.rows);
 
     return NextResponse.json({ success: true, data: await listAllJobs() });
   } catch (error) {
@@ -163,18 +169,19 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobsTable();
 
     const id = recordId.parse(req.nextUrl.searchParams.get("id"));
     const result = await query(
-      `DELETE FROM public."TB_JOBS" WHERE id = $1 RETURNING id`,
+      `DELETE FROM public."TB_JOBS" WHERE id = $1 RETURNING id, title`,
       [id]
     );
     if (!result.rowCount) {
       throw new HttpError(404, "ไม่พบข้อมูลตำแหน่งงานนี้");
     }
+    await auditContent(req, user, "delete", "TB_JOBS", result.rows);
 
     return NextResponse.json({ success: true, data: await listAllJobs() });
   } catch (error) {

@@ -9,6 +9,14 @@ export const SESSION_SECONDS = 60 * 60 * 8;
 export type AccountRole = "admin" | "hr" | "viewer";
 export type BackofficeRole = "admin" | "hr";
 
+/**
+ * Signing in with username + authenticator code and no password leaves a single factor (the phone),
+ * so it is off unless the server sets ADMIN_CODE_ONLY_LOGIN=true in deploy.env.
+ */
+export function codeOnlyLoginEnabled() {
+  return process.env.ADMIN_CODE_ONLY_LOGIN?.trim().toLowerCase() === "true";
+}
+
 export function isBackofficeRole(role: string): role is BackofficeRole {
   return role === "admin" || role === "hr";
 }

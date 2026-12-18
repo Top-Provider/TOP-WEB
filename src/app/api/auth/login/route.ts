@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { readJsonLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { query } from "@/lib/db";
-import { checkOrigin, isBackofficeRole } from "@/lib/admin-auth";
+import { checkOrigin, codeOnlyLoginEnabled, isBackofficeRole } from "@/lib/admin-auth";
 import {
   clearSecondFactorThrottle, consumeRecoveryCode, createChallenge, hasOpenEnrollment, hasTotp, jsonNoStore, loadAccount, startSession, throttleSecondFactor, verifyAccountTotp,
 } from "@/lib/mfa";
@@ -43,9 +43,14 @@ export async function POST(req: NextRequest) {
     const { username, password, code, recoveryCode } = z.object({
       username: z.string().trim().min(1).max(254).transform(v => v.toLowerCase()), password: z.string().min(1).max(256).optional(),
       // Second factor, sent together with the password so a wrong password and a wrong code look identical.
-      // With no password, a valid authenticator code alone signs in (an explicit product choice; see docs).
+      // With no password, a valid authenticator code alone signs in only when ADMIN_CODE_ONLY_LOGIN=true.
       code: z.string().trim().regex(/^\d{6}$/).optional(), recoveryCode: z.string().min(8).max(32).optional(),
     }).strict().parse(await readJsonLimited(req));
+    if (password === undefined && !codeOnlyLoginEnabled()) {
+      // Refused before any account lookup, code check or audit write: the answer is the same for every
+      // username, and nothing is verified, so there is nothing to record.
+      throw new HttpError(400, "กรุณากรอกรหัสผ่าน");
+    }
     // Atomic, shared across processes; do not trust client-supplied forwarding headers.
     const key = hashToken(username);
     const attempts = await recordAttempt(key);

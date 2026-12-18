@@ -12,7 +12,8 @@ export const MFA_CHALLENGE_SECONDS = 5 * 60;
 export const MFA_MAX_ATTEMPTS = 6;
 export const MFA_CODE_FAILURE_LIMIT = 5;
 export const SETUP_CODE_MINUTES = 30;
-export const OPEN_ENROLLMENT_HOURS = 48;
+// Short on purpose: the initial password travels by chat or email, and whoever uses it first can bind their own phone.
+export const OPEN_ENROLLMENT_HOURS = 4;
 export const RECOVERY_CODE_COUNT = 10;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 symbols, no 0/O/1/I
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
+import { auditContent } from "@/lib/audit";
 import { recordId } from "@/lib/data-validation";
 import { query } from "@/lib/db";
 import { ensurePartnersTable } from "@/lib/public-partners";
@@ -84,7 +85,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    const user = await requireAdmin(req);
     await ensurePartnersTable();
     const parsed = createPartnerSchema.parse(await req.json());
     const rawItems = "items" in parsed ? parsed.items : [parsed];
@@ -109,12 +110,15 @@ export async function POST(req: NextRequest) {
       throw new HttpError(409, "ชื่อ Partner ที่ระบุมีอยู่ในระบบแล้วทั้งหมด");
     }
 
+    const inserted: Array<Record<string, unknown>> = [];
     for (const item of toInsert) {
-      await query(
-        `INSERT INTO public."TB_PARTNERS" (name, logo_url) VALUES ($1, $2)`,
+      const row = await query(
+        `INSERT INTO public."TB_PARTNERS" (name, logo_url) VALUES ($1, $2) RETURNING id, name`,
         [item.partnerName, item.logoUrl || null]
       );
+      inserted.push(...row.rows);
     }
+    await auditContent(req, user, "create", "TB_PARTNERS", inserted);
 
     return NextResponse.json(
       {
@@ -132,7 +136,7 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    const user = await requireAdmin(req);
     await ensurePartnersTable();
     const body = updatePartnerSchema.parse(await req.json());
 
@@ -158,7 +162,7 @@ export async function PUT(req: NextRequest) {
            is_active = COALESCE($2, is_active),
            logo_url = CASE WHEN $3 THEN $4 ELSE logo_url END
        WHERE id = $5
-       RETURNING id`,
+       RETURNING id, name`,
       [
         body.partnerName ?? null,
         body.isActive ?? null,
@@ -168,6 +172,7 @@ export async function PUT(req: NextRequest) {
       ]
     );
     if (!result.rowCount) throw new HttpError(404, "ไม่พบข้อมูล Partner นี้");
+    await auditContent(req, user, "update", "TB_PARTNERS", result.rows);
 
     return NextResponse.json({ success: true, data: await listPartners() });
   } catch (error) {
@@ -177,11 +182,12 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    const user = await requireAdmin(req);
     await ensurePartnersTable();
     const id = recordId.parse(req.nextUrl.searchParams.get("id"));
-    const result = await query(`DELETE FROM public."TB_PARTNERS" WHERE id = $1 RETURNING id`, [id]);
+    const result = await query(`DELETE FROM public."TB_PARTNERS" WHERE id = $1 RETURNING id, name`, [id]);
     if (!result.rowCount) throw new HttpError(404, "ไม่พบข้อมูล Partner นี้");
+    await auditContent(req, user, "delete", "TB_PARTNERS", result.rows);
     return NextResponse.json({ success: true, data: await listPartners() });
   } catch (error) {
     return apiError(error);

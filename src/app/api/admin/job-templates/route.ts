@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkOrigin, requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
+import { auditContent } from "@/lib/audit";
 import { recordId } from "@/lib/data-validation";
 import { query } from "@/lib/db";
 import { JOB_DEPARTMENTS } from "@/lib/jobs-shared";
@@ -42,15 +43,16 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobTemplatesTable();
 
     const body = templatePayloadSchema.parse(await req.json());
-    await query(
+    const inserted = await query(
       `INSERT INTO public."TB_JOB_TEMPLATES"
          (template_key, label, title, department, job_description, qualifications, responsibilities, is_active)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       RETURNING id, label`,
       [
         body.templateKey,
         body.label,
@@ -62,6 +64,7 @@ export async function POST(req: NextRequest) {
         body.isActive,
       ]
     );
+    await auditContent(req, user, "create", "TB_JOB_TEMPLATES", inserted.rows);
 
     return NextResponse.json(
       { success: true, data: await listJobTemplates() },
@@ -74,7 +77,7 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobTemplatesTable();
 
@@ -91,7 +94,7 @@ export async function PUT(req: NextRequest) {
            is_active = COALESCE($8, is_active),
            updated_at = now()
        WHERE id = $9
-       RETURNING id`,
+       RETURNING id, label`,
       [
         body.templateKey ?? null,
         body.label ?? null,
@@ -108,6 +111,7 @@ export async function PUT(req: NextRequest) {
     if (!result.rowCount) {
       throw new HttpError(404, "ไม่พบแม่แบบ JD นี้");
     }
+    await auditContent(req, user, "update", "TB_JOB_TEMPLATES", result.rows);
 
     return NextResponse.json({ success: true, data: await listJobTemplates() });
   } catch (error) {
@@ -117,18 +121,19 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await requireHrOrAdmin(req);
+    const user = await requireHrOrAdmin(req);
     checkOrigin(req);
     await ensureJobTemplatesTable();
 
     const id = recordId.parse(req.nextUrl.searchParams.get("id"));
     const result = await query(
-      `DELETE FROM public."TB_JOB_TEMPLATES" WHERE id = $1 RETURNING id`,
+      `DELETE FROM public."TB_JOB_TEMPLATES" WHERE id = $1 RETURNING id, label`,
       [id]
     );
     if (!result.rowCount) {
       throw new HttpError(404, "ไม่พบแม่แบบ JD นี้");
     }
+    await auditContent(req, user, "delete", "TB_JOB_TEMPLATES", result.rows);
 
     return NextResponse.json({ success: true, data: await listJobTemplates() });
   } catch (error) {

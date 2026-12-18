@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin, requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
+import { auditContent } from "@/lib/audit";
 import { recordId } from "@/lib/data-validation";
 import { query } from "@/lib/db";
 import { ensureHospitalLogoColumn } from "@/lib/public-customers";
@@ -86,7 +87,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    const user = await requireAdmin(req);
     await ensureHospitalLogoColumn();
     const parsed = createCustomerSchema.parse(await req.json());
     const rawItems = "items" in parsed ? parsed.items : [parsed];
@@ -112,12 +113,15 @@ export async function POST(req: NextRequest) {
       throw new HttpError(409, "ชื่อโรงพยาบาลที่ระบุมีอยู่ในระบบแล้วทั้งหมด");
     }
 
+    const inserted: Array<Record<string, unknown>> = [];
     for (const item of toInsert) {
-      await query(
-        `INSERT INTO public."TBM_HD_HOSPITALS" (name, logo_url, software_used) VALUES ($1, $2, $3)`,
+      const row = await query(
+        `INSERT INTO public."TBM_HD_HOSPITALS" (name, logo_url, software_used) VALUES ($1, $2, $3) RETURNING id, name`,
         [item.customerName, item.logoUrl || null, item.softwareUsed || null]
       );
+      inserted.push(...row.rows);
     }
+    await auditContent(req, user, "create", "TBM_HD_HOSPITALS", inserted);
 
     return NextResponse.json(
       {
@@ -135,7 +139,7 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    const user = await requireAdmin(req);
     const body = updateCustomerSchema.parse(await req.json());
 
     if (body.customerName !== undefined) {
@@ -162,7 +166,7 @@ export async function PUT(req: NextRequest) {
            logo_url = CASE WHEN $3 THEN $4 ELSE logo_url END,
            software_used = CASE WHEN $5 THEN $6 ELSE software_used END
        WHERE id = $7
-       RETURNING id`,
+       RETURNING id, name`,
       [
         body.customerName ?? null,
         body.isActive ?? null,
@@ -174,6 +178,7 @@ export async function PUT(req: NextRequest) {
       ]
     );
     if (!result.rowCount) throw new HttpError(404, "ไม่พบลูกค้านี้");
+    await auditContent(req, user, "update", "TBM_HD_HOSPITALS", result.rows);
 
     return NextResponse.json({ success: true, data: await listCustomers() });
   } catch (error) {
@@ -183,15 +188,16 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await requireAdmin(req);
+    const user = await requireAdmin(req);
     await ensureHospitalLogoColumn();
     const id = recordId.parse(req.nextUrl.searchParams.get("id"));
     try {
       const result = await query(
-        `DELETE FROM public."TBM_HD_HOSPITALS" WHERE id = $1 RETURNING id`,
+        `DELETE FROM public."TBM_HD_HOSPITALS" WHERE id = $1 RETURNING id, name`,
         [id]
       );
       if (!result.rowCount) throw new HttpError(404, "ไม่พบลูกค้านี้");
+      await auditContent(req, user, "delete", "TBM_HD_HOSPITALS", result.rows);
     } catch (err) {
       const code =
         typeof err === "object" && err && "code" in err

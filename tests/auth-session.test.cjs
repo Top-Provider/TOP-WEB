@@ -1,5 +1,7 @@
 const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { NextRequest } = require('next/server');
 const { hashPassword, hashToken } = require('../src/lib/password.ts');
 const login = require('../src/app/api/auth/login/route.ts');
@@ -149,13 +151,37 @@ test('development diagnostics reveal no schema and production diagnostics are ab
   } finally { if (previous === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previous; }
 });
 const codeOnly = (extra) => new NextRequest(`${origin}/api/auth/login`, { method: 'POST', headers: { origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'admin', ...extra }) });
-test('code-only login: a valid authenticator code signs in without a password', async () => {
+/** Code-only login is off unless the server opts in; these tests run with it switched on. */
+async function withCodeOnly(value, fn) {
+  const previous = process.env.ADMIN_CODE_ONLY_LOGIN;
+  if (value === undefined) delete process.env.ADMIN_CODE_ONLY_LOGIN; else process.env.ADMIN_CODE_ONLY_LOGIN = value;
+  try { await fn(); } finally { if (previous === undefined) delete process.env.ADMIN_CODE_ONLY_LOGIN; else process.env.ADMIN_CODE_ONLY_LOGIN = previous; }
+}
+test('code-only login is off by default: a valid code without a password is refused before any DB access', async () => {
+  for (const value of [undefined, '', 'false', '1', 'yes']) {
+    await withCodeOnly(value, async () => {
+      globalThis.topDbPool = { query: async () => { throw new Error('DB must not be queried'); } };
+      const response = await login.POST(codeOnly({ code: generateSync({ secret: SECRET }) }));
+      assert.equal(response.status, 400, `ADMIN_CODE_ONLY_LOGIN=${value}`);
+      assert.equal((await response.json()).error, 'กรุณากรอกรหัสผ่าน');
+      assert.equal(response.headers.get('set-cookie'), null);
+    });
+  }
+});
+test('the login page shows the code-only tab only when the server enables it', () => {
+  const form = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'admin', 'login', 'login-form.tsx'), 'utf8');
+  assert.match(form, /\{codeOnlyEnabled && \(\s*<div className="grid grid-cols-2[^"]*">\s*\{\(\[\[false, "รหัสผ่าน"\], \[true, "เลข 6 หลัก"\]\]/);
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'admin', 'login', 'page.tsx'), 'utf8');
+  assert.match(page, /codeOnlyEnabled=\{codeOnlyLoginEnabled\(\)\}/);
+  assert.match(page, /dynamic = "force-dynamic"/);
+});
+test('code-only login: a valid authenticator code signs in without a password', () => withCodeOnly('true', async () => {
   const state = { hash: await hashPassword('correct-test-password') };
   globalThis.topDbPool = { query: mockDb(state, { totp: true }) };
   const response = await login.POST(codeOnly({ code: generateSync({ secret: SECRET }) }));
   assert.equal(response.status, 200); assert.ok(state.session);
-});
-test('code-only login: missing/wrong/replayed code, recovery code, or an account without 2FA all fail identically', async () => {
+}));
+test('code-only login: missing/wrong/replayed code, recovery code, or an account without 2FA all fail identically', () => withCodeOnly('true', async () => {
   const state = { hash: await hashPassword('correct-test-password') };
   globalThis.topDbPool = { query: mockDb(state, { totp: true }) };
   const good = generateSync({ secret: SECRET });
@@ -166,4 +192,4 @@ test('code-only login: missing/wrong/replayed code, recovery code, or an account
   globalThis.topDbPool = { query: mockDb({ hash: state.hash }, { totp: true, stepFresh: false }) };
   assert.equal((await login.POST(codeOnly({ code: good }))).status, 401);
   assert.equal(state.session, undefined);
-});
+}));

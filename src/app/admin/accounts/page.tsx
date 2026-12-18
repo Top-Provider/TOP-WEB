@@ -54,7 +54,7 @@ export default function AccountsPage() {
   const [loading, setLoading] = useState(true);
   const [meId, setMeId] = useState(0);
   const [minutes, setMinutes] = useState(30);
-  const [hours, setHours] = useState(48);
+  const [hours, setHours] = useState(4);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [busy, setBusy] = useState(false);
@@ -97,7 +97,7 @@ export default function AccountsPage() {
     }, true);
   const create = (e: React.FormEvent) => { e.preventDefault(); return submit(async () => {
     const data = await call("POST", { username: email, role, password });
-    setReveal({ title: "สร้างบัญชีแล้ว", username: data.username, password: data.password, note: `ให้ผู้ใช้เข้าสู่ระบบด้วยอีเมลและรหัสผ่านนี้ภายใน ${hours} ชั่วโมง ระบบจะให้สแกน QR เพื่อตั้ง 2FA เอง ครั้งต่อไปเข้าได้ด้วยเลข 6 หลัก หากเกินเวลา ให้กด แก้ไข > ออก setup code` });
+    setReveal({ title: "สร้างบัญชีแล้ว", username: data.username, password: data.password, note: `ให้ผู้ใช้เข้าสู่ระบบด้วยอีเมลและรหัสผ่านนี้ภายใน ${hours} ชั่วโมง ระบบจะให้สแกน QR เพื่อตั้ง 2FA และตั้งรหัสผ่านใหม่เอง (รหัสนี้จะใช้ไม่ได้อีก) หากเกินเวลา ให้กด แก้ไข > ออก setup code` });
   }, true); };
   const confirm = (account: Account, action: ConfirmAction) => submit(async () => {
     if (action === "delete") { await call("DELETE", { id: account.id, password }); toast.success("ลบบัญชีแล้ว"); return; }

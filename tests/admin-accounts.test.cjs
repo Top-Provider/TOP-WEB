@@ -51,12 +51,12 @@ test('creating an account needs the admin password and never stores the plaintex
   const response = await accounts.POST(req('POST', { username: 'New@X.co', role: 'hr', ...proof() }));
   assert.equal(response.status, 201);
   const body = await response.json();
-  assert.equal(body.username, 'new@x.co'); assert.equal(body.password.length, 16); assert.equal(body.setupCode, undefined); assert.equal(body.enrollmentHours, 48);
+  assert.equal(body.username, 'new@x.co'); assert.equal(body.password.length, 16); assert.equal(body.setupCode, undefined); assert.equal(body.enrollmentHours, 4);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.ok(state.inserted[1].startsWith('scrypt:') && !state.inserted[1].includes(body.password));
   assert.ok(await verifyPassword(body.password, state.inserted[1])); assert.equal(state.inserted[2], 'hr');
   const window = state.sql.find(([sql]) => sql.startsWith('INSERT INTO admin_mfa_setup_codes'));
-  assert.match(window[0], /open_enrollment/); assert.deepEqual(window[1].slice(1), [9, '48']); // short, account-bound enrollment window
+  assert.match(window[0], /open_enrollment/); assert.deepEqual(window[1].slice(1), [9, '4']); // short, account-bound enrollment window
 });
 test('invalid usernames and roles are rejected', async () => {
   await db();
