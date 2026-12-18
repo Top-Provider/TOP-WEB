@@ -228,6 +228,7 @@ export function ProductCatalogView({
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 z-10" />
                 <Input
                   type="text"
+                  aria-label="ค้นหารุ่น, SKU"
                   placeholder="ค้นหารุ่น, SKU..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}

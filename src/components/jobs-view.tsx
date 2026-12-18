@@ -192,9 +192,9 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
         <section id="job-listings" className="scroll-mt-24 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900">
                 ตำแหน่งงานที่เปิดรับตามแผนก
-              </h2>
+              </h1>
               <p className="text-xs text-slate-500 mt-0.5">
                 เลือกแผนกที่ต้องการเพื่อดูคุณสมบัติและกดสมัครได้ทันที
               </p>
@@ -207,6 +207,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="ค้นหาตำแหน่งงานหรือคุณสมบัติ..."
                 placeholder="ค้นหาตำแหน่งงานหรือคุณสมบัติ..."
                 className="w-full h-10 rounded-full border border-slate-200/90 bg-white pl-10 pr-4 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-blue-500/15 transition-all"
               />
@@ -559,6 +560,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
+                    aria-label="ชื่อ - นามสกุล"
                     placeholder="ระบุชื่อ - นามสกุล"
                     className="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-blue-500/15 transition-all"
                   />
@@ -574,6 +576,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      aria-label="Email"
                       placeholder="name@example.com"
                       className="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-blue-500/15 transition-all"
                     />
@@ -588,6 +591,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
+                      aria-label="เบอร์โทรศัพท์"
                       placeholder="0xx-xxx-xxxx"
                       className="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-blue-500/15 transition-all"
                     />
@@ -604,6 +608,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                     required
                     value={position}
                     onChange={(e) => setPosition(e.target.value)}
+                    aria-label="ตำแหน่งที่ต้องการสมัคร"
                     placeholder="เลือกจากตำแหน่งด้านบน หรือระบุตำแหน่งที่ต้องการ"
                     className="w-full h-11 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-blue-500/15 transition-all"
                   />
@@ -674,6 +679,7 @@ export function JobsView({ initialJobs, turnstileSiteKey }: { initialJobs?: Publ
                     rows={4}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
+                    aria-label="รายละเอียดเพิ่มเติม"
                     placeholder="แนะนำตัว ประสบการณ์ทำงาน หรือช่วงเวลาที่สะดวกเริ่มงาน..."
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-blue-500/15 transition-all"
                   />

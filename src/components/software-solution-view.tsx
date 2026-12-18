@@ -607,9 +607,9 @@ export function SoftwareSolutionView({ initialRecords, initialPrograms, selected
                         Enterprise Solution
                       </span>
                     </div>
-                    <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                       {activeProgram.name}
-                    </h2>
+                    </h1>
                     {(activeProgram.fullDesc || activeProgram.shortDesc) && (
                       <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed whitespace-pre-line">
                         {activeProgram.fullDesc || activeProgram.shortDesc}
