@@ -32,5 +32,8 @@ COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
+# โฟลเดอร์ cache ของรูปที่ Next ย่อ/แปลงแล้ว: docker-compose mount เป็น volume ให้รอด deploy ใหม่ (ไม่ต้องแปลงรูปซ้ำทุกครั้ง)
+RUN mkdir -p /app/.next/cache && chown node:node /app/.next/cache
+
 USER node
 CMD ["node", "server.js"]

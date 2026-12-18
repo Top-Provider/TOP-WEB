@@ -19,7 +19,10 @@ const nextConfig: NextConfig = {
     ...extraDevOrigins,
   ],
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF encodes several times slower on the CPU-limited server, which made first views of each image crawl.
+    formats: ["image/webp"],
+    // Keep optimized images for a week so repeat visits never re-encode (default is only 4 hours).
+    minimumCacheTTL: 60 * 60 * 24 * 7,
     // Local images the optimizer may serve. /api/* image routes carry a ?v=hash cache-buster, so any query is allowed there.
     localPatterns: [
       { pathname: "/images/**", search: "" },

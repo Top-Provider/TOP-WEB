@@ -32,6 +32,9 @@ services:
     # เครื่องนี้มี claim-db อยู่ด้วย: จำกัดหน่วยความจำไว้ ถ้าเว็บโดนยิงหนักจะ restart แค่เว็บ ไม่ลาก DB ล่มไปด้วย
     mem_limit: 1g
     pids_limit: 256
+    # cache รูปที่ Next แปลงแล้ว เก็บไว้ข้าม deploy (ไม่งั้นทุกรูปต้องแปลงใหม่หลังอัปเดตแต่ละครั้ง = ช้า)
+    volumes:
+      - top-web-image-cache:/app/.next/cache
     # แอปฟังพอร์ต 3100 ด้วย user node ไม่ต้องใช้ Linux capabilities ใดๆ
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -55,3 +58,6 @@ services:
     security_opt: ["no-new-privileges:true"]
     depends_on:
       - web
+
+volumes:
+  top-web-image-cache:
