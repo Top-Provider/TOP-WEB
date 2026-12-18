@@ -551,7 +551,6 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                 alt={project.name}
                                 width={1200}
                                 height={750}
-                                priority={index === 0}
                                 className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover/photo:scale-[1.03]"
                               />
                               <WatermarkOverlay />
@@ -571,8 +570,7 @@ export const StickyProjectSection: React.FC<StickyProjectSectionProps> = ({
                                 <SolutionCardImage
                                   src={project.coverImage}
                                   alt={project.name}
-                                  priority={index === 0}
-                                  className="w-full h-full object-cover object-top"
+                                    className="w-full h-full object-cover object-top"
                                 />
                                 <WatermarkOverlay />
                               </>

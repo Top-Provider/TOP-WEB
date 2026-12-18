@@ -130,7 +130,7 @@ export function StatsTicker({ initialCustomers = [], initialPartners = [] }: Sta
                           height={56}
                           sizes="160px"
                           className="max-h-14 w-auto max-w-full object-contain"
-                          loading="eager"
+                          loading="lazy"
                           decoding="async"
                         />
                       ) : (
