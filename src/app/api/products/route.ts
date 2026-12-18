@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pgSelect } from "@/lib/db";
+import { apiError } from "@/lib/api-error";
 export interface ProductItemResponse {
   id: number;
   name: string;
@@ -91,11 +92,8 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return NextResponse.json(
-      { success: false, error: msg, products: [] },
-      { status: 500 }
-    );
+    // apiError logs the details server-side and returns a generic message, never DB host/user/schema text.
+    return apiError(err);
   }
 }
 

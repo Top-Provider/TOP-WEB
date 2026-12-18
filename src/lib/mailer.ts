@@ -42,7 +42,7 @@ export async function sendMail(options: SendMailOptions) {
     console.error("[Mailer] Missing SMTP configuration (SMTP_HOST, SMTP_USER, SMTP_PASS)");
     throw new HttpError(
       503,
-      "ระบบส่งอีเมลยังไม่ได้ตั้งค่า SMTP กรุณาติดต่อฝ่ายบุคคลที่ 0945152493 หรือส่งอีเมลตรงที่ system.frontend5.topprovider@gmail.com"
+      "ระบบรับสมัครงานออนไลน์ยังไม่พร้อมใช้งาน กรุณาติดต่อฝ่ายบุคคลที่ 0945152493 หรือส่งใบสมัครทางอีเมล hr@topprovider.co.th"
     );
   }
 

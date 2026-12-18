@@ -184,6 +184,12 @@ export async function deleteChallenge(tokenHash: string) {
 }
 
 /** The single place a back-office session cookie is issued — only after every factor has passed. */
+/** Sign out every other device of this account, keeping the session that made the request. */
+export async function revokeOtherSessions(req: { cookies: { get(name: string): { value: string } | undefined } }, accountId: number) {
+  const current = req.cookies.get(SESSION_COOKIE)?.value ?? "";
+  await query("DELETE FROM admin_sessions WHERE account_id = $1 AND token_hash <> $2", [accountId, hashToken(current)]);
+}
+
 export async function startSession(account: { id: number; username: string; role: string }, extra: Record<string, unknown> = {}) {
   const token = randomBytes(32).toString("hex");
   await query("INSERT INTO admin_sessions (token_hash, account_id, expires_at) VALUES ($1, $2, now() + interval '8 hours')", [hashToken(token), account.id]);

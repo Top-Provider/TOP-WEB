@@ -31,6 +31,10 @@ let message = positional.join(" ").trim();
 // ไฟล์ที่ไม่ควรหลุดขึ้น repo (repo นี้เป็น public)
 const SECRET_PATTERN = /(^|\/)(\.env(\..+)?|[^/]*\.env|[^/]*\.pem|[^/]*\.key|id_rsa[^/]*|[^/]*\.p12|[^/]*\.pfx)$/i;
 const SECRET_OK = /\.example$/i;
+// repo นี้เป็น public: ไฟล์ "ใหม่" ที่ดูเหมือนข้อมูลจริง/credential ต้อง commit เองโดยตั้งใจเท่านั้น
+// (dump/ส่งออกข้อมูล, backup, credential ของ cloud/tunnel, ค่าตั้งของเครื่อง) — ไฟล์ที่ track อยู่แล้วไม่ติดกฎนี้
+const DATA_PATTERN = /(^|\/)(\.claude\/|\.vscode\/|\.idea\/|[^/]*\.(sql|csv|tsv|xlsx?|bak|dump|sqlite3?|db|log|har|zip|tar|t?gz|7z|rar)$|[^/]*(credential|secret|service[-_]?account|token)[^/]*\.json$|\.npmrc$|\.netrc$|\.pgpass$|[^/]*\.kdbx$)/i;
+const DATA_OK = /^supabase\/migrations\/[^/]+\.sql$/i;
 
 function fail(msg) {
   console.error(`\n✖ ${msg}`);
@@ -43,7 +47,8 @@ function git(gitArgs, { allowFail = false } = {}) {
   if (r.status !== 0 && !allowFail) {
     fail(`git ${gitArgs.join(" ")}\n${(r.stderr || r.stdout || "").trim()}`);
   }
-  return { ok: r.status === 0, out: (r.stdout || "").trim(), err: (r.stderr || "").trim() };
+  // trimEnd, not trim: the first `git status --porcelain` line may start with a meaningful space (" M file")
+  return { ok: r.status === 0, out: (r.stdout || "").trimEnd(), err: (r.stderr || "").trim() };
 }
 
 function step(text) {
@@ -131,6 +136,12 @@ async function main() {
   const files = status ? status.split("\n").map((l) => l.slice(3).replace(/^"|"$/g, "").split(" -> ").pop()) : [];
   const risky = files.filter((f) => SECRET_PATTERN.test(f) && !SECRET_OK.test(f));
   if (risky.length) fail(`มีไฟล์ที่อาจเป็นรหัสลับ ไม่ commit ให้:\n  ${risky.join("\n  ")}\nเพิ่มใน .gitignore หรือย้ายออกก่อน`);
+  const newFiles = status ? status.split("\n").filter((l) => l[0] === "?" || l[0] === "A").map((l) => l.slice(3).replace(/^"|"$/g, "").split(" -> ").pop()) : [];
+  const dataLike = newFiles.filter((f) => DATA_PATTERN.test(f) && !DATA_OK.test(f));
+  if (dataLike.length) {
+    fail(`มีไฟล์ใหม่ที่ดูเหมือนข้อมูลหรือ credential (repo นี้เป็น public):\n  ${dataLike.join("\n  ")}\n` +
+      "ถ้าไม่ตั้งใจ: เพิ่มใน .gitignore หรือย้ายออก\nถ้าตั้งใจ: ตรวจเนื้อไฟล์แล้ว git add + git commit เอง แล้วค่อยรัน npm run deploy");
+  }
 
   if (files.length) {
     console.log(`\nไฟล์ที่จะ commit (${files.length}):`);

@@ -9,7 +9,7 @@ export interface TeamMember {
   imageSrc: string;
 }
 
-const EXECUTIVE_ROLES = ["CEO", "MD", "CIO", "CFO", "CTO", "COO", "VP"];
+export const EXECUTIVE_ROLES = ["CEO", "MD", "CIO", "CFO", "CTO", "COO", "VP"];
 
 export function mapUsersToTeam(users: Record<string, unknown>[]): TeamMember[] {
   const filtered = users.filter((u) => {

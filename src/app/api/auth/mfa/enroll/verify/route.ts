@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readJsonLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { checkOrigin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
@@ -11,7 +12,7 @@ const body = z.object({ mfaToken: z.string().max(128), code: z.string().trim().r
 export async function POST(req: NextRequest) {
   try {
     checkOrigin(req);
-    const input = body.parse(await req.json());
+    const input = body.parse(await readJsonLimited(req));
     const challenge = await spendChallenge(input.mfaToken, "enroll");
     if (!challenge.setup_verified || !challenge.challenge) throw new HttpError(401, "ต้องยืนยันรหัสตั้งค่าก่อน");
     const account = await loadAccount(challenge.account_id);

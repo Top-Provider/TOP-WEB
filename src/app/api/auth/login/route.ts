@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readJsonLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { query } from "@/lib/db";
 import { checkOrigin, isBackofficeRole } from "@/lib/admin-auth";
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
       // Second factor, sent together with the password so a wrong password and a wrong code look identical.
       // With no password, a valid authenticator code alone signs in (an explicit product choice; see docs).
       code: z.string().trim().regex(/^\d{6}$/).optional(), recoveryCode: z.string().min(8).max(32).optional(),
-    }).strict().parse(await req.json());
+    }).strict().parse(await readJsonLimited(req));
     // Atomic, shared across processes; do not trust client-supplied forwarding headers.
     const key = hashToken(username);
     const attempts = await recordAttempt(key);

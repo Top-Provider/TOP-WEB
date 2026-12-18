@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readJsonLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { checkOrigin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
@@ -13,7 +14,7 @@ const body = z.object({ mfaToken: z.string().max(128), setupCode: z.string().min
 export async function POST(req: NextRequest) {
   try {
     checkOrigin(req);
-    const input = body.parse(await req.json());
+    const input = body.parse(await readJsonLimited(req));
     const challenge = await spendChallenge(input.mfaToken, "enroll");
     const account = await loadAccount(challenge.account_id);
     if (await hasTotp(account.id)) throw new HttpError(409, "บัญชีนี้ตั้งค่า 2FA แล้ว กรุณาเข้าสู่ระบบใหม่");

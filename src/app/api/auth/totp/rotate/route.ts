@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
+import { readJsonLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { requireHrOrAdmin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
 import { audit } from "@/lib/audit";
 import {
-  checkTotp, createChallenge, decryptSecret, deleteChallenge, encryptSecret, jsonNoStore, newTotpSecret, reauthenticate, saveAccountTotp, spendChallenge, totpEnrollmentInfo,
+  checkTotp, createChallenge, decryptSecret, deleteChallenge, encryptSecret, jsonNoStore, newTotpSecret, reauthenticate, revokeOtherSessions, saveAccountTotp, spendChallenge, totpEnrollmentInfo,
 } from "@/lib/mfa";
 
 const body = z.discriminatedUnion("step", [
@@ -16,7 +17,7 @@ const body = z.discriminatedUnion("step", [
 export async function POST(req: NextRequest) {
   try {
     const user = await requireHrOrAdmin(req);
-    const input = body.parse(await req.json());
+    const input = body.parse(await readJsonLimited(req));
     if (input.step === "options") {
       await reauthenticate(user, input.password, input.code);
       const secret = newTotpSecret();
@@ -30,6 +31,8 @@ export async function POST(req: NextRequest) {
     if (step === null) throw new HttpError(401, "Authenticator code ไม่ถูกต้อง");
     await saveAccountTotp(user.id, secret, step);
     await deleteChallenge(challenge.token_hash);
+    // A lost or stolen phone is the usual reason to rotate: sessions opened with the old authenticator must end too.
+    await revokeOtherSessions(req, user.id);
     await audit(req, { actor: user, action: "totp.rotate" });
     return jsonNoStore({ success: true });
   } catch (error) { return apiError(error); }

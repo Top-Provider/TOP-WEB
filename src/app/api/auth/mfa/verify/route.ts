@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readJsonLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { query } from "@/lib/db";
 import { checkOrigin } from "@/lib/admin-auth";
@@ -17,7 +18,7 @@ const body = z.union([
 export async function POST(req: NextRequest) {
   try {
     checkOrigin(req);
-    const input = body.parse(await req.json());
+    const input = body.parse(await readJsonLimited(req));
     const challenge = await spendChallenge(input.mfaToken, "login");
     const account = await loadAccount(challenge.account_id);
     try { await throttleSecondFactor(account.username); }

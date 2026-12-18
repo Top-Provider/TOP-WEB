@@ -4,13 +4,19 @@ import { checkOrigin } from "@/lib/admin-auth";
 import { apiError, HttpError } from "@/lib/api-error";
 import { sendMail, type MailAttachment } from "@/lib/mailer";
 import { hashToken } from "@/lib/password";
+import { readFormDataLimited } from "@/lib/request-body";
+import { attachmentFilename } from "@/lib/job-attachments";
 
 const MAX_FILES = 3;
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB per file
 const MAX_TOTAL_BYTES = 10 * 1024 * 1024; // 10 MB total
+// Whole multipart body: the attachments plus text fields and multipart framing.
+const MAX_BODY_BYTES = MAX_TOTAL_BYTES + 512 * 1024;
 const RATE_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_REQUESTS_PER_IP = 5;
 const MAX_REQUESTS_PER_EMAIL = 3;
+// Ceiling for the whole site, so rotating IPs/emails cannot flood HR or burn the SMTP quota.
+const MAX_REQUESTS_GLOBAL = 20;
 const MIN_FORM_FILL_MS = 2500;
 
 const rateLimitStore = new Map<string, number[]>();
@@ -38,10 +44,15 @@ function isRateLimited(bucketKey: string, limit: number, now: number): boolean {
   return false;
 }
 
+/**
+ * Only the header our reverse proxy sets is trusted (TRUSTED_IP_HEADER=cf-connecting-ip, as for login).
+ * The first X-Forwarded-For entry is whatever the client sent, so keying on it let anyone skip the per-IP limit.
+ * Without a trusted header every request shares one bucket (fine for local dev; production sets the header).
+ */
 function getClientIpKey(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  return hashToken(`ip:${forwarded || realIp || "local"}`);
+  const ipHeader = process.env.TRUSTED_IP_HEADER?.trim().toLowerCase();
+  const ip = ipHeader ? req.headers.get(ipHeader)?.split(",")[0]?.trim() : "";
+  return hashToken(`ip:${ip || "unknown"}`);
 }
 
 const applySchema = z.object({
@@ -59,11 +70,6 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function sanitizeFilename(name: string): string {
-  const base = name.split(/[/\\]/).pop() || "attachment";
-  return base.replace(/[\r\n\0<>:"|?*]/g, "_").slice(0, 120) || "attachment";
 }
 
 function detectAllowedFileType(buffer: Buffer, filename: string): string | null {
@@ -88,21 +94,28 @@ export async function POST(req: NextRequest) {
   try {
     checkOrigin(req);
 
+    // Fail closed: never fall back to a personal mailbox for applicants' CVs (personal data under PDPA).
+    const targetEmail = process.env.HR_EMAIL?.trim();
+    if (!targetEmail) {
+      console.error("[jobs/apply] HR_EMAIL is not set; refusing to send applications");
+      throw new HttpError(503, "ระบบรับสมัครงานออนไลน์ยังไม่พร้อมใช้งาน กรุณาส่งใบสมัครทางอีเมล hr@topprovider.co.th");
+    }
+
     const now = Date.now();
     if (isRateLimited(getClientIpKey(req), MAX_REQUESTS_PER_IP, now)) {
       throw new HttpError(429, "ส่งใบสมัครถี่เกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้งใน 15 นาที");
     }
 
-    const formData = await req.formData();
+    const formData = await readFormDataLimited(req, MAX_BODY_BYTES);
 
     // Honeypot check: bots often auto-fill hidden fields like "website"
     if (String(formData.get("website") ?? "").trim() !== "") {
       return NextResponse.json({ success: true });
     }
 
-    // Minimum form fill time check to block instant automated submissions
-    const loadedAtRaw = Number(formData.get("formLoadedAt") ?? 0);
-    if (Number.isFinite(loadedAtRaw) && loadedAtRaw > 0 && now - loadedAtRaw < MIN_FORM_FILL_MS) {
+    // Minimum form fill time check. The real form always sends formLoadedAt, so a missing or future value is a script.
+    const loadedAt = Number(formData.get("formLoadedAt"));
+    if (!Number.isFinite(loadedAt) || loadedAt <= 0 || now - loadedAt < MIN_FORM_FILL_MS) {
       throw new HttpError(429, "กรุณารอสักครู่ก่อนส่งใบสมัครอีกครั้ง");
     }
 
@@ -146,14 +159,12 @@ export async function POST(req: NextRequest) {
       }
 
       attachments.push({
-        filename: sanitizeFilename(file.name),
+        filename: attachmentFilename(file.name, contentType, attachments.length),
         content: buffer,
         contentType,
       });
     }
 
-    const targetEmail =
-      process.env.HR_EMAIL?.trim() || "system.frontend5.topprovider@gmail.com";
     const safeSubjectPos = parsed.position.replace(/[\r\n]/g, " ");
     const safeSubjectName = parsed.fullName.replace(/[\r\n]/g, " ");
     const subject = `[สมัครงาน] ${safeSubjectPos} - ${safeSubjectName}`;
@@ -205,6 +216,11 @@ export async function POST(req: NextRequest) {
       }
       </div>
     `;
+
+    // Counted only for submissions that passed every check, so junk requests cannot use up the site-wide budget.
+    if (isRateLimited("global", MAX_REQUESTS_GLOBAL, now)) {
+      throw new HttpError(429, "ขณะนี้มีผู้ส่งใบสมัครจำนวนมาก กรุณาลองใหม่อีกครั้งใน 15 นาที");
+    }
 
     await sendMail({
       to: targetEmail,
