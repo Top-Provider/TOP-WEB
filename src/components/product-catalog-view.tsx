@@ -16,7 +16,7 @@ interface ProductCatalogViewProps {
   initialProducts?: ProductItemResponse[];
 }
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 10;
 
 export function ProductCatalogView({
   initialProducts = [],
