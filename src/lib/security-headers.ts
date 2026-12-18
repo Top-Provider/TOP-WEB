@@ -70,3 +70,33 @@ export function getSecurityHeaders(isProduction: boolean): SecurityHeaderEntry[]
 
   return headers;
 }
+
+/**
+ * Uploaded images are untrusted: an SVG can carry <script>. Opened directly from our origin it would run with the
+ * visitor's admin cookie, so these responses get a sandboxed, script-free CSP. <img src> rendering is unaffected.
+ */
+export const UPLOADED_IMAGE_CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox";
+
+/** Every route that serves uploaded images through imageResponse(). A test keeps this in sync with src/app/api. */
+export const UPLOADED_IMAGE_ROUTES = [
+  "activity-image",
+  "customer-image",
+  "partner-image",
+  "product-image",
+  "software-image",
+  "team-image",
+  "topic-image",
+];
+
+/**
+ * next.config headers() rules for the image routes. They must come after the site-wide "/:path*" rule:
+ * when two rules set the same key, Next keeps the later one, and a CSP set inside a route handler is overridden.
+ */
+export function uploadedImageHeaderRules() {
+  return [
+    {
+      source: `/api/:kind(${UPLOADED_IMAGE_ROUTES.join("|")})/:path*`,
+      headers: [{ key: "Content-Security-Policy", value: UPLOADED_IMAGE_CSP }],
+    },
+  ];
+}

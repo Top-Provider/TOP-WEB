@@ -157,3 +157,24 @@ test("revokeOtherSessions deletes every session except the caller's", async () =
   assert.match(calls[0].sql, /DELETE FROM admin_sessions WHERE account_id = \$1 AND token_hash <> \$2/);
   assert.deepEqual(calls[0].values, [4, hashToken(token)]);
 });
+
+test("next.config gives every uploaded-image route the sandboxed CSP, after the site-wide rule", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { UPLOADED_IMAGE_CSP, UPLOADED_IMAGE_ROUTES } = require("../src/lib/security-headers.ts");
+  const nextConfig = require("../next.config.ts").default;
+  const rules = await nextConfig.headers();
+  const siteWide = rules.findIndex((r) => r.source === "/:path*");
+  const imageRule = rules.findIndex((r) => r.headers.some((h) => h.value === UPLOADED_IMAGE_CSP));
+  assert.ok(siteWide >= 0 && imageRule > siteWide, "image rule must come after /:path* so it wins");
+
+  // Every route that calls imageResponse() must be listed, so a new image route cannot silently miss the sandbox.
+  const apiDir = path.join(__dirname, "..", "src", "app", "api");
+  const imageRoutes = fs.readdirSync(apiDir).filter((dir) => {
+    const file = path.join(apiDir, dir, "[id]", "route.ts");
+    return fs.existsSync(file) && fs.readFileSync(file, "utf8").includes("imageResponse(");
+  });
+  assert.ok(imageRoutes.length > 0);
+  assert.deepEqual([...imageRoutes].sort(), [...UPLOADED_IMAGE_ROUTES].sort());
+  for (const route of imageRoutes) assert.ok(rules[imageRule].source.includes(route));
+});

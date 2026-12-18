@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { HeaderLookup, resolveRequestOrigin } from "@/lib/request-origin";
+import { UPLOADED_IMAGE_CSP } from "@/lib/security-headers";
 
 export function imageResponse(
   value: unknown,
@@ -19,9 +20,8 @@ export function imageResponse(
       "Content-Type": match[1],
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": cacheControl,
-      // Uploaded images are untrusted. An SVG can carry <script>; opened directly from our origin it would run with the
-      // visitor's admin cookie. A sandboxed, script-free CSP stops that while <img src> keeps rendering normally.
-      "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox",
+      // Also set site-wide for these routes in next.config (which overrides this value in production builds).
+      "Content-Security-Policy": UPLOADED_IMAGE_CSP,
     };
     // Opening an SVG URL directly downloads it instead of rendering it on our origin (img tags ignore this header).
     if (match[1] === "image/svg+xml") responseHeaders["Content-Disposition"] = 'attachment; filename="image.svg"';

@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { getSecurityHeaders } from "./src/lib/security-headers";
+import { getSecurityHeaders, uploadedImageHeaderRules } from "./src/lib/security-headers";
 
 const extraDevOrigins = (process.env.ALLOWED_DEV_ORIGINS || "")
   .split(",")
@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: getSecurityHeaders(process.env.NODE_ENV === "production"),
       },
+      // Must stay after "/:path*": the later rule wins, and it swaps in the sandboxed CSP for uploaded images.
+      ...uploadedImageHeaderRules(),
     ];
   },
   /* config options here */
